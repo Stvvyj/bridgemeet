@@ -156,7 +156,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       </header>
 
       <!-- Status Notice Banner -->
-      <div id="notice-banner" class="px-3 sm:px-5 py-2 text-xs border-b border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hidden">
+      <div id="notice-banner" class="px-3 sm:px-5 py-2 text-xs border-b border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hidden" style="background: color-mix(in srgb, var(--error) 18%, var(--card));">
         <div class="max-w-7xl mx-auto flex items-start justify-between gap-3">
           <span id="notice-text" class="leading-relaxed"></span>
           <button id="notice-close" type="button" class="text-xs opacity-70 hover:opacity-100 cursor-pointer shrink-0">關閉</button>
@@ -353,7 +353,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 點擊會自動複製完整單檔程式碼（內含防 2 小時休眠 Wake Lock、防當機自動存檔、筆電增強與 Gemini Live），並同步嘗試下載；貼上 GitHub 新檔案即可上線。
               </p>
 
-              <div id="code-export-box" class="space-y-2 pt-2 border-t border-[var(--card-border)] hidden">
+              <div id="code-export-box" class="hidden space-y-2 pt-2 border-t border-[var(--card-border)]">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-semibold text-[var(--success)]">已產生正式版 index.html 程式碼</span>
                   <button id="btn-recopy-standalone" type="button" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">全選並複製</button>
@@ -373,7 +373,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         </aside>
       </main>
     </div>
-<div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+<div id="settings-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
       <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
           <h2 class="text-sm font-bold m-0">Gemini + Claude 雙引擎設定</h2>
@@ -390,9 +390,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button id="btn-test-gemini" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
             </div>
             <select id="cfg-gemini-model" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推薦：極速、支援音訊、免費額度高）</option>
-              <option value="gemini-3.6-flash">gemini-3.6-flash（標準主力：多模態口譯精準度更高）</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash（最新旗艦 Flash：複雜技術／商務語境）</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash（推薦：英文單字辨識更精準、多模態主力）</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash（旗艦 Flash：重口音／複雜技術商務最高準確率）</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（極速省額度：輕量版，單字精度略低）</option>
               <option value="gemini-4-hydrogen">gemini-4-hydrogen（Gemini 4 快速模型）</option>
             </select>
             <div id="gemini-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
@@ -423,8 +423,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <div class="space-y-1">
               <label for="cfg-stt-mode" class="font-semibold block">即時語音引擎模式</label>
               <select id="cfg-stt-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="gemini-live">Gemini Live 毫秒級同步口譯（WebSocket 推薦）</option>
-                <option value="gemini-audio">Gemini 3.5 分段多模態（穩定備援）</option>
+                <option value="gemini-audio">Gemini 智慧斷句（16kHz 無損 WAV・最高準確率推薦）</option>
+                <option value="gemini-live">Gemini Live 毫秒級同步口譯（超低延遲串流）</option>
                 <option value="webspeech-claude">Web Speech + Claude</option>
                 <option value="webspeech-gemini">Web Speech + Gemini</option>
               </select>
@@ -440,14 +440,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           <!-- Voice Enhancement & Laptop Mic Boost -->
           <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-            <div class="font-semibold text-xs">麥克風收音加強（專治筆電弱收音／大會議室）</div>
+            <div class="font-semibold text-xs">麥克風收音加強（內建防爆音限幅器・專治筆電弱收音）</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="space-y-1">
                 <label for="cfg-enhance" class="text-[var(--muted-foreground)] block">人聲加強模式</label>
                 <select id="cfg-enhance" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                  <option value="laptop">筆電／會議室增強（推薦：降風扇雜音＋提人聲）</option>
-                  <option value="farfield">遠距強效（+14dB 放大＋壓縮防爆音）</option>
-                  <option value="off">關閉（原始收音）</option>
+                  <option value="laptop">筆電／會議室增強（推薦：柔和降噪＋防破音限幅）</option>
+                  <option value="farfield">遠距強效（大會議室遠距離收音＋防破音限幅）</option>
+                  <option value="off">原音純淨（零處理・搭配外接好麥克風推薦）</option>
                 </select>
               </div>
               <div class="space-y-1">
@@ -455,18 +455,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   <span>麥克風輸入裝置</span>
                   <button id="btn-refresh-mics" type="button" class="text-[var(--link)] cursor-pointer">重新偵測</button>
                 </label>
-                <select id="cfg-mic-device" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                  <option value="">系統預設麥克風</option>
-                </select>
+                <select id="cfg-mic-device" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"><option value="">系統預設麥克風</option><option value="">麥克風裝置 1</option></select>
               </div>
             </div>
 
             <div class="space-y-1">
               <label for="cfg-gain-db" class="flex justify-between text-[var(--muted-foreground)]">
-                <span>額外人聲增益（太小聲時可即時調高）</span>
-                <span id="cfg-gain-label" class="font-mono text-[var(--foreground)]">+4 dB</span>
+                <span>額外人聲增益（太小聲再微調，過高會降低辨識率）</span>
+                <span id="cfg-gain-label" class="font-mono text-[var(--foreground)]">+0 dB</span>
               </label>
-              <input id="cfg-gain-db" type="range" min="0" max="18" step="1" value="4" class="w-full accent-[var(--primary)]">
+              <input id="cfg-gain-db" type="range" min="0" max="12" step="1" value="0" class="w-full accent-[var(--primary)]">
             </div>
 
             <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer">
@@ -477,10 +475,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           <div class="space-y-1">
             <label for="cfg-chunk-sec" class="font-semibold flex justify-between">
-              <span>分段模式送出間隔（僅「Gemini 3.5 分段」模式使用）</span>
-              <span id="cfg-chunk-label" class="font-mono">5 秒</span>
+              <span>智慧斷句最長等待時間（偵測到停頓會提前送出整句）</span>
+              <span id="cfg-chunk-label" class="font-mono">6 秒</span>
             </label>
-            <input id="cfg-chunk-sec" type="range" min="3" max="8" value="5" class="w-full accent-[var(--primary)]">
+            <input id="cfg-chunk-sec" type="range" min="4" max="10" value="6" class="w-full accent-[var(--primary)]">
           </div>
 
           <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
@@ -587,16 +585,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         const state = {
           cfg: loadJson(STORAGE_CFG, {
             geminiApiKey: '',
-            geminiModel: 'gemini-3.5-flash-lite',
+            geminiModel: 'gemini-3.6-flash',
             claudeApiKey: '',
             claudeModel: 'claude-sonnet-5-5',
-            sttMode: 'gemini-live',
+            sttMode: 'gemini-audio',
             summaryProvider: 'gemini',
             direction: 'auto-bilingual',
-            chunkSec: 5,
+            chunkSec: 6,
             captureSource: 'mic',
             voiceEnhance: 'laptop',
-            extraGainDb: 4,
+            extraGainDb: 0,
             micDeviceId: '',
             liveAudioOutput: false,
           }),
@@ -852,10 +850,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         // ---------- Direct Browser AI Calls (Gemini & Claude) ----------
-        async function callGeminiApi({ systemPrompt, userParts, temperature = 0.15, jsonMode = true, apiKey, model }) {
+        async function callGeminiApi({ systemPrompt, userParts, temperature = 0.15, jsonMode = true, fastThinking = false, apiKey, model }) {
           const key = String(apiKey ?? state.cfg.geminiApiKey).replace(/\s+/g, '');
-          const mdl = model || state.cfg.geminiModel || 'gemini-3.5-flash-lite';
+          const mdl = model || state.cfg.geminiModel || 'gemini-3.6-flash';
           if (!key) throw new Error('請先於設定填入 Gemini API Key。');
+
+          const genCfg = {
+            temperature,
+            ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
+          };
+          if (fastThinking && mdl.startsWith('gemini-3.')) {
+            genCfg.thinkingConfig = {
+              thinkingLevel: mdl.includes('3.8') ? 'LOW' : 'MINIMAL',
+            };
+          }
 
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`;
           const res = await fetch(url, {
@@ -867,10 +875,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: 'user', parts: userParts }],
-              generationConfig: {
-                temperature,
-                ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
-              },
+              generationConfig: genCfg,
             }),
           });
           const data = await res.json();
@@ -931,29 +936,35 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         async function interpretAudioWithGemini(blob, role) {
           const base64 = await blobToBase64(blob);
-          const cleanMime = (blob.type || 'audio/webm').split(';')[0].trim().toLowerCase();
+          const cleanMime = (blob.type || 'audio/wav').split(';')[0].trim().toLowerCase();
           const ctxLines = state.meeting.segments
-            .slice(-4)
+            .slice(-3)
             .map((s) => `- ${s.label}: ${s.original}`)
             .join('\n');
 
           const systemPrompt = [
-            '你是專業的跨國商務會議即時口譯員與速記員，擅長歐美各國英文口音與商務術語。',
-            role === 'client' ? '此音軌來自歐美客戶端。' : '此音軌來自使用者我方麥克風。',
+            'You are a high-precision verbatim speech-to-text transcriber and Taiwan business conference interpreter.',
+            'CRITICAL ASR RULES:',
+            '1. Transcribe ONLY the exact words clearly spoken in this audio clip. NEVER invent, hallucinate, paraphrase, or guess words that were not actually spoken.',
+            '2. Keep exact English words, numbers, dates, product names, and acronyms verbatim in the "original" field.',
+            '3. NEVER repeat or copy any sentence from the recent context below; the context is ONLY to resolve ambiguous terminology/pronouns.',
+            '4. If the clip contains only silence, keyboard clicks, background noise, or unintelligible mumble, you MUST return {"isSpeech":false,"segments":[]}.',
+            role === 'client' ? 'Audio channel: conference / client speaker.' : 'Audio channel: local user microphone.',
             directionRule(),
             glossaryPromptBlock(),
-            ctxLines ? `最近脈絡（僅供理解代名詞，請勿重複轉錄）：\n${ctxLines}` : '',
-            '規則：若音檔僅為靜音或雜音請回傳 {"isSpeech":false,"segments":[]}；若有清晰人聲，嚴格回傳 JSON：{"isSpeech":true,"segments":[{"original":"原文","translation":"譯文","speakerHint":"可選"}]}',
+            ctxLines ? `Recent context (DO NOT transcribe or repeat):\n${ctxLines}` : '',
+            'Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"exact verbatim spoken words","translation":"自然精準的繁體中文台灣商務譯文（若原文為中文則譯為專業英文）","speakerHint":"optional"}]}',
           ].filter(Boolean).join('\n\n');
 
           const raw = await callGeminiApi({
             systemPrompt,
             userParts: [
-              { text: '請轉錄這段即時會議音訊並提供商務翻譯。' },
-              { inlineData: { mimeType: cleanMime || 'audio/webm', data: base64 } },
+              { text: 'Transcribe this audio clip verbatim word-for-word, then provide accurate business translation in JSON.' },
+              { inlineData: { mimeType: cleanMime || 'audio/wav', data: base64 } },
             ],
-            temperature: 0.1,
+            temperature: 0,
             jsonMode: true,
+            fastThinking: true,
           });
           return parseJsonSafe(raw);
         }
@@ -1226,7 +1237,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }, offset + 300));
         }
 
-        // ---------- 4-Stage Laptop & Conference Voice Enhancer DSP ----------
+        // ---------- 4-Stage Laptop & Conference Voice Enhancer DSP (with Brickwall Anti-Clipping Limiter) ----------
         function buildVoiceEnhancer(ctx, stream, preset, extraGainDb) {
           const input = ctx.createMediaStreamSource(stream);
           const highPass = ctx.createBiquadFilter();
@@ -1236,58 +1247,66 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const lowPass = ctx.createBiquadFilter();
           lowPass.type = 'lowpass';
           const compressor = ctx.createDynamicsCompressor();
-          const output = ctx.createGain();
+          const gainNode = ctx.createGain();
+          // Brickwall safety limiter prevents hard-clipping distortion that ruins English ASR word accuracy
+          const limiter = ctx.createDynamicsCompressor();
+          limiter.threshold.value = -1.5;
+          limiter.knee.value = 2;
+          limiter.ratio.value = 20;
+          limiter.attack.value = 0.001;
+          limiter.release.value = 0.06;
 
           input.connect(highPass);
           highPass.connect(presenceEq);
           presenceEq.connect(lowPass);
           lowPass.connect(compressor);
-          compressor.connect(output);
+          compressor.connect(gainNode);
+          gainNode.connect(limiter);
 
           const dbToLin = (db) => Math.pow(10, db / 20);
           const apply = (nextPreset, nextExtra) => {
             const now = ctx.currentTime;
-            const extra = Math.max(0, Math.min(18, Number(nextExtra) || 0));
+            const extra = Math.max(0, Math.min(12, Number(nextExtra) || 0));
             if (nextPreset === 'off') {
               highPass.frequency.setTargetAtTime(20, now, 0.02);
               presenceEq.gain.setTargetAtTime(0, now, 0.02);
               lowPass.frequency.setTargetAtTime(20000, now, 0.02);
               compressor.threshold.setTargetAtTime(-2, now, 0.02);
               compressor.ratio.setTargetAtTime(1, now, 0.02);
-              output.gain.setTargetAtTime(dbToLin(extra), now, 0.02);
+              gainNode.gain.setTargetAtTime(dbToLin(extra * 0.5), now, 0.02);
             } else if (nextPreset === 'farfield') {
-              highPass.frequency.setTargetAtTime(125, now, 0.02);
-              highPass.Q.setTargetAtTime(0.8, now, 0.02);
+              highPass.frequency.setTargetAtTime(110, now, 0.02);
+              highPass.Q.setTargetAtTime(0.7, now, 0.02);
               presenceEq.frequency.setTargetAtTime(3000, now, 0.02);
               presenceEq.Q.setTargetAtTime(1.0, now, 0.02);
-              presenceEq.gain.setTargetAtTime(6.5, now, 0.02);
-              lowPass.frequency.setTargetAtTime(7200, now, 0.02);
-              compressor.threshold.setTargetAtTime(-34, now, 0.02);
-              compressor.knee.setTargetAtTime(18, now, 0.02);
-              compressor.ratio.setTargetAtTime(8, now, 0.02);
-              compressor.attack.setTargetAtTime(0.004, now, 0.02);
+              presenceEq.gain.setTargetAtTime(4.5, now, 0.02);
+              lowPass.frequency.setTargetAtTime(7600, now, 0.02);
+              compressor.threshold.setTargetAtTime(-28, now, 0.02);
+              compressor.knee.setTargetAtTime(16, now, 0.02);
+              compressor.ratio.setTargetAtTime(5, now, 0.02);
+              compressor.attack.setTargetAtTime(0.005, now, 0.02);
               compressor.release.setTargetAtTime(0.18, now, 0.02);
-              output.gain.setTargetAtTime(dbToLin(12 + extra * 0.5), now, 0.02);
+              gainNode.gain.setTargetAtTime(dbToLin(7 + extra * 0.45), now, 0.02);
             } else {
-              // 'laptop' preset: remove laptop fan rumble + lift English consonants + smooth conference compressor
-              highPass.frequency.setTargetAtTime(100, now, 0.02);
+              // 'laptop' preset: gentle fan-rumble cut + natural consonant lift + zero-clipping makeup gain
+              highPass.frequency.setTargetAtTime(85, now, 0.02);
               highPass.Q.setTargetAtTime(0.7, now, 0.02);
               presenceEq.frequency.setTargetAtTime(2800, now, 0.02);
               presenceEq.Q.setTargetAtTime(1.1, now, 0.02);
-              presenceEq.gain.setTargetAtTime(4.5, now, 0.02);
-              lowPass.frequency.setTargetAtTime(7600, now, 0.02);
-              compressor.threshold.setTargetAtTime(-26, now, 0.02);
-              compressor.knee.setTargetAtTime(16, now, 0.02);
-              compressor.ratio.setTargetAtTime(5, now, 0.02);
+              presenceEq.gain.setTargetAtTime(2.5, now, 0.02);
+              lowPass.frequency.setTargetAtTime(7800, now, 0.02);
+              compressor.threshold.setTargetAtTime(-22, now, 0.02);
+              compressor.knee.setTargetAtTime(14, now, 0.02);
+              compressor.ratio.setTargetAtTime(3, now, 0.02);
               compressor.attack.setTargetAtTime(0.006, now, 0.02);
               compressor.release.setTargetAtTime(0.2, now, 0.02);
-              output.gain.setTargetAtTime(dbToLin(7 + extra * 0.5), now, 0.02);
+              gainNode.gain.setTargetAtTime(dbToLin(3 + extra * 0.4), now, 0.02);
             }
           };
 
           apply(preset, extraGainDb);
           return {
-            output,
+            output: limiter,
             apply,
             dispose: () => {
               try {
@@ -1296,8 +1315,138 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 presenceEq.disconnect();
                 lowPass.disconnect();
                 compressor.disconnect();
-                output.disconnect();
+                gainNode.disconnect();
+                limiter.disconnect();
               } catch {}
+            },
+          };
+        }
+
+        // ---------- Continuous 16kHz Lossless WAV Smart VAD Tracker (Zero Mid-Word Cuts) ----------
+        function encodeInt16Wav(int16, sampleRate = 16000) {
+          const dataBytes = int16.length * 2;
+          const buf = new ArrayBuffer(44 + dataBytes);
+          const view = new DataView(buf);
+          const writeStr = (off, str) => {
+            for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+          };
+          writeStr(0, 'RIFF');
+          view.setUint32(4, 36 + dataBytes, true);
+          writeStr(8, 'WAVE');
+          writeStr(12, 'fmt ');
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, 'data');
+          view.setUint32(40, dataBytes, true);
+          new Uint8Array(buf, 44).set(new Uint8Array(int16.buffer, int16.byteOffset, dataBytes));
+          return new Blob([buf], { type: 'audio/wav' });
+        }
+
+        function createSmartWavTracker(ctx, sourceNode, role, maxChunkMs) {
+          const proc = ctx.createScriptProcessor(4096, 1, 1);
+          const mute = ctx.createGain();
+          mute.gain.value = 0;
+          sourceNode.connect(proc);
+          proc.connect(mute);
+          mute.connect(ctx.destination);
+
+          let active = true;
+          let paused = false;
+          let inSpeech = false;
+          let preRoll = [];
+          let speechFrames = [];
+          let speechMs = 0;
+          let silenceMs = 0;
+          const SPEECH_RMS = 0.011;
+          const PAUSE_FLUSH_MS = 550;
+          const MIN_UTTERANCE_MS = 1400;
+
+          const flushSpeech = () => {
+            if (!speechFrames.length || speechMs < 650) {
+              speechFrames = [];
+              speechMs = 0;
+              silenceMs = 0;
+              inSpeech = false;
+              return;
+            }
+            let totalSamples = 0;
+            for (const f of speechFrames) totalSamples += f.length;
+            const merged = new Int16Array(totalSamples);
+            let off = 0;
+            let peak = 0;
+            for (const f of speechFrames) {
+              merged.set(f, off);
+              for (let i = 0; i < f.length; i++) {
+                const a = Math.abs(f[i]);
+                if (a > peak) peak = a;
+              }
+              off += f.length;
+            }
+            speechFrames = [];
+            speechMs = 0;
+            silenceMs = 0;
+            inSpeech = false;
+            if (peak > 450) {
+              const wavBlob = encodeInt16Wav(merged, 16000);
+              void handleAudioChunk(wavBlob, role);
+            }
+          };
+
+          proc.onaudioprocess = (ev) => {
+            if (!active || paused) return;
+            const ch = ev.inputBuffer.getChannelData(0);
+            const frameMs = (ch.length / ctx.sampleRate) * 1000;
+            let sumSq = 0;
+            for (let i = 0; i < ch.length; i++) sumSq += ch[i] * ch[i];
+            const rmsVal = Math.sqrt(sumSq / ch.length);
+            const pcm16 = downsampleTo16kInt16(ch, ctx.sampleRate);
+
+            if (!inSpeech) {
+              preRoll.push(pcm16);
+              if (preRoll.length > 4) preRoll.shift(); // ~350ms pre-roll keeps first syllable intact
+              if (rmsVal > SPEECH_RMS) {
+                inSpeech = true;
+                speechFrames = preRoll.slice();
+                preRoll = [];
+                speechMs = speechFrames.length * frameMs;
+                silenceMs = 0;
+              }
+              return;
+            }
+
+            speechFrames.push(pcm16);
+            speechMs += frameMs;
+            if (rmsVal <= SPEECH_RMS) {
+              silenceMs += frameMs;
+            } else {
+              silenceMs = 0;
+            }
+
+            const naturalPause = speechMs >= MIN_UTTERANCE_MS && silenceMs >= PAUSE_FLUSH_MS;
+            const softCap = speechMs >= maxChunkMs && rmsVal < 0.025;
+            const hardCap = speechMs >= maxChunkMs + 2500;
+            if (naturalPause || softCap || hardCap) {
+              flushSpeech();
+            }
+          };
+
+          return {
+            markVoice: () => {},
+            setPaused: (p) => {
+              paused = p;
+              if (p) flushSpeech();
+            },
+            stop: () => {
+              active = false;
+              flushSpeech();
+              try { sourceNode.disconnect(proc); } catch {}
+              try { proc.disconnect(); } catch {}
+              try { mute.disconnect(); } catch {}
             },
           };
         }
@@ -1425,8 +1574,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             ws.onopen = () => {
               const sysText = [
-                'Translate spoken meeting audio into natural Traditional Chinese (Taiwan business terminology).',
-                'Preserve numbers, dates, company names, and technical acronyms accurately.',
+                'Listen carefully and accurately translate spoken meeting audio into natural Traditional Chinese (Taiwan business terminology).',
+                'NEVER invent words that were not spoken. Preserve exact English technical terms, numbers, dates, company names, and acronyms.',
                 glossaryPromptBlock(),
               ].filter(Boolean).join('\n\n');
 
@@ -1454,7 +1603,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 const msg = JSON.parse(text);
                 if (msg.setupComplete) {
                   setupDone = true;
-                  showNotice('Gemini Live 毫秒級同步口譯已連線（含筆電人聲增強與 2 小時自動續連）！');
+                  showNotice('Gemini Live 毫秒級同步口譯已連線（含防破音人聲增強與 2 小時自動續連）！');
                   refreshTimer = setTimeout(() => {
                     if (running && ws) {
                       commitTurn();
@@ -1483,7 +1632,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 if (dirty) {
                   updateInterim();
                   clearTimeout(flushTimer);
-                  flushTimer = setTimeout(commitTurn, 2400);
+                  flushTimer = setTimeout(commitTurn, 3500);
                 }
                 if (sc.turnComplete) commitTurn();
               } catch {}
@@ -1499,7 +1648,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               if (ev.code === 1007 || ev.code === 1008) {
                 running = false;
                 showNotice(
-                  `Gemini Live 拒絕連線 (${ev.code}${ev.reason ? '：' + ev.reason : ''})。建議於設定改切「Gemini 3.5 分段多模態」模式即可正常使用。`,
+                  `Gemini Live 拒絕連線 (${ev.code}${ev.reason ? '：' + ev.reason : ''})。建議於設定改切「Gemini 智慧斷句（16kHz 無損 WAV）」模式，準確度更高。`,
                   true
                 );
                 return;
@@ -1573,15 +1722,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             return;
           }
 
-          // Real Microphone / Dual-Track Capture with 4-Stage Voice Enhancement
+          // Real Microphone / Dual-Track Capture with 4-Stage Voice Enhancement + Anti-Clipping Limiter
           try {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
               throw new Error('目前預覽視窗未開放麥克風權限，請先到「錄音匯出」下載獨立版 index.html 在 Chrome 打開或部署至 HTTPS 網址。');
             }
+            const isEnhanceOn = (state.cfg.voiceEnhance || 'laptop') !== 'off';
             const audioConstraints = {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true,
+              // Disable Chrome AEC unless playing translated audio out loud; otherwise AEC treats laptop speaker / room voices as echo and mangles English words
+              echoCancellation: Boolean(state.cfg.liveAudioOutput),
+              noiseSuppression: !isEnhanceOn,
+              autoGainControl: !isEnhanceOn,
+              channelCount: 1,
               ...(state.cfg.micDeviceId ? { deviceId: { ideal: state.cfg.micDeviceId } } : {}),
             };
             mediaStreamMic = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
@@ -1605,19 +1757,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioCtx();
             const dest = audioCtx.createMediaStreamDestination();
-            const enhancedMicDest = audioCtx.createMediaStreamDestination();
 
-            // 4-Stage Studio Voice Enhancer for weak laptop mics
-            micEnhancer = buildVoiceEnhancer(audioCtx, mediaStreamMic, state.cfg.voiceEnhance || 'laptop', state.cfg.extraGainDb ?? 4);
+            // 4-Stage Studio Voice Enhancer with brickwall anti-clipping limiter
+            micEnhancer = buildVoiceEnhancer(audioCtx, mediaStreamMic, state.cfg.voiceEnhance || 'laptop', state.cfg.extraGainDb ?? 0);
             micAnalyser = audioCtx.createAnalyser();
             micAnalyser.fftSize = 256;
             micEnhancer.output.connect(micAnalyser);
             micEnhancer.output.connect(dest);
-            micEnhancer.output.connect(enhancedMicDest);
 
+            let tabSrc = null;
             if (hasTab && mediaStreamTab) {
               const tabOnly = new MediaStream(mediaStreamTab.getAudioTracks());
-              const tabSrc = audioCtx.createMediaStreamSource(tabOnly);
+              tabSrc = audioCtx.createMediaStreamSource(tabOnly);
               tabAnalyser = audioCtx.createAnalyser();
               tabAnalyser.fftSize = 256;
               tabSrc.connect(tabAnalyser);
@@ -1638,10 +1789,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               liveMuteGain = audioCtx.createGain();
               liveMuteGain.gain.value = 0;
               micEnhancer.output.connect(livePcmProcessor);
-              if (hasTab && mediaStreamTab) {
-                const tabOnlyForLive = new MediaStream(mediaStreamTab.getAudioTracks());
-                audioCtx.createMediaStreamSource(tabOnlyForLive).connect(livePcmProcessor);
-              }
+              if (tabSrc) tabSrc.connect(livePcmProcessor);
               livePcmProcessor.onaudioprocess = (ev) => {
                 const ch = ev.inputBuffer.getChannelData(0);
                 liveClient?.pushAudio(ch, audioCtx.sampleRate);
@@ -1649,11 +1797,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               livePcmProcessor.connect(liveMuteGain);
               liveMuteGain.connect(audioCtx.destination);
             } else if (state.cfg.sttMode === 'gemini-audio') {
-              const chunkMs = Math.max(3000, Math.min(8000, (state.cfg.chunkSec || 5) * 1000));
-              // Feed voice-enhanced mic stream into Gemini chunker!
-              chunkTrackers.push(createChunkTracker(enhancedMicDest.stream, hasTab ? 'me' : 'client', mime, chunkMs));
-              if (hasTab && mediaStreamTab) {
-                chunkTrackers.push(createChunkTracker(mediaStreamTab, 'client', mime, chunkMs));
+              const maxChunkMs = Math.max(4000, Math.min(10000, (state.cfg.chunkSec || 6) * 1000));
+              // Continuous 16kHz lossless WAV + silence-aware VAD endpointing (zero dropped syllables!)
+              chunkTrackers.push(createSmartWavTracker(audioCtx, micEnhancer.output, hasTab ? 'me' : 'client', maxChunkMs));
+              if (tabSrc) {
+                chunkTrackers.push(createSmartWavTracker(audioCtx, tabSrc, 'client', maxChunkMs));
               }
             } else {
               startWebSpeech();
@@ -1664,12 +1812,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.isPaused = false;
             startTimer();
             updateHeaderState();
-            const enhTag = state.cfg.voiceEnhance === 'farfield' ? '遠距強效收音' : state.cfg.voiceEnhance === 'laptop' ? '筆電人聲增強' : '原音';
-            showNotice(
+            const enhTag = state.cfg.voiceEnhance === 'farfield' ? '遠距強效收音' : state.cfg.voiceEnhance === 'laptop' ? '筆電人聲增強' : '原音純淨';
+            const modeTag =
               state.cfg.sttMode === 'gemini-live'
-                ? `正在連線 Gemini Live 毫秒級同步口譯（已開啟「${enhTag}」）...`
-                : `已啟動即時錄音與口譯（已開啟「${enhTag}」）！`
-            );
+                ? 'Gemini Live 同步串流'
+                : state.cfg.sttMode === 'gemini-audio'
+                  ? `智慧停頓斷句 16kHz WAV (${state.cfg.geminiModel})`
+                  : 'Web Speech';
+            showNotice(`已啟動即時錄音與口譯｜引擎：${modeTag}｜收音：${enhTag}`);
           } catch (err) {
             await stopStreams();
             const raw = String(err?.message || err || '');
