@@ -1437,48 +1437,103 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function createRealtimeSpeakerTracker(hasDualTrack = false) {
-          // 8 speech formant frequency bands (Hz) for vocal timbre signature
-          const BAND_FREQS = [160, 320, 560, 920, 1450, 2150, 3100, 4400];
-          const MAX_SPEAKERS = 6;
-          const RING_MS = 10000;
+          const MAX_SPEAKERS = 8;
+          const RING_MS = 18000;
+          const AUDIO_RING_MS = 65000;
+          const FFT_SIZE = 512;
+          const NUM_MEL = 12;
+          const NUM_MFCC = 10; // c1..c10 (omit c0 energy for volume invariance)
 
-          const speakers = []; // { id, centroid: number[], count: number }
-          const frames = [];   // { ts, channel, rms, vec: number[] | null }
+          const speakers = []; // { id, mfcc: number[], pitch: number, centroid: number, count: number }
+          const frames = [];   // { ts, channel, rms, pitch, centroid, mfcc }
+          const pcmRing = [];  // { tsStart, tsEnd, pcm: Int16Array } at 16kHz for live AI voiceprint calibration
           let lastSpeakerId = null;
+          let lastUtteranceVec = null;
 
-          // Fast Goertzel single-frequency energy estimator (O(N) per band, <0.2ms total)
-          const goertzelEnergy = (samples, rate, targetFreq) => {
-            const n = samples.length;
-            const omega = (2 * Math.PI * targetFreq) / rate;
-            const coeff = 2 * Math.cos(omega);
-            let s0 = 0;
-            let s1 = 0;
-            let s2 = 0;
+          // Precompute Hann window, radix-2 FFT twiddles, Mel filterbank (100–5600 Hz @ 16kHz), and DCT-II matrix
+          const hann = new Float32Array(FFT_SIZE);
+          for (let i = 0; i < FFT_SIZE; i++) {
+            hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (FFT_SIZE - 1)));
+          }
+
+          const bitRev = new Uint16Array(FFT_SIZE);
+          const logN = Math.round(Math.log2(FFT_SIZE));
+          for (let i = 0; i < FFT_SIZE; i++) {
+            let x = i;
+            let r = 0;
+            for (let b = 0; b < logN; b++) { r = (r << 1) | (x & 1); x >>= 1; }
+            bitRev[i] = r;
+          }
+
+          const fftRe = new Float32Array(FFT_SIZE);
+          const fftIm = new Float32Array(FFT_SIZE);
+          const computePowerSpectrum = (sig16k) => {
+            const n = FFT_SIZE;
             for (let i = 0; i < n; i++) {
-              s0 = samples[i] + coeff * s1 - s2;
-              s2 = s1;
-              s1 = s0;
+              const j = bitRev[i];
+              fftRe[j] = (sig16k[i] || 0) * hann[i];
+              fftIm[j] = 0;
             }
-            const power = Math.max(1e-12, s1 * s1 + s2 * s2 - coeff * s1 * s2);
-            return Math.log10(power / (n * n) + 1e-10);
+            for (let size = 2; size <= n; size <<= 1) {
+              const half = size >> 1;
+              const step = (-2 * Math.PI) / size;
+              for (let i = 0; i < n; i += size) {
+                for (let k = 0; k < half; k++) {
+                  const ang = step * k;
+                  const wr = Math.cos(ang);
+                  const wi = Math.sin(ang);
+                  const idx1 = i + k;
+                  const idx2 = idx1 + half;
+                  const tr = wr * fftRe[idx2] - wi * fftIm[idx2];
+                  const ti = wr * fftIm[idx2] + wi * fftRe[idx2];
+                  fftRe[idx2] = fftRe[idx1] - tr;
+                  fftIm[idx2] = fftIm[idx1] - ti;
+                  fftRe[idx1] += tr;
+                  fftIm[idx1] += ti;
+                }
+              }
+            }
+            const halfBins = n >> 1;
+            const mag = new Float32Array(halfBins + 1);
+            for (let k = 0; k <= halfBins; k++) {
+              mag[k] = fftRe[k] * fftRe[k] + fftIm[k] * fftIm[k];
+            }
+            return mag;
           };
 
-          // Fast autocorrelation pitch (F0) estimator for 75–360 Hz human voice
-          const estimateVoicePitch = (samples, rate) => {
-            // Downsample stride to ~8kHz for speed
-            const stride = Math.max(1, Math.round(rate / 8000));
-            const effRate = rate / stride;
-            const len = Math.floor(samples.length / stride);
-            if (len < 220) return null;
+          const hzToMel = (hz) => 2595 * Math.log10(1 + hz / 700);
+          const melToHz = (mel) => 700 * (Math.pow(10, mel / 2595) - 1);
+          const melMin = hzToMel(100);
+          const melMax = hzToMel(5600);
+          const melBins = [];
+          for (let m = 0; m < NUM_MEL + 2; m++) {
+            const hz = melToHz(melMin + ((melMax - melMin) * m) / (NUM_MEL + 1));
+            melBins.push(Math.max(1, Math.min(FFT_SIZE >> 1, Math.round(((FFT_SIZE + 1) * hz) / 16000))));
+          }
 
-            const minLag = Math.max(12, Math.floor(effRate / 360));
+          const dctMat = [];
+          for (let c = 1; c <= NUM_MFCC; c++) {
+            const row = new Float32Array(NUM_MEL);
+            for (let m = 0; m < NUM_MEL; m++) {
+              row[m] = Math.cos((Math.PI * c * (m + 0.5)) / NUM_MEL);
+            }
+            dctMat.push(row);
+          }
+
+          // Autocorrelation pitch (F0) on 8kHz-strided 16kHz frame (75–360 Hz human voice)
+          const estimateVoicePitch16k = (sig16k) => {
+            const stride = 2; // 8kHz effective
+            const effRate = 8000;
+            const len = Math.floor(sig16k.length / stride);
+            if (len < 220) return null;
+            const minLag = Math.floor(effRate / 360);
             const maxLag = Math.min(len - 20, Math.floor(effRate / 75));
-            const win = Math.min(256, len - maxLag);
+            const win = Math.min(240, len - maxLag);
             if (win < 80) return null;
 
             let energy0 = 0;
             for (let i = 0; i < win; i++) {
-              const v = samples[i * stride];
+              const v = sig16k[i * stride];
               energy0 += v * v;
             }
             if (energy0 < 1e-6) return null;
@@ -1489,8 +1544,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               let num = 0;
               let den = 0;
               for (let i = 0; i < win; i++) {
-                const a = samples[i * stride];
-                const b = samples[(i + lag) * stride];
+                const a = sig16k[i * stride];
+                const b = sig16k[(i + lag) * stride];
                 num += a * b;
                 den += b * b;
               }
@@ -1500,64 +1555,159 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 bestLag = lag;
               }
             }
-            if (bestLag < 0 || bestCorr < 0.40) return null;
+            if (bestLag < 0 || bestCorr < 0.42) return null;
             return effRate / bestLag;
           };
 
-          const extractFeatureVec = (float32, rate) => {
-            let sumSq = 0;
-            for (let i = 0; i < float32.length; i++) sumSq += float32[i] * float32[i];
-            const rms = Math.sqrt(sumSq / float32.length);
-            if (rms < 0.01) return { rms, vec: null };
-
-            const f0 = estimateVoicePitch(float32, rate);
-            if (!f0) return { rms, vec: null };
-
-            // Use a 512-sample slice at ~16kHz (or stride-2 from 48kHz) for formant envelope
-            const subLen = Math.min(float32.length, 1024);
-            const sub = float32.subarray(0, subLen);
-            const bands = BAND_FREQS.map((f) => goertzelEnergy(sub, rate, f));
-            const meanB = bands.reduce((a, b) => a + b, 0) / bands.length;
-            let varB = 0;
-            for (const b of bands) varB += (b - meanB) * (b - meanB);
-            const stdB = Math.sqrt(varB / bands.length) || 1;
-            const normBands = bands.map((b) => (b - meanB) / stdB);
-
-            // Pitch in semitones relative to 150 Hz (scaled so 3 semitones ≈ 1.0 unit)
-            const pitchSemi = (12 * Math.log2(f0 / 150)) / 3.2;
-            const spectralTilt = (normBands[0] + normBands[1] - normBands[5] - normBands[6]) * 0.35;
-            return { rms, vec: [pitchSemi, spectralTilt, ...normBands] };
+          const downsampleFloat16k = (float32, rate) => {
+            if (!rate || rate <= 16500) return float32;
+            const ratio = rate / 16000;
+            const outLen = Math.floor(float32.length / ratio);
+            const out = new Float32Array(outLen);
+            for (let i = 0; i < outLen; i++) {
+              const start = Math.floor(i * ratio);
+              const end = Math.min(float32.length, Math.floor((i + 1) * ratio));
+              let acc = 0;
+              const cnt = Math.max(1, end - start);
+              for (let j = start; j < end; j++) acc += float32[j];
+              out[i] = acc / cnt;
+            }
+            return out;
           };
 
-          const vecDistance = (a, b) => {
-            // Pitch difference weighted strongly (1.5x) + vocal tract formant envelope
-            const dp = (a[0] - b[0]) * 1.45;
-            const dt = (a[1] - b[1]) * 0.9;
-            let sum = dp * dp + dt * dt;
-            for (let i = 2; i < a.length; i++) {
-              const d = (a[i] - b[i]) * 0.62;
-              sum += d * d;
+          const extractFeatureVec = (sig16k) => {
+            let sumSq = 0;
+            for (let i = 0; i < sig16k.length; i++) sumSq += sig16k[i] * sig16k[i];
+            const rms = Math.sqrt(sumSq / Math.max(1, sig16k.length));
+            if (rms < 0.008 || sig16k.length < FFT_SIZE) return { rms, feat: null };
+
+            const f0 = estimateVoicePitch16k(sig16k);
+            if (!f0) return { rms, feat: null };
+
+            // Average power spectrum over up to 2 overlapping 512-sample (32ms) windows for smooth timbre
+            const halfBins = FFT_SIZE >> 1;
+            const avgPow = new Float32Array(halfBins + 1);
+            const offsets = sig16k.length >= FFT_SIZE + 256 ? [0, Math.min(sig16k.length - FFT_SIZE, 256)] : [0];
+            for (const off of offsets) {
+              const spec = computePowerSpectrum(sig16k.subarray(off, off + FFT_SIZE));
+              for (let k = 0; k <= halfBins; k++) avgPow[k] += spec[k] / offsets.length;
             }
-            return Math.sqrt(sum);
+
+            // Compute Spectral Centroid (log Hz)
+            let wSum = 0;
+            let pSum = 0;
+            for (let k = 2; k <= halfBins; k++) {
+              const p = Math.sqrt(avgPow[k]);
+              wSum += p * ((k * 16000) / FFT_SIZE);
+              pSum += p;
+            }
+            const centroidHz = pSum > 1e-9 ? wSum / pSum : 1000;
+            const centroidNorm = Math.log2(Math.max(200, Math.min(5000, centroidHz)) / 1100);
+
+            // Compute 12 triangular Mel-band log energies -> 10 MFCCs (c1..c10)
+            const logMel = new Float32Array(NUM_MEL);
+            for (let m = 0; m < NUM_MEL; m++) {
+              const left = melBins[m];
+              const center = melBins[m + 1];
+              const right = melBins[m + 2];
+              let energy = 1e-10;
+              for (let k = left; k < center; k++) {
+                energy += avgPow[k] * ((k - left) / Math.max(1, center - left));
+              }
+              for (let k = center; k <= right; k++) {
+                energy += avgPow[k] * ((right - k) / Math.max(1, right - center));
+              }
+              logMel[m] = Math.log(energy);
+            }
+
+            const mfcc = new Array(NUM_MFCC).fill(0);
+            for (let c = 0; c < NUM_MFCC; c++) {
+              const row = dctMat[c];
+              let s = 0;
+              for (let m = 0; m < NUM_MEL; m++) s += logMel[m] * row[m];
+              mfcc[c] = s;
+            }
+            // L2-normalize MFCC vector for cosine comparison (completely volume-invariant)
+            let norm = 0;
+            for (let c = 0; c < NUM_MFCC; c++) norm += mfcc[c] * mfcc[c];
+            norm = Math.sqrt(norm) || 1;
+            for (let c = 0; c < NUM_MFCC; c++) mfcc[c] /= norm;
+
+            const pitchSemi = 12 * Math.log2(f0 / 150); // semitones relative to 150 Hz
+            return { rms, feat: { pitch: pitchSemi, centroid: centroidNorm, mfcc } };
+          };
+
+          const speakerDistance = (a, b) => {
+            // Cosine distance on unit-norm MFCCs (0 = identical timbre, 1 = orthogonal)
+            let dot = 0;
+            for (let i = 0; i < NUM_MFCC; i++) dot += a.mfcc[i] * b.mfcc[i];
+            const cosDist = Math.max(0, 1 - Math.max(-1, Math.min(1, dot)));
+            // Pitch difference in semitones (~2.5 semitones is already meaningful between same-gender speakers)
+            const pitchDiff = Math.abs(a.pitch - b.pitch) / 3.0;
+            const centDiff = Math.abs(a.centroid - b.centroid) * 1.15;
+            return cosDist * 3.8 + pitchDiff * 0.85 + centDiff * 0.55;
           };
 
           const pushFrame = (float32, rate, channel = 'mic') => {
             const now = Date.now();
-            const { rms, vec } = extractFeatureVec(float32, rate);
-            if (rms > 0.006 || vec) {
-              frames.push({ ts: now, channel, rms, vec });
+            const sig16k = downsampleFloat16k(float32, rate);
+
+            // Store rolling 16kHz PCM for live AI voiceprint calibration (mix mic/tab cleanly by taking active track)
+            if (!hasDualTrack || channel === 'tab' || channel === 'mic') {
+              const durMs = (sig16k.length / 16000) * 1000;
+              const pcm = new Int16Array(sig16k.length);
+              for (let i = 0; i < sig16k.length; i++) {
+                const s = Math.max(-1, Math.min(1, sig16k[i]));
+                pcm[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+              }
+              if (!hasDualTrack || channel === 'tab') {
+                pcmRing.push({ tsStart: now - durMs, tsEnd: now, pcm });
+                while (pcmRing.length > 0 && now - pcmRing[0].tsEnd > AUDIO_RING_MS) {
+                  pcmRing.shift();
+                }
+              }
+            }
+
+            const { rms, feat } = extractFeatureVec(sig16k);
+            if (rms > 0.005 || feat) {
+              frames.push({ ts: now, channel, rms, feat });
             }
             while (frames.length > 0 && now - frames[0].ts > RING_MS) {
               frames.shift();
             }
           };
 
-          const identifyRecentSpeaker = (lookbackMs = 4500) => {
-            const now = Date.now();
-            const cutoff = now - Math.max(1200, Math.min(9000, lookbackMs));
-            const recent = frames.filter((f) => f.ts >= cutoff);
+          const exportAudioSliceWav = (fromEpoch, toEpoch) => {
+            if (!pcmRing.length) return null;
+            const start = Math.max(0, (fromEpoch || Date.now() - 45000) - 400);
+            const end = (toEpoch || Date.now()) + 400;
+            const picked = pcmRing.filter((c) => c.tsEnd >= start && c.tsStart <= end);
+            if (!picked.length) return null;
+            let total = 0;
+            for (const c of picked) total += c.pcm.length;
+            if (total < 16000) return null; // at least 1s of audio
+            const merged = new Int16Array(total);
+            let off = 0;
+            for (const c of picked) {
+              merged.set(c.pcm, off);
+              off += c.pcm.length;
+            }
+            return encodeInt16Wav(merged, 16000);
+          };
 
-            // In dual-track mode, check whether mic (me) or tab (remote speakers) dominated
+          const identifyRecentSpeaker = (lookbackMs = 4500, opts = {}) => {
+            const now = Date.now();
+            let recent;
+            if (opts && opts.startEpoch && opts.endEpoch && opts.endEpoch >= opts.startEpoch) {
+              const sWin = opts.startEpoch - 250;
+              const eWin = opts.endEpoch + 300;
+              recent = frames.filter((f) => f.ts >= sWin && f.ts <= eWin);
+            } else {
+              const cutoff = now - Math.max(1200, Math.min(12000, lookbackMs));
+              recent = frames.filter((f) => f.ts >= cutoff);
+            }
+
+            // In dual-track mode, check whether mic (me) or tab (remote speakers) dominated this exact utterance
             if (hasDualTrack && recent.length > 0) {
               let micEnergy = 0;
               let tabEnergy = 0;
@@ -1565,84 +1715,211 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 if (f.channel === 'tab') tabEnergy += f.rms * f.rms;
                 else micEnergy += f.rms * f.rms;
               }
-              if (micEnergy > tabEnergy * 1.35 && micEnergy > 0.0005) {
+              if (micEnergy > tabEnergy * 1.3 && micEnergy > 0.0004) {
+                const changed = lastSpeakerId && lastSpeakerId !== 'spk-me';
+                lastSpeakerId = 'spk-me';
                 return {
                   speakerId: 'spk-me',
                   label: getSpeakerDisplayName('spk-me', '我方'),
                   role: 'me',
+                  changedLikely: Boolean(changed),
                 };
               }
             }
 
             const targetChannel = hasDualTrack ? 'tab' : null;
-            const voiced = recent.filter((f) => f.vec && (!targetChannel || f.channel === targetChannel));
-            const usable = voiced.length >= 2 ? voiced : recent.filter((f) => f.vec);
+            const voiced = recent.filter((f) => f.feat && (!targetChannel || f.channel === targetChannel));
+            const usable = voiced.length >= 2 ? voiced : recent.filter((f) => f.feat);
 
             if (usable.length < 2) {
               const fallbackId = lastSpeakerId || 'spk-1';
               if (!speakers.length) {
-                speakers.push({ id: 'spk-1', centroid: null, count: 0 });
+                speakers.push({ id: 'spk-1', mfcc: null, pitch: 0, centroid: 0, count: 0 });
               }
               return {
                 speakerId: fallbackId,
                 label: getSpeakerDisplayName(fallbackId),
                 role: 'client',
+                changedLikely: false,
               };
             }
 
-            // Compute robust trimmed average vector (exclude extreme pitch outliers)
-            const dim = usable[0].vec.length;
-            const sortedByPitch = [...usable].sort((a, b) => a.vec[0] - b.vec[0]);
+            // Robust trimmed median/mean across voiced frames of THIS utterance only
+            const sortedByPitch = [...usable].sort((a, b) => a.feat.pitch - b.feat.pitch);
             const trim = Math.floor(sortedByPitch.length * 0.15);
             const core = sortedByPitch.slice(trim, sortedByPitch.length - trim || sortedByPitch.length);
-            const avgVec = new Array(dim).fill(0);
-            for (const f of core) {
-              for (let i = 0; i < dim; i++) avgVec[i] += f.vec[i];
-            }
-            for (let i = 0; i < dim; i++) avgVec[i] /= core.length;
 
-            // Match against existing speaker centroids
+            let avgPitch = 0;
+            let avgCentroid = 0;
+            const avgMfcc = new Array(NUM_MFCC).fill(0);
+            for (const f of core) {
+              avgPitch += f.feat.pitch;
+              avgCentroid += f.feat.centroid;
+              for (let i = 0; i < NUM_MFCC; i++) avgMfcc[i] += f.feat.mfcc[i];
+            }
+            avgPitch /= core.length;
+            avgCentroid /= core.length;
+            let mNorm = 0;
+            for (let i = 0; i < NUM_MFCC; i++) {
+              avgMfcc[i] /= core.length;
+              mNorm += avgMfcc[i] * avgMfcc[i];
+            }
+            mNorm = Math.sqrt(mNorm) || 1;
+            for (let i = 0; i < NUM_MFCC; i++) avgMfcc[i] /= mNorm;
+
+            const curFeat = { pitch: avgPitch, centroid: avgCentroid, mfcc: avgMfcc };
+            const prevStepDist = lastUtteranceVec ? speakerDistance(curFeat, lastUtteranceVec) : 0;
+            lastUtteranceVec = curFeat;
+
+            // Match against existing speaker voiceprints
             let bestSpk = null;
             let bestDist = Infinity;
             for (const spk of speakers) {
-              if (!spk.centroid) continue;
-              const d = vecDistance(avgVec, spk.centroid);
+              if (!spk.mfcc) continue;
+              const d = speakerDistance(curFeat, spk);
               if (d < bestDist) {
                 bestDist = d;
                 bestSpk = spk;
               }
             }
 
-            const NEW_SPEAKER_THRESHOLD = 1.95;
-            if (!bestSpk || (bestDist > NEW_SPEAKER_THRESHOLD && speakers.length < MAX_SPEAKERS && core.length >= 3)) {
-              const emptySlot = speakers.find((s) => !s.centroid);
+            // Tuned threshold for MFCC cosine + semitone pitch: separates both opposite-gender AND distinct same-gender voices
+            const NEW_SPEAKER_THRESHOLD = 1.18;
+            if (!bestSpk || (bestDist > NEW_SPEAKER_THRESHOLD && speakers.length < MAX_SPEAKERS && core.length >= 2)) {
+              const emptySlot = speakers.find((s) => !s.mfcc);
               if (emptySlot) {
-                emptySlot.centroid = avgVec;
+                emptySlot.mfcc = avgMfcc.slice();
+                emptySlot.pitch = avgPitch;
+                emptySlot.centroid = avgCentroid;
                 emptySlot.count = 1;
                 bestSpk = emptySlot;
               } else {
                 const newId = `spk-${speakers.length + 1}`;
-                bestSpk = { id: newId, centroid: avgVec, count: 1 };
+                bestSpk = { id: newId, mfcc: avgMfcc.slice(), pitch: avgPitch, centroid: avgCentroid, count: 1 };
                 speakers.push(bestSpk);
               }
-            } else if (bestSpk) {
-              // Gentle online centroid update so voice adapts without drifting
-              const alpha = Math.max(0.08, 1 / (bestSpk.count + 3));
-              for (let i = 0; i < dim; i++) {
-                bestSpk.centroid[i] = bestSpk.centroid[i] * (1 - alpha) + avgVec[i] * alpha;
+            } else if (bestSpk && bestDist < 0.85) {
+              // Only adapt centroid on confident matches so Speaker 2 doesn't corrupt Speaker 1's voiceprint!
+              const alpha = Math.max(0.06, 1 / (bestSpk.count + 4));
+              bestSpk.pitch = bestSpk.pitch * (1 - alpha) + avgPitch * alpha;
+              bestSpk.centroid = bestSpk.centroid * (1 - alpha) + avgCentroid * alpha;
+              let n2 = 0;
+              for (let i = 0; i < NUM_MFCC; i++) {
+                bestSpk.mfcc[i] = bestSpk.mfcc[i] * (1 - alpha) + avgMfcc[i] * alpha;
+                n2 += bestSpk.mfcc[i] * bestSpk.mfcc[i];
               }
+              n2 = Math.sqrt(n2) || 1;
+              for (let i = 0; i < NUM_MFCC; i++) bestSpk.mfcc[i] /= n2;
               bestSpk.count += 1;
             }
 
+            const changedLikely = Boolean(
+              (lastSpeakerId && lastSpeakerId !== bestSpk.id) ||
+              prevStepDist > 0.92
+            );
             lastSpeakerId = bestSpk.id;
             return {
               speakerId: bestSpk.id,
               label: getSpeakerDisplayName(bestSpk.id),
               role: 'client',
+              changedLikely,
             };
           };
 
-          return { pushFrame, identifyRecentSpeaker };
+          return { pushFrame, identifyRecentSpeaker, exportAudioSliceWav };
+        }
+
+        // ---------- Live Rolling Background AI Speaker Calibration (Every ~45s) ----------
+        let liveDiarizeInFlight = false;
+        let lastLiveDiarizeAt = 0;
+        let knownVoiceProfiles = {}; // { 'spk-1': '男聲・偏低沉', 'spk-2': '女聲・清亮' }
+
+        async function runLiveAiSpeakerCalibration() {
+          if (liveDiarizeInFlight || !state.isRecording || state.isPaused) return;
+          if (!speakerTracker || !state.cfg.geminiApiKey.trim()) return;
+          if (Date.now() < geminiCooldownUntil) return;
+          const now = Date.now();
+          if (now - lastLiveDiarizeAt < 40000) return;
+
+          // Collect uncalibrated remote/mic segments within the rolling 60s audio window
+          const cutoff = now - 58000;
+          const windowSegs = state.meeting.segments.filter(
+            (s) => s.role !== 'me' && s.startEpoch && s.endEpoch && s.startEpoch >= cutoff
+          );
+          const uncalibrated = windowSegs.filter((s) => !s.aiCalibrated);
+          if (uncalibrated.length < 2) return;
+
+          const minEpoch = Math.min(...windowSegs.map((s) => s.startEpoch));
+          const maxEpoch = Math.max(...windowSegs.map((s) => s.endEpoch));
+          const wavBlob = speakerTracker.exportAudioSliceWav(minEpoch, maxEpoch);
+          if (!wavBlob) return;
+
+          liveDiarizeInFlight = true;
+          lastLiveDiarizeAt = now;
+          try {
+            const b64 = await blobToBase64(wavBlob);
+            const numbered = windowSegs
+              .map((s, idx) => {
+                const curTag = s.aiCalibrated ? ` [已確認:${s.speakerId}]` : '';
+                return `${idx + 1}. [${fmtTime(s.timestampMs)}]${curTag} ${s.original}`;
+              })
+              .join('\n');
+
+            const profileLines = Object.entries(knownVoiceProfiles)
+              .map(([id, desc]) => `- ${id}（${getSpeakerDisplayName(id)}）：${desc}`)
+              .join('\n');
+
+            const systemPrompt = [
+              '你是專業的多人會議語者分離（Speaker Diarization）專家。',
+              '請仔細聆聽這段近 1 分鐘的會議音訊，分辨每位與會者的音色、共鳴、音高、語速、口音與對話輪替關係，為下方編號逐字稿指派一致的 speakerId（spk-1、spk-2、spk-3…，最多 8 位）。',
+              '關鍵規則：',
+              '1. 即使是同性別講者，也請仔細比較聲音厚薄、共鳴位置、語氣節奏與問答互動，切勿全部歸為 spk-1。',
+              '2. 若下方已有已知聲紋描述或標記 [已確認:spk-X]，同一聲音必須延續該 speakerId，保持整場前後一致。',
+              '3. 所有描述一律使用台灣繁體中文，嚴格只回傳純 JSON：',
+              '{"speakers":[{"id":"spk-1","voiceNote":"男聲・偏低沉語速慢"},{"id":"spk-2","voiceNote":"女聲・清亮語速較快"}],"assignments":[{"index":1,"speakerId":"spk-1"}]}',
+              profileLines ? `本場已知與會者聲紋檔案（務必沿用一致編號）：\n${profileLines}` : '',
+            ].filter(Boolean).join('\n');
+
+            const raw = await callGeminiApi({
+              systemPrompt,
+              userParts: [
+                { text: `請聆聽音訊並為以下 ${windowSegs.length} 句對話精準指派 speakerId：\n\n${numbered}` },
+                { inlineData: { mimeType: 'audio/wav', data: b64 } },
+              ],
+              jsonMode: true,
+              fastThinking: true,
+            });
+
+            const parsed = parseJsonSafe(raw);
+            const spkList = Array.isArray(parsed?.speakers) ? parsed.speakers : [];
+            const assigns = Array.isArray(parsed?.assignments) ? parsed.assignments : [];
+
+            for (const sp of spkList) {
+              const id = String(sp.id || '').trim();
+              if (id && sp.voiceNote) knownVoiceProfiles[id] = String(sp.voiceNote).trim();
+            }
+
+            let changedCount = 0;
+            for (const a of assigns) {
+              const idx = Number(a.index) - 1;
+              const targetId = String(a.speakerId || '').trim();
+              if (idx < 0 || idx >= windowSegs.length || !targetId) continue;
+              const seg = windowSegs[idx];
+              if (seg.speakerId !== targetId) {
+                seg.speakerId = targetId;
+                seg.label = getSpeakerDisplayName(targetId);
+                changedCount += 1;
+              }
+              seg.aiCalibrated = true;
+            }
+            if (changedCount > 0) {
+              renderTranscript();
+            }
+          } catch {
+            // Silent fail so live transcription is never interrupted
+          } finally {
+            liveDiarizeInFlight = false;
+          }
         }
 
         // ---------- Helpers ----------
@@ -1765,12 +2042,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         // Smart same-speaker card stitcher: prevents rapid 1-3 word micro-cards ("有" / "單位" / "不一樣") and echo duplicates
-        function appendOrMergeSegment({ idPrefix = 'seg', role = 'client', speakerId, label, original, translation = '', timestampMs, forceNew = false }) {
+        function appendOrMergeSegment({ idPrefix = 'seg', role = 'client', speakerId, label, original, translation = '', timestampMs, startEpoch, endEpoch, changedLikely = false, forceNew = false }) {
           const orig = String(original || '').trim();
           const trans = String(translation || '').trim();
           if (!orig) return { seg: null, merged: false, skipped: true };
 
           const nowMs = Date.now();
+          const sEpoch = startEpoch || (nowMs - 2500);
+          const eEpoch = endEpoch || nowMs;
           const sid = speakerId || (role === 'me' ? 'spk-me' : 'spk-1');
           const resolvedLabel = getSpeakerDisplayName(sid, label);
           const last = state.meeting.segments[state.meeting.segments.length - 1];
@@ -1788,18 +2067,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
 
             const lastEndsCleanly = /[.!?。！？]$/.test(last.original.trim());
-            const lastIsShort = last.original.trim().length < 28;
-            const incomingIsShort = orig.length < 18;
+            const lastIsShort = last.original.trim().length < 22;
+            const incomingIsShort = orig.length < 14;
             const shouldMerge =
               sameSpeaker &&
-              gapMs <= 12000 &&
-              last.original.length < 240 &&
-              (!lastEndsCleanly || lastIsShort || incomingIsShort || gapMs <= 5500);
+              !changedLikely &&
+              gapMs <= 8500 &&
+              last.original.length < 220 &&
+              (!lastEndsCleanly || (lastIsShort && gapMs <= 5500) || (incomingIsShort && gapMs <= 4500));
 
             if (shouldMerge) {
               const prevOrig = last.original;
               last.original = joinTranscriptChunks(last.original, orig);
               last.updatedAtMs = nowMs;
+              last.endEpoch = Math.max(last.endEpoch || eEpoch, eEpoch);
               if (trans && trans !== '翻譯中...') {
                 last.translation =
                   last.translation && last.translation !== '翻譯中...'
@@ -1821,6 +2102,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             translation: trans,
             timestampMs: timestampMs ?? getCurrentElapsed(),
             updatedAtMs: nowMs,
+            startEpoch: sEpoch,
+            endEpoch: eEpoch,
+            aiCalibrated: false,
           };
           state.meeting.segments.push(seg);
           return { seg, merged: false, skipped: false };
@@ -2069,18 +2353,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (audioChunkQueue.length >= 24) {
             audioChunkQueue.shift();
           }
+          const endEpoch = opts.endEpoch || Date.now();
+          const startEpoch = opts.startEpoch || Math.max(0, endEpoch - 4000);
           const detectedSpk =
             role === 'me'
-              ? { speakerId: 'spk-me', label: getSpeakerDisplayName('spk-me', '我方'), role: 'me' }
+              ? { speakerId: 'spk-me', label: getSpeakerDisplayName('spk-me', '我方'), role: 'me', changedLikely: false }
               : speakerTracker
-                ? speakerTracker.identifyRecentSpeaker(5000)
-                : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client' };
+                ? speakerTracker.identifyRecentSpeaker(5000, { startEpoch, endEpoch })
+                : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client', changedLikely: false };
           audioChunkQueue.push({
             blob,
             role,
             detectedSpk,
             isContinuation: Boolean(opts.isContinuation),
             timestampMs: opts.timestampMs ?? getCurrentElapsed(),
+            startEpoch,
+            endEpoch,
+            changedLikely: Boolean(detectedSpk?.changedLikely),
           });
           state.pendingJobs = audioChunkQueue.length + (audioQueueRunning ? 1 : 0);
           updateProcessingUI();
@@ -2119,6 +2408,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                       original: orig,
                       translation: trans,
                       timestampMs: job.timestampMs,
+                      startEpoch: job.startEpoch,
+                      endEpoch: job.endEpoch,
+                      changedLikely: Boolean(idx === 0 ? job.changedLikely : true),
                     });
                   }
                   renderTranscript();
@@ -2282,6 +2574,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let silenceMs = 0;
           let noiseFloor = 0.0035;
           let utteranceStartMs = 0;
+          let utteranceStartEpoch = 0;
+          let lastVoiceEpoch = 0;
           let wasContinuation = false;
           let lastUiTick = 0;
 
@@ -2303,6 +2597,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 silenceMs = 0;
                 inSpeech = false;
                 wasContinuation = false;
+                utteranceStartEpoch = 0;
                 hideCaptureHint();
               }
               return;
@@ -2322,6 +2617,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
             const ts = utteranceStartMs || getCurrentElapsed();
             const isCont = wasContinuation;
+            const nowEp = Date.now();
+            const startEp = utteranceStartEpoch || Math.max(0, nowEp - Math.round(speechMs));
+            const endEp = Math.max(startEp + 250, lastVoiceEpoch || nowEp);
 
             if (keepContinuation) {
               // Seamless overlap: speaker is still talking, stay inSpeech with ZERO dead gap
@@ -2334,6 +2632,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               inSpeech = true;
               wasContinuation = true;
               utteranceStartMs = getCurrentElapsed();
+              utteranceStartEpoch = nowEp;
             } else {
               // Clear preRoll after a completed flush so already-transcribed tail words are NEVER re-sent as duplicate echo
               preRoll = [];
@@ -2343,12 +2642,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               silenceMs = 0;
               inSpeech = false;
               wasContinuation = false;
+              utteranceStartEpoch = 0;
               hideCaptureHint();
             }
 
             if (peak > 280) {
               const wavBlob = encodeInt16Wav(merged, 16000);
-              handleAudioChunk(wavBlob, role, { isContinuation: isCont, timestampMs: ts });
+              handleAudioChunk(wavBlob, role, { isContinuation: isCont, timestampMs: ts, startEpoch: startEp, endEpoch: endEp });
             }
           };
 
@@ -2375,6 +2675,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 inSpeech = true;
                 wasContinuation = false;
                 utteranceStartMs = getCurrentElapsed();
+                utteranceStartEpoch = Date.now();
+                lastVoiceEpoch = utteranceStartEpoch;
                 speechFrames = preRoll.slice();
                 preRoll = [];
                 speechMs = speechFrames.length * frameMs;
@@ -2392,6 +2694,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             } else {
               silenceMs = 0;
               activeVoiceMs += frameMs;
+              lastVoiceEpoch = Date.now();
             }
 
             const now = Date.now();
@@ -2459,6 +2762,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let bufferedFinal = '';
           let currentInterim = '';
           let utteranceStartMs = 0;
+          let utteranceStartEpoch = 0;
           let noiseFloor = 0.004;
           let lastVoiceAt = 0;
 
@@ -2546,17 +2850,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               ? joinTranscriptChunks(bufferedFinal, currentInterim)
               : bufferedFinal.trim();
             const ts = utteranceStartMs || getCurrentElapsed();
+            const nowEp = Date.now();
+            const startEp = utteranceStartEpoch || Math.max(0, (lastVoiceAt || nowEp) - 2800);
+            const endEp = Math.max(startEp + 250, lastVoiceAt || nowEp);
             bufferedFinal = '';
             if (includeInterim) currentInterim = '';
             utteranceStartMs = 0;
+            utteranceStartEpoch = 0;
             updateLiveInterimUI();
 
             const clean = String(text || '').trim();
             if (!clean) return;
 
             const spk = speakerTracker
-              ? speakerTracker.identifyRecentSpeaker(Math.max(2500, getCurrentElapsed() - ts + 1500))
-              : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client' };
+              ? speakerTracker.identifyRecentSpeaker(Math.max(2500, endEp - startEp + 600), { startEpoch: startEp, endEpoch: endEp })
+              : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client', changedLikely: false };
             const prelimSkip = state.cfg.direction === 'en-to-zh' && isPureChineseText(clean);
             const { seg, skipped } = appendOrMergeSegment({
               idPrefix: 'tr',
@@ -2566,6 +2874,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               original: clean,
               translation: prelimSkip ? '' : '翻譯中...',
               timestampMs: ts,
+              startEpoch: startEp,
+              endEpoch: endEp,
+              changedLikely: Boolean(spk.changedLikely),
             });
             if (!seg || skipped) return;
             const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(seg.original);
@@ -2689,6 +3000,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 const interim = sc.interimInputTranscription?.text;
                 if (interim && interim.trim()) {
                   if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
+                  if (!utteranceStartEpoch) utteranceStartEpoch = Date.now() - 400;
                   currentInterim = interim.trim();
                   lastVoiceAt = Date.now();
                   clearTimeout(commitTimer);
@@ -2697,6 +3009,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 const finalTxt = sc.inputTranscription?.text;
                 if (finalTxt && finalTxt.trim()) {
                   if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
+                  if (!utteranceStartEpoch) utteranceStartEpoch = Date.now() - 400;
                   bufferedFinal = joinTranscriptChunks(bufferedFinal, finalTxt.trim());
                   currentInterim = '';
                   updateLiveInterimUI();
@@ -2824,6 +3137,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let pendingOrig = '';
           let pendingTrans = '';
           let turnStartMs = 0;
+          let turnStartEpoch = 0;
           let pcmQueue = [];
           let pcmCount = 0;
           let preConnectBuffer = [];
@@ -2865,14 +3179,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const orig = pendingOrig.trim();
             const trans = pendingTrans.trim();
             const ts = turnStartMs || getCurrentElapsed();
+            const nowEp = Date.now();
+            const startEp = turnStartEpoch || Math.max(0, (lastVoiceAt || nowEp) - 2800);
+            const endEp = Math.max(startEp + 250, lastVoiceAt || nowEp);
             pendingOrig = '';
             pendingTrans = '';
             turnStartMs = 0;
+            turnStartEpoch = 0;
             updateInterim();
             if (!orig && !trans) return;
             const spk = speakerTracker
-              ? speakerTracker.identifyRecentSpeaker(Math.max(2500, getCurrentElapsed() - ts + 1500))
-              : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client' };
+              ? speakerTracker.identifyRecentSpeaker(Math.max(2500, endEp - startEp + 600), { startEpoch: startEp, endEpoch: endEp })
+              : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client', changedLikely: false };
             const origText = orig || trans;
             const skipTrans = state.cfg.direction === 'en-to-zh' && isPureChineseText(origText);
             appendOrMergeSegment({
@@ -2883,6 +3201,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               original: origText,
               translation: skipTrans ? '' : (trans || ''),
               timestampMs: ts,
+              startEpoch: startEp,
+              endEpoch: endEp,
+              changedLikely: Boolean(spk.changedLikely),
             });
             renderTranscript();
           };
@@ -3029,11 +3350,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 let dirty = false;
                 if (sc.inputTranscription?.text) {
                   if (!turnStartMs) turnStartMs = getCurrentElapsed();
+                  if (!turnStartEpoch) turnStartEpoch = Date.now() - 450;
                   pendingOrig = joinTranscriptChunks(pendingOrig, sc.inputTranscription.text);
                   dirty = true;
                 }
                 if (sc.outputTranscription?.text) {
                   if (!turnStartMs) turnStartMs = getCurrentElapsed();
+                  if (!turnStartEpoch) turnStartEpoch = Date.now() - 450;
                   pendingTrans = joinTranscriptChunks(pendingTrans, sc.outputTranscription.text);
                   dirty = true;
                 }
@@ -3163,6 +3486,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             accumulatedMs = 0;
             state.elapsedMs = 0;
             state.audioBlob = null;
+            knownVoiceProfiles = {};
+            lastLiveDiarizeAt = 0;
+            liveDiarizeInFlight = false;
           }
 
           // Real Microphone / Dual-Track Capture with 4-Stage Voice Enhancement + Anti-Clipping Limiter
@@ -3313,6 +3639,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         let wsBufferedFinal = '';
         let wsLastInterim = '';
         let wsCommitTimer = null;
+        let wsStartEpoch = 0;
+        let wsLastSpeechEpoch = 0;
 
         function flushWebSpeechBuffer(includeInterim = false) {
           clearTimeout(wsCommitTimer);
@@ -3320,12 +3648,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const text = includeInterim
             ? joinTranscriptChunks(wsBufferedFinal, wsLastInterim)
             : wsBufferedFinal.trim();
+          const nowEp = Date.now();
+          const startEp = wsStartEpoch || Math.max(0, (wsLastSpeechEpoch || nowEp) - 2800);
+          const endEp = Math.max(startEp + 250, wsLastSpeechEpoch || nowEp);
           wsBufferedFinal = '';
           if (includeInterim) wsLastInterim = '';
+          wsStartEpoch = 0;
           $('interim-card')?.classList.add('hidden');
           if (text) {
-            const spk = speakerTracker ? speakerTracker.identifyRecentSpeaker(4500) : null;
-            void addManualOrSpokenLine(text, spk?.role || 'client', spk);
+            const spk = speakerTracker ? speakerTracker.identifyRecentSpeaker(4500, { startEpoch: startEp, endEpoch: endEp }) : null;
+            const enrichedSpk = spk
+              ? { ...spk, startEpoch: startEp, endEpoch: endEp }
+              : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client', startEpoch: startEp, endEpoch: endEp, changedLikely: false };
+            void addManualOrSpokenLine(text, enrichedSpk.role || 'client', enrichedSpk);
           }
         }
 
@@ -3337,6 +3672,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
           wsBufferedFinal = '';
           wsLastInterim = '';
+          wsStartEpoch = 0;
+          wsLastSpeechEpoch = 0;
           clearTimeout(wsCommitTimer);
 
           const updateWsInterim = () => {
@@ -3376,6 +3713,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const t = ev.results[i][0]?.transcript || '';
               if (ev.results[i].isFinal) finalStr += t;
               else interim += t;
+            }
+            if (interim.trim() || finalStr.trim()) {
+              if (!wsStartEpoch) wsStartEpoch = Date.now() - 350;
+              wsLastSpeechEpoch = Date.now();
             }
             wsLastInterim = interim.trim();
             if (wsLastInterim) clearTimeout(wsCommitTimer);
@@ -3547,6 +3888,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             original: text,
             translation: '',
             timestampMs: getCurrentElapsed(),
+            startEpoch: spkOverride?.startEpoch || Date.now(),
+            endEpoch: spkOverride?.endEpoch || Date.now(),
+            changedLikely: Boolean(spkOverride?.changedLikely),
             forceNew: !spkOverride,
           });
           if (!seg || skipped) return;
@@ -3951,13 +4295,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
 
             const systemPrompt = [
-              '你是專業的會議音訊語者分離（Speaker Diarization）專家。',
-              '請仔細聆聽完整會議音檔中的每位講者音色、音高與語氣特徵，對照下方依時間順序編號的逐字稿，為每一句標註一致的發言者編號（spk-1、spk-2、spk-3…，最多 8 位）。',
+              '你是專業的多人會議音訊語者分離（Speaker Diarization）專家。',
+              '請仔細聆聽完整會議音檔中每位講者的音色厚薄、共鳴位置、音高區間、語速節奏、口音與對話輪替，對照下方依時間順序編號的逐字稿，為每一句標註一致的發言者編號（spk-1、spk-2、spk-3…，最多 8 位）。',
               '嚴格要求：',
-              '1. 必須以音檔中實際聲音特徵為準，同一位講者在整場會議從頭到尾都必須使用相同的 speakerId。',
+              '1. 必須以音檔中實際聲音特徵為準，即使是同性別（多位男聲或多位女聲），也務必細分音色差異、語氣節奏與問答互動，切勿全部歸為 spk-1；同一位講者在整場會議從頭到尾都必須使用相同的 speakerId。',
               '2. 所有文字與標籤一律使用「台灣繁體中文」，嚴禁簡體字。',
               '3. 嚴格只回傳純 JSON：',
-              '{"speakers":[{"id":"spk-1","label":"發言者 1","voiceNote":"男聲・語氣沉穩"},{"id":"spk-2","label":"發言者 2","voiceNote":"女聲・語速較快"}],"assignments":[{"index":1,"speakerId":"spk-1"}]}',
+              '{"speakers":[{"id":"spk-1","label":"發言者 1","voiceNote":"男聲・偏低沉語速穩"},{"id":"spk-2","label":"發言者 2","voiceNote":"男聲・音色偏亮語速較快"}],"assignments":[{"index":1,"speakerId":"spk-1"}]}',
               '4. assignments 必須涵蓋 1 到 ' + segs.length + ' 的每一條逐字稿。',
             ].join('\n');
 
@@ -5814,6 +6158,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           try { localStorage.removeItem('bridgemeet.autosave.v1'); } catch {}
           void saveIdbKey('bridgemeet.autosave.v1', null);
           geminiCooldownUntil = 0;
+          knownVoiceProfiles = {};
+          lastLiveDiarizeAt = 0;
+          liveDiarizeInFlight = false;
 
           const cleanTitle = String(customTitle || '').trim();
           state.meeting = createMeeting(cleanTitle, { prompted: Boolean(cleanTitle || skipped) });
@@ -5954,6 +6301,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (state.meeting.titleAutoPending && !String(state.meeting.title || '').trim()) {
               void maybeAutoGenerateTitle(false);
             }
+          }
+          if (state.isRecording && !state.isPaused) {
+            void runLiveAiSpeakerCalibration();
           }
         }, 20000);
 
