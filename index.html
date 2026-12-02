@@ -1316,17 +1316,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           );
         }
 
+        function normalizeForDedup(text) {
+          return String(text || '')
+            .toLowerCase()
+            .replace(/[\s，,。\.！!？?、；;：:「」『』""''（）()\-—…]+/g, '');
+        }
+
         function joinTranscriptChunks(prev, next) {
           const a = String(prev || '').trim();
           const b = String(next || '').trim();
           if (!a) return b;
           if (!b) return a;
-          // Deduplicate accidental boundary overlap (e.g., after overlap split or reconnect)
+          // Punctuation-insensitive duplicate / tail-echo guard (e.g., "的事情是不是?" + "的事情是不是？")
+          const aNorm = normalizeForDedup(a);
+          const bNorm = normalizeForDedup(b);
+          if (!bNorm) return a;
+          if (aNorm.endsWith(bNorm)) return a;
+
+          // Exact suffix-prefix overlap check (down to 2 chars for CJK, 4 chars for Latin)
           const aLower = a.toLowerCase();
           const bLower = b.toLowerCase();
-          if (aLower.endsWith(bLower)) return a;
-          const maxCheck = Math.min(a.length, b.length, 40);
-          for (let len = maxCheck; len >= 4; len--) {
+          const hasCjk = /[\u4E00-\u9FFF]/.test(b);
+          const minOverlap = hasCjk ? 2 : 4;
+          const maxCheck = Math.min(a.length, b.length, 48);
+          for (let len = maxCheck; len >= minOverlap; len--) {
             if (aLower.endsWith(bLower.slice(0, len))) {
               const remainder = b.slice(len).trim();
               if (!remainder) return a;
@@ -1334,10 +1347,91 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               return needSp ? `${a} ${remainder}` : `${a}${remainder}`;
             }
           }
+
+          // Normalized suffix-prefix overlap check (handles punctuation differences like "?" vs "？" or inserted commas)
+          const maxNormCheck = Math.min(aNorm.length, bNorm.length, 32);
+          for (let nLen = maxNormCheck; nLen >= (hasCjk ? 3 : 6); nLen--) {
+            if (aNorm.endsWith(bNorm.slice(0, nLen))) {
+              // Advance through b until nLen normalized chars are consumed
+              let consumed = 0;
+              let cutIdx = 0;
+              while (cutIdx < b.length && consumed < nLen) {
+                if (normalizeForDedup(b[cutIdx])) consumed += 1;
+                cutIdx += 1;
+              }
+              const remainder = b.slice(cutIdx).replace(/^[\s，,。\.！!？?、；;：:]+/, '').trim();
+              if (!remainder) return a;
+              const needSp = /[A-Za-z0-9]$/.test(a) && /^[A-Za-z0-9]/.test(remainder);
+              return needSp ? `${a} ${remainder}` : `${a}${remainder}`;
+            }
+          }
+
           const needSpace =
             (/[A-Za-z0-9,;:]$/.test(a) && /^[A-Za-z0-9]/.test(b)) ||
             (/[.!?]$/.test(a) && /^[A-Za-z0-9]/.test(b));
           return needSpace ? `${a} ${b}` : `${a}${b}`;
+        }
+
+        // Smart same-speaker card stitcher: prevents rapid 1-3 word micro-cards ("有" / "單位" / "不一樣") and echo duplicates
+        function appendOrMergeSegment({ idPrefix = 'seg', role = 'client', speakerId, label, original, translation = '', timestampMs, forceNew = false }) {
+          const orig = String(original || '').trim();
+          const trans = String(translation || '').trim();
+          if (!orig) return { seg: null, merged: false, skipped: true };
+
+          const nowMs = Date.now();
+          const sid = speakerId || (role === 'me' ? 'spk-me' : 'spk-1');
+          const resolvedLabel = getSpeakerDisplayName(sid, label);
+          const last = state.meeting.segments[state.meeting.segments.length - 1];
+
+          if (!forceNew && last) {
+            const lastSid = last.speakerId || (last.role === 'me' ? 'spk-me' : 'spk-1');
+            const sameSpeaker = lastSid === sid;
+            const gapMs = Math.max(0, nowMs - (last.updatedAtMs || nowMs));
+            const lastNorm = normalizeForDedup(last.original);
+            const origNorm = normalizeForDedup(orig);
+
+            // Drop pure echo / duplicate from overlap window
+            if (sameSpeaker && gapMs <= 20000 && origNorm && lastNorm.endsWith(origNorm)) {
+              return { seg: last, merged: true, skipped: true };
+            }
+
+            const lastEndsCleanly = /[.!?。！？]$/.test(last.original.trim());
+            const lastIsShort = last.original.trim().length < 28;
+            const incomingIsShort = orig.length < 18;
+            const shouldMerge =
+              sameSpeaker &&
+              gapMs <= 12000 &&
+              last.original.length < 240 &&
+              (!lastEndsCleanly || lastIsShort || incomingIsShort || gapMs <= 5500);
+
+            if (shouldMerge) {
+              const prevOrig = last.original;
+              last.original = joinTranscriptChunks(last.original, orig);
+              last.updatedAtMs = nowMs;
+              if (trans && trans !== '翻譯中...') {
+                last.translation =
+                  last.translation && last.translation !== '翻譯中...'
+                    ? joinTranscriptChunks(last.translation, trans)
+                    : trans;
+              } else if (trans === '翻譯中...' && prevOrig !== last.original) {
+                last.translation = '翻譯中...';
+              }
+              return { seg: last, merged: true, skipped: prevOrig === last.original };
+            }
+          }
+
+          const seg = {
+            id: `${idPrefix}-${nowMs}-${Math.random().toString(36).slice(2, 6)}`,
+            role: role || 'client',
+            speakerId: sid,
+            label: resolvedLabel,
+            original: orig,
+            translation: trans,
+            timestampMs: timestampMs ?? getCurrentElapsed(),
+            updatedAtMs: nowMs,
+          };
+          state.meeting.segments.push(seg);
+          return { seg, merged: false, skipped: false };
         }
 
         function isPureChineseText(text) {
@@ -1458,7 +1552,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             opts.isContinuation
               ? '4. CONTINUATION OVERLAP RULE: The first ~1 second of this clip intentionally overlaps the end of the previous clip so no boundary word is lost. Do NOT repeat words already present at the end of the last context line; transcribe ONLY the new continuation words.'
               : '',
-            '5. SPEAKER DIARIZATION: If multiple voices speak in this clip, split them into separate segments and label speakerHint consistently as "發言者 1", "發言者 2", "發言者 3", etc. (referencing existing speaker labels from recent context when the same speaker continues).',
+            '5. SPEAKER DIARIZATION & COHERENCE: Combine consecutive phrases spoken by the SAME speaker in this clip into ONE single coherent segment with natural punctuation (do NOT split one person into tiny 1–3 word fragments). Only split into multiple segments when a DIFFERENT voice starts speaking, and label speakerHint consistently as "發言者 1", "發言者 2", "發言者 3", etc.',
             '6. If the clip contains only silence, keyboard clicks, background noise, or unintelligible mumble, you MUST return {"isSpeech":false,"segments":[]}.',
             role === 'client' ? 'Audio channel: conference / room speaker.' : 'Audio channel: local user microphone.',
             directionRule(),
@@ -1625,30 +1719,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                     if (!orig) continue;
                     const hintSpk = job.role === 'me' ? null : normalizeSpeakerFromHint(seg.speakerHint, job.role);
                     const spk = hintSpk || job.detectedSpk || { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1'), role: job.role };
-                    const last = state.meeting.segments[state.meeting.segments.length - 1];
-                    const canMergeCont =
-                      job.isContinuation &&
-                      idx === 0 &&
-                      last &&
-                      last.speakerId === spk.speakerId &&
-                      !/[.!?。！？]$/.test(last.original.trim()) &&
-                      last.original.length < 360;
-                    if (canMergeCont) {
-                      last.original = joinTranscriptChunks(last.original, orig);
-                      if (trans) {
-                        last.translation = joinTranscriptChunks(last.translation, trans);
-                      }
-                    } else {
-                      state.meeting.segments.push({
-                        id: 'seg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                        role: spk.role || job.role,
-                        speakerId: spk.speakerId,
-                        label: getSpeakerDisplayName(spk.speakerId, spk.label),
-                        original: orig,
-                        translation: trans,
-                        timestampMs: job.timestampMs,
-                      });
-                    }
+                    appendOrMergeSegment({
+                      idPrefix: 'seg',
+                      role: spk.role || job.role,
+                      speakerId: spk.speakerId,
+                      label: getSpeakerDisplayName(spk.speakerId, spk.label),
+                      original: orig,
+                      translation: trans,
+                      timestampMs: job.timestampMs,
+                    });
                   }
                   renderTranscript();
                 }
@@ -1807,14 +1886,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let preRoll = [];
           let speechFrames = [];
           let speechMs = 0;
+          let activeVoiceMs = 0;
           let silenceMs = 0;
-          let noiseFloor = 0.004;
+          let noiseFloor = 0.0035;
           let utteranceStartMs = 0;
           let wasContinuation = false;
           let lastUiTick = 0;
 
-          const PRE_ROLL_FRAMES = 8; // ~680ms pre-roll keeps the very start of next sentence intact
-          const OVERLAP_FRAMES = 12; // ~1.0s overlap prevents word loss across long-speech boundaries
+          const PRE_ROLL_FRAMES = 6; // ~510ms silent lead-in keeps the first syllable intact without replaying previous sentences
+          const OVERLAP_FRAMES = 10; // ~850ms overlap prevents word loss across long-speech continuation boundaries
 
           const hideCaptureHint = () => {
             if ($('interim-badge')?.textContent?.includes('聆聽完整語句')) {
@@ -1823,10 +1903,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           };
 
           const flushSpeech = (keepContinuation = false) => {
-            if (!speechFrames.length || speechMs < 500) {
+            if (!speechFrames.length || activeVoiceMs < 450) {
               if (!keepContinuation) {
                 speechFrames = [];
                 speechMs = 0;
+                activeVoiceMs = 0;
                 silenceMs = 0;
                 inSpeech = false;
                 wasContinuation = false;
@@ -1851,27 +1932,29 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const isCont = wasContinuation;
 
             if (keepContinuation) {
-              // Seamless 1-second overlap: speaker is still talking, stay inSpeech with ZERO dead gap
+              // Seamless overlap: speaker is still talking, stay inSpeech with ZERO dead gap
               const carry = speechFrames.slice(-OVERLAP_FRAMES);
               const frameMsEst = speechMs / Math.max(1, speechFrames.length);
               speechFrames = carry;
               speechMs = carry.length * frameMsEst;
+              activeVoiceMs = speechMs;
               silenceMs = 0;
               inSpeech = true;
               wasContinuation = true;
               utteranceStartMs = getCurrentElapsed();
             } else {
-              // Preserve tail frames in preRoll so an immediate next sentence never clips its first word
-              preRoll = speechFrames.slice(-PRE_ROLL_FRAMES);
+              // Clear preRoll after a completed flush so already-transcribed tail words are NEVER re-sent as duplicate echo
+              preRoll = [];
               speechFrames = [];
               speechMs = 0;
+              activeVoiceMs = 0;
               silenceMs = 0;
               inSpeech = false;
               wasContinuation = false;
               hideCaptureHint();
             }
 
-            if (peak > 300) {
+            if (peak > 280) {
               const wavBlob = encodeInt16Wav(merged, 16000);
               handleAudioChunk(wavBlob, role, { isContinuation: isCont, timestampMs: ts });
             }
@@ -1886,13 +1969,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const rmsVal = Math.sqrt(sumSq / ch.length);
             const pcm16 = downsampleTo16kInt16(ch, ctx.sampleRate);
 
-            const startThreshold = Math.max(0.008, noiseFloor * 2.4);
-            const holdThreshold = Math.max(0.005, noiseFloor * 1.5);
+            const startThreshold = Math.max(0.007, noiseFloor * 2.2);
+            const holdThreshold = Math.max(0.0035, noiseFloor * 1.25);
 
             if (!inSpeech) {
               // Slowly adapt background noise floor during quiet periods
               if (rmsVal < startThreshold) {
-                noiseFloor = Math.max(0.002, Math.min(0.018, noiseFloor * 0.96 + rmsVal * 0.04));
+                noiseFloor = Math.max(0.002, Math.min(0.015, noiseFloor * 0.96 + rmsVal * 0.04));
               }
               preRoll.push(pcm16);
               if (preRoll.length > PRE_ROLL_FRAMES) preRoll.shift();
@@ -1903,6 +1986,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 speechFrames = preRoll.slice();
                 preRoll = [];
                 speechMs = speechFrames.length * frameMs;
+                activeVoiceMs = frameMs;
                 silenceMs = 0;
               }
               return;
@@ -1912,9 +1996,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             speechMs += frameMs;
             if (rmsVal <= holdThreshold) {
               silenceMs += frameMs;
-              noiseFloor = Math.max(0.002, Math.min(0.018, noiseFloor * 0.985 + rmsVal * 0.015));
+              noiseFloor = Math.max(0.002, Math.min(0.015, noiseFloor * 0.985 + rmsVal * 0.015));
             } else {
               silenceMs = 0;
+              activeVoiceMs += frameMs;
             }
 
             const now = Date.now();
@@ -1922,7 +2007,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               lastUiTick = now;
               $('interim-card')?.classList.remove('hidden');
               if ($('interim-badge')) $('interim-badge').textContent = '聆聽完整語句中（說完停頓即自動斷句）...';
-              if ($('interim-text')) $('interim-text').textContent = `持續收音中（已錄 ${(speechMs / 1000).toFixed(1)} 秒，內建重疊緩衝防漏字）`;
+              if ($('interim-text')) $('interim-text').textContent = `持續收音中（已錄 ${(speechMs / 1000).toFixed(1)} 秒，智慧合句防斷裂）`;
               $('interim-trans')?.classList.add('hidden');
             }
 
@@ -1930,8 +2015,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const dynamicMaxMs = Math.max(8000, Math.min(25000, (Number(state.cfg.chunkSec) || 15) * 1000));
             const effectiveMaxMs = maxChunkMs ? Math.max(8000, dynamicMaxMs) : dynamicMaxMs;
 
-            const naturalPause = speechMs >= 1000 && silenceMs >= pauseFlushMs;
-            const softCap = speechMs >= effectiveMaxMs && silenceMs >= 450;
+            // Require longer pause when only a very short snippet (< 1.5s voice) was spoken
+            const requiredSilence = activeVoiceMs < 1500 ? Math.max(pauseFlushMs + 800, 2600) : pauseFlushMs;
+            const naturalPause = activeVoiceMs >= 700 && silenceMs >= requiredSilence;
+            const softCap = speechMs >= effectiveMaxMs && silenceMs >= 500;
             const hardCap = speechMs >= effectiveMaxMs + 6000;
             if (naturalPause) {
               flushSpeech(false);
@@ -2075,38 +2162,49 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const clean = String(text || '').trim();
             if (!clean) return;
 
-            const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(clean);
             const spk = speakerTracker
               ? speakerTracker.identifyRecentSpeaker(Math.max(2500, getCurrentElapsed() - ts + 1500))
               : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client' };
-            const seg = {
-              id: 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            const prelimSkip = state.cfg.direction === 'en-to-zh' && isPureChineseText(clean);
+            const { seg, skipped } = appendOrMergeSegment({
+              idPrefix: 'tr',
               role: spk.role || 'client',
               speakerId: spk.speakerId,
               label: getSpeakerDisplayName(spk.speakerId, spk.label),
               original: clean,
-              translation: skipTranslation ? '' : '翻譯中...',
+              translation: prelimSkip ? '' : '翻譯中...',
               timestampMs: ts,
-            };
-            state.meeting.segments.push(seg);
+            });
+            if (!seg || skipped) return;
+            const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(seg.original);
+            if (skipTranslation) {
+              seg.translation = '';
+            }
             renderTranscript();
             if (!skipTranslation) {
-              pendingSegIds.push(seg.id);
+              if (!pendingSegIds.includes(seg.id)) pendingSegIds.push(seg.id);
               scheduleTranslationFlush();
             }
           };
 
           const scheduleUtteranceCommit = () => {
             clearTimeout(commitTimer);
-            if (!bufferedFinal.trim()) return;
+            const cur = bufferedFinal.trim();
+            if (!cur) return;
             const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
-            const endsCleanly = /[.!?。！？]$/.test(bufferedFinal.trim());
-            let waitMs = endsCleanly && bufferedFinal.length >= 18 ? Math.max(850, Math.round(pauseMs * 0.65)) : pauseMs;
-            if (bufferedFinal.length >= 260 && endsCleanly) waitMs = 450;
-            if (bufferedFinal.length >= 420) waitMs = 150;
+            const endsCleanly = /[.!?。！？]$/.test(cur);
+            let waitMs = pauseMs;
+            if (cur.length < 14 && !endsCleanly) {
+              // Very short unpunctuated fragment ("有", "單位", "不一樣") — wait longer for the speaker to finish the thought
+              waitMs = Math.max(pauseMs + 1400, 3200);
+            } else if (endsCleanly && cur.length >= 20) {
+              waitMs = Math.max(1100, Math.round(pauseMs * 0.75));
+            }
+            if (cur.length >= 260 && endsCleanly) waitMs = 450;
+            if (cur.length >= 420) waitMs = 150;
 
             commitTimer = setTimeout(() => {
-              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 650;
+              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 800;
               if (speakingNow && bufferedFinal.length < 420) {
                 // Speaker is still talking — wait a bit longer instead of chopping mid-sentence
                 scheduleUtteranceCommit();
@@ -2383,13 +2481,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const spk = speakerTracker
               ? speakerTracker.identifyRecentSpeaker(Math.max(2500, getCurrentElapsed() - ts + 1500))
               : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client' };
-            state.meeting.segments.push({
-              id: 'live-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            const origText = orig || trans;
+            const skipTrans = state.cfg.direction === 'en-to-zh' && isPureChineseText(origText);
+            appendOrMergeSegment({
+              idPrefix: 'live',
               role: spk.role || 'client',
               speakerId: spk.speakerId,
               label: getSpeakerDisplayName(spk.speakerId, spk.label),
-              original: orig || trans,
-              translation: trans || orig,
+              original: origText,
+              translation: skipTrans ? '' : (trans || ''),
               timestampMs: ts,
             });
             renderTranscript();
@@ -2397,15 +2497,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           const scheduleTurnCommit = (isTurnComplete = false) => {
             clearTimeout(flushTimer);
+            const cur = (pendingOrig || pendingTrans).trim();
+            if (!cur) return;
             const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
-            const endsCleanly = /[.!?。！？]$/.test((pendingOrig || pendingTrans).trim());
+            const endsCleanly = /[.!?。！？]$/.test(cur);
             let delay = isTurnComplete
-              ? (endsCleanly ? Math.max(700, Math.round(pauseMs * 0.5)) : Math.max(1200, Math.round(pauseMs * 0.85)))
-              : Math.max(2200, pauseMs + 1000);
-            if ((pendingOrig || pendingTrans).length >= 360) delay = 250;
+              ? (cur.length < 14 && !endsCleanly
+                  ? Math.max(pauseMs + 1200, 3000)
+                  : endsCleanly && cur.length >= 20
+                    ? Math.max(1000, Math.round(pauseMs * 0.7))
+                    : pauseMs)
+              : Math.max(2400, pauseMs + 1000);
+            if (cur.length >= 360) delay = 250;
 
             flushTimer = setTimeout(() => {
-              const speakingNow = Date.now() - lastVoiceAt < 650;
+              const speakingNow = Date.now() - lastVoiceAt < 800;
               if (speakingNow && (pendingOrig || pendingTrans).length < 360) {
                 scheduleTurnCommit(true);
                 return;
@@ -3018,24 +3124,25 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         async function addManualOrSpokenLine(text, role, spkOverride = null) {
-          const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(text);
           const speakerId = spkOverride?.speakerId || (role === 'me' ? 'spk-me' : 'spk-1');
-          const seg = {
-            id: 'seg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          const { seg, skipped } = appendOrMergeSegment({
+            idPrefix: 'seg',
             role: spkOverride?.role || role,
             speakerId,
             label: getSpeakerDisplayName(speakerId, spkOverride?.label || (role === 'client' ? '發言者 1' : '我方')),
             original: text,
             translation: '',
-            translating: !skipTranslation,
             timestampMs: getCurrentElapsed(),
-          };
-          state.meeting.segments.push(seg);
+            forceNew: !spkOverride,
+          });
+          if (!seg || skipped) return;
+          const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(seg.original);
+          seg.translating = !skipTranslation;
           renderTranscript();
           if (skipTranslation) return;
 
           try {
-            seg.translation = await translateLine(text);
+            seg.translation = await translateLine(seg.original);
           } catch (err) {
             seg.translation = '翻譯失敗：' + (err.message || err);
           } finally {
