@@ -203,17 +203,37 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent">全部 (<span id="count-all">0</span>)</button>
               <button type="button" data-filter="client" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅客戶</button>
               <button type="button" data-filter="me" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅我方</button>
+              <div id="speaker-filter-chips" class="flex items-center gap-1.5"></div>
             </div>
 
-            <div class="flex items-center gap-2 flex-1 sm:flex-none justify-end min-w-[160px]">
+            <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-none justify-end min-w-[160px]">
               <input id="search-input" type="text" placeholder="搜尋原文或中文..." class="w-full sm:w-40 px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
               <button id="btn-flip-order" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer" title="切換原文或譯文置頂">
                 原文優先
               </button>
-              <button id="btn-quick-download-transcript" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="一鍵下載完整繁體中文逐字稿（.txt）">
+              <button id="btn-rediarize-speakers" type="button" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用完整錄音檔交由 Gemini AI 全域聲紋精準區分發言者 1／2／3">
+                🎙 AI 精準區分發言者
+              </button>
+              <button id="btn-quick-download-transcript" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="一鍵下載完整繁體中文逐字稿（依時間順序 .txt）">
                 ⬇ 下載逐字稿
               </button>
             </div>
+          </div>
+
+          <!-- Processing Indicator (Top) -->
+          <div id="processing-indicator" class="hidden items-center gap-2 text-xs text-[var(--muted-foreground)] px-1">
+            <svg class="spin-slow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <span>Gemini 正在處理最新語音片段...</span>
+          </div>
+
+          <!-- Interim Speech Preview (Top: Live Streaming Bilingual) -->
+          <div id="interim-card" class="hidden bg-[var(--card)] border border-dashed border-[var(--primary)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="interim-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">辨識中...</span>
+              <span class="text-xs text-[var(--muted-foreground)]">最新對話置頂顯示</span>
+            </div>
+            <p id="interim-text" class="text-xs sm:text-sm text-[var(--muted-foreground)] m-0 leading-relaxed"></p>
+            <p id="interim-trans" class="hidden text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed"></p>
           </div>
 
           <!-- Onboarding Empty Card (sibling of transcript-list so innerHTML never destroys it) -->
@@ -235,12 +255,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <div class="text-[var(--muted-foreground)] leading-relaxed">填入 Gemini API Key，單一 Key 即可支援手機麥克風或電腦分頁雙軌收音＋即時翻譯。</div>
               </div>
               <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
-                <div class="font-semibold">3. Claude 商務摘要與跟進信</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">支援 Claude API 直接分析，也提供一鍵複製 Prompt 貼進 Claude Pro/Max 網頁版。</div>
+                <div class="font-semibold">3. 即時區分發言者＋會後精準校對</div>
+                <div class="text-[var(--muted-foreground)] leading-relaxed">即時依聲紋標註「發言者 1／2…」，點擊標籤可整場批次改名，會後亦可一鍵用錄音檔精準校對。</div>
               </div>
               <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
-                <div class="font-semibold">4. 專業術語表＋錄音匯出</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">隨時新增產品名、人名與縮寫（ARR、SOC 2、GDPR），會後一鍵下載錄音與 Markdown。</div>
+                <div class="font-semibold">4. 藥廠術語表＋一鍵下載逐字稿</div>
+                <div class="text-[var(--muted-foreground)] leading-relaxed">內建 90 筆藥廠 PIC/S GMP 術語（可折疊搜尋），最新對話置頂顯示、下載時自動依時間正序輸出。</div>
               </div>
             </div>
 
@@ -254,23 +274,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             </div>
           </div>
 
-          <!-- Bilingual Subtitle Cards List -->
+          <!-- Bilingual Subtitle Cards List (Newest on top; exports stay chronological) -->
           <div id="transcript-list" class="hidden flex-col gap-2.5 min-h-[260px]"></div>
-
-          <!-- Interim Speech Preview (Live Streaming Bilingual) -->
-          <div id="interim-card" class="hidden bg-[var(--card)] border border-dashed border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
-            <div class="flex items-center gap-2">
-              <span id="interim-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">辨識中...</span>
-            </div>
-            <p id="interim-text" class="text-xs sm:text-sm text-[var(--muted-foreground)] m-0 leading-relaxed"></p>
-            <p id="interim-trans" class="hidden text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed"></p>
-          </div>
-
-          <!-- Processing Indicator -->
-          <div id="processing-indicator" class="hidden items-center gap-2 text-xs text-[var(--muted-foreground)] px-1">
-            <svg class="spin-slow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
-            <span>Gemini 正在轉錄並即時口譯最新語音片段...</span>
-          </div>
 
           <!-- Quick Manual Translation Composer (div instead of form to work inside sandboxed iframes) -->
           <div id="manual-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2 flex items-center gap-2">
@@ -551,6 +556,38 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         </div>
       </div>
     </div>
+<div id="speaker-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg shadow-xl">
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
+          <h2 class="text-sm font-bold m-0">設定發言者名稱與歸屬</h2>
+          <button id="btn-close-speaker-modal" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs">
+          <div class="space-y-1.5">
+            <label for="spk-name-input" class="font-semibold block">發言者顯示名稱（例：王廠長、QA 主管、發言者 1）</label>
+            <input id="spk-name-input" type="text" placeholder="輸入人名或職稱..." class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="spk-sync-all" type="checkbox" checked class="accent-[var(--primary)]">
+            <span id="spk-sync-label" class="text-[var(--foreground)]">同步套用至本場所有相同發言者的對話</span>
+          </label>
+          <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--muted-foreground)]">或快速將「這一句」改歸屬於其他發言者：</div>
+            <div id="spk-quick-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+            <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
+              <input id="spk-is-me" type="checkbox" class="accent-[var(--primary)]">
+              <span>標記為「我方」發言</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button id="btn-cancel-speaker-modal" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">取消</button>
+              <button id="btn-save-speaker-modal" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">套用更新</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <script id="bridgemeet-app-script">
 
       (() => {
@@ -674,13 +711,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         const DEMO_SCRIPT = [
           {
             role: 'client',
-            label: '客戶 · Marcus (工程副總)',
+            speakerId: 'spk-1',
+            label: '發言者 1 · Marcus (工程副總)',
             original: "Thanks for jumping on early today. Before we dive into the QBR numbers, I'd love to align on the timeline for our European POC.",
             translation: '感謝你們今天提早上線。在深入看季度商業回顧 (QBR) 數據前，我想先對齊歐洲區概念驗證 (POC) 的時程。',
             delay: 1300,
           },
           {
             role: 'me',
+            speakerId: 'spk-me',
             label: '我方',
             original: 'Happy to walk through it, Marcus. Our engineering team wrapped up the Frankfurt staging cluster yesterday, so we can onboard your first 50 users next Monday.',
             translation: '沒問題，Marcus。我們工程團隊昨天已完成法蘭克福測試叢集部署，下週一就能讓貴司首批 50 位使用者上線。',
@@ -688,13 +727,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           },
           {
             role: 'client',
-            label: '客戶 · Elena (資安合規)',
+            speakerId: 'spk-2',
+            label: '發言者 2 · Elena (資安合規)',
             original: 'From legal and compliance, we still need the latest SOC 2 Type II report and confirmation that all audio logs stay inside EU regions for GDPR.',
             translation: '法務與合規這邊，我們還需要最新的 SOC 2 資安合規認證 Type II 報告，並確認所有音訊紀錄都留在歐盟區以符合歐盟個資保護法 (GDPR)。',
             delay: 3400,
           },
           {
             role: 'me',
+            speakerId: 'spk-me',
             label: '我方',
             original: 'Both audio storage and inference routing are pinned to Frankfurt with zero data retention on third-party models. I will send the signed SOC 2 package right after this call.',
             translation: '音訊儲存與推論路由都固定在法蘭克福節點，第三方模型不保留資料。會後我馬上寄出已簽署的 SOC 2 文件包。',
@@ -702,20 +743,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           },
           {
             role: 'client',
-            label: '客戶 · Marcus (工程副總)',
+            speakerId: 'spk-1',
+            label: '發言者 1 · Marcus (工程副總)',
             original: 'Awesome. If the POC hits our 99.9% uptime SLA over four weeks, procurement is ready to sign the annual MSA at 180K ARR.',
             translation: '太好了。只要概念驗證 (POC) 在四週內達到 99.9% 的服務水準協議 (SLA)，採購部門就能簽下 18 萬美元年度經常性收入 (ARR) 的主服務合約 (MSA)。',
             delay: 3600,
           },
           {
             role: 'client',
-            label: '客戶 · Elena (資安合規)',
+            speakerId: 'spk-2',
+            label: '發言者 2 · Elena (資安合規)',
             original: 'One minor catch — is Okta SSO included in the base enterprise tier, or priced as an add-on?',
             translation: '有個小細節要確認——Okta 單一登入 (SSO) 是包含在基礎企業方案中，還是需要另外加購？',
             delay: 3000,
           },
           {
             role: 'me',
+            speakerId: 'spk-me',
             label: '我方',
             original: 'Okta SSO is included in the enterprise tier at no extra cost. Our solutions architect will share the setup guide by Wednesday.',
             translation: 'Okta SSO 已包含在企業方案中不另收費，我們架構師週三前會寄出設定指南。',
@@ -723,7 +767,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           },
           {
             role: 'client',
-            label: '客戶 · Marcus (工程副總)',
+            speakerId: 'spk-1',
+            label: '發言者 1 · Marcus (工程副總)',
             original: 'Perfect, that clears the last blocker. Let us lock in a checkpoint next Thursday at 3 PM London time.',
             translation: '太棒了，這解除了最後一個阻礙。我們約下週四倫敦時間下午 3 點開同步檢視會吧。',
             delay: 3000,
@@ -834,6 +879,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         let levelRaf = null;
         let chunkTrackers = [];
         let speechRec = null;
+        let speakerTracker = null;
+        let speakerMicProcessor = null;
+        let speakerMicMute = null;
+        let speakerTabProcessor = null;
+        let speakerTabMute = null;
+        let editingSpeakerSegId = null;
 
         function readWindowNameStore() {
           const prefix = 'BRIDGEMEET_STATE_V1::';
@@ -969,8 +1020,263 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             startedAt: new Date().toISOString(),
             durationMs: 0,
             segments: [],
+            speakerNames: {},
             summary: null,
           };
+        }
+
+        // ---------- Real-Time Speaker Diarization (Acoustic Voiceprint + Dual-Track) ----------
+        const SPEAKER_PALETTE = ['#4da3ff', '#2ec27e', '#e5a93c', '#b07cff', '#ff7aa2', '#3dd6d0', '#f97316', '#a3e635'];
+
+        function getSpeakerDisplayName(speakerId, fallbackLabel) {
+          const map = state.meeting.speakerNames || (state.meeting.speakerNames = {});
+          if (speakerId && map[speakerId]) return map[speakerId];
+          if (speakerId === 'spk-me') return '我方';
+          const m = String(speakerId || '').match(/^spk-(\d+)$/);
+          if (m) return `發言者 ${m[1]}`;
+          return fallbackLabel || '發言者 1';
+        }
+
+        function getSpeakerColor(speakerId, role) {
+          if (speakerId === 'spk-me' || (!speakerId && role === 'me')) return 'var(--success)';
+          const m = String(speakerId || '').match(/^spk-(\d+)$/);
+          if (m) {
+            const idx = Math.max(0, Number(m[1]) - 1);
+            return SPEAKER_PALETTE[idx % SPEAKER_PALETTE.length];
+          }
+          return role === 'me' ? 'var(--success)' : 'var(--chart-1)';
+        }
+
+        function normalizeSpeakerFromHint(hint, role) {
+          const clean = String(hint || '').trim();
+          if (!clean) return null;
+          if (/^(我方|you|host|me)$/i.test(clean)) {
+            return { speakerId: 'spk-me', label: getSpeakerDisplayName('spk-me', '我方'), role: 'me' };
+          }
+          const numMatch = clean.match(/(?:發言者|講者|speaker|spk)[_\s\-·]*([1-9]\d*)/i);
+          if (numMatch) {
+            const id = `spk-${numMatch[1]}`;
+            return { speakerId: id, label: getSpeakerDisplayName(id, `發言者 ${numMatch[1]}`), role: role || 'client' };
+          }
+          const letterMatch = clean.match(/(?:發言者|講者|speaker)[_\s\-·]*([A-H])$/i);
+          if (letterMatch) {
+            const num = letterMatch[1].toUpperCase().charCodeAt(0) - 64;
+            const id = `spk-${num}`;
+            return { speakerId: id, label: getSpeakerDisplayName(id, `發言者 ${num}`), role: role || 'client' };
+          }
+          const id = 'spk-name-' + clean.toLowerCase().replace(/\s+/g, '_');
+          if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
+          if (!state.meeting.speakerNames[id]) state.meeting.speakerNames[id] = clean;
+          return { speakerId: id, label: state.meeting.speakerNames[id], role: role || 'client' };
+        }
+
+        function createRealtimeSpeakerTracker(hasDualTrack = false) {
+          // 8 speech formant frequency bands (Hz) for vocal timbre signature
+          const BAND_FREQS = [160, 320, 560, 920, 1450, 2150, 3100, 4400];
+          const MAX_SPEAKERS = 6;
+          const RING_MS = 10000;
+
+          const speakers = []; // { id, centroid: number[], count: number }
+          const frames = [];   // { ts, channel, rms, vec: number[] | null }
+          let lastSpeakerId = null;
+
+          // Fast Goertzel single-frequency energy estimator (O(N) per band, <0.2ms total)
+          const goertzelEnergy = (samples, rate, targetFreq) => {
+            const n = samples.length;
+            const omega = (2 * Math.PI * targetFreq) / rate;
+            const coeff = 2 * Math.cos(omega);
+            let s0 = 0;
+            let s1 = 0;
+            let s2 = 0;
+            for (let i = 0; i < n; i++) {
+              s0 = samples[i] + coeff * s1 - s2;
+              s2 = s1;
+              s1 = s0;
+            }
+            const power = Math.max(1e-12, s1 * s1 + s2 * s2 - coeff * s1 * s2);
+            return Math.log10(power / (n * n) + 1e-10);
+          };
+
+          // Fast autocorrelation pitch (F0) estimator for 75–360 Hz human voice
+          const estimateVoicePitch = (samples, rate) => {
+            // Downsample stride to ~8kHz for speed
+            const stride = Math.max(1, Math.round(rate / 8000));
+            const effRate = rate / stride;
+            const len = Math.floor(samples.length / stride);
+            if (len < 220) return null;
+
+            const minLag = Math.max(12, Math.floor(effRate / 360));
+            const maxLag = Math.min(len - 20, Math.floor(effRate / 75));
+            const win = Math.min(256, len - maxLag);
+            if (win < 80) return null;
+
+            let energy0 = 0;
+            for (let i = 0; i < win; i++) {
+              const v = samples[i * stride];
+              energy0 += v * v;
+            }
+            if (energy0 < 1e-6) return null;
+
+            let bestLag = -1;
+            let bestCorr = 0;
+            for (let lag = minLag; lag <= maxLag; lag++) {
+              let num = 0;
+              let den = 0;
+              for (let i = 0; i < win; i++) {
+                const a = samples[i * stride];
+                const b = samples[(i + lag) * stride];
+                num += a * b;
+                den += b * b;
+              }
+              const corr = num / Math.sqrt(energy0 * den + 1e-12);
+              if (corr > bestCorr) {
+                bestCorr = corr;
+                bestLag = lag;
+              }
+            }
+            if (bestLag < 0 || bestCorr < 0.40) return null;
+            return effRate / bestLag;
+          };
+
+          const extractFeatureVec = (float32, rate) => {
+            let sumSq = 0;
+            for (let i = 0; i < float32.length; i++) sumSq += float32[i] * float32[i];
+            const rms = Math.sqrt(sumSq / float32.length);
+            if (rms < 0.01) return { rms, vec: null };
+
+            const f0 = estimateVoicePitch(float32, rate);
+            if (!f0) return { rms, vec: null };
+
+            // Use a 512-sample slice at ~16kHz (or stride-2 from 48kHz) for formant envelope
+            const subLen = Math.min(float32.length, 1024);
+            const sub = float32.subarray(0, subLen);
+            const bands = BAND_FREQS.map((f) => goertzelEnergy(sub, rate, f));
+            const meanB = bands.reduce((a, b) => a + b, 0) / bands.length;
+            let varB = 0;
+            for (const b of bands) varB += (b - meanB) * (b - meanB);
+            const stdB = Math.sqrt(varB / bands.length) || 1;
+            const normBands = bands.map((b) => (b - meanB) / stdB);
+
+            // Pitch in semitones relative to 150 Hz (scaled so 3 semitones ≈ 1.0 unit)
+            const pitchSemi = (12 * Math.log2(f0 / 150)) / 3.2;
+            const spectralTilt = (normBands[0] + normBands[1] - normBands[5] - normBands[6]) * 0.35;
+            return { rms, vec: [pitchSemi, spectralTilt, ...normBands] };
+          };
+
+          const vecDistance = (a, b) => {
+            // Pitch difference weighted strongly (1.5x) + vocal tract formant envelope
+            const dp = (a[0] - b[0]) * 1.45;
+            const dt = (a[1] - b[1]) * 0.9;
+            let sum = dp * dp + dt * dt;
+            for (let i = 2; i < a.length; i++) {
+              const d = (a[i] - b[i]) * 0.62;
+              sum += d * d;
+            }
+            return Math.sqrt(sum);
+          };
+
+          const pushFrame = (float32, rate, channel = 'mic') => {
+            const now = Date.now();
+            const { rms, vec } = extractFeatureVec(float32, rate);
+            if (rms > 0.006 || vec) {
+              frames.push({ ts: now, channel, rms, vec });
+            }
+            while (frames.length > 0 && now - frames[0].ts > RING_MS) {
+              frames.shift();
+            }
+          };
+
+          const identifyRecentSpeaker = (lookbackMs = 4500) => {
+            const now = Date.now();
+            const cutoff = now - Math.max(1200, Math.min(9000, lookbackMs));
+            const recent = frames.filter((f) => f.ts >= cutoff);
+
+            // In dual-track mode, check whether mic (me) or tab (remote speakers) dominated
+            if (hasDualTrack && recent.length > 0) {
+              let micEnergy = 0;
+              let tabEnergy = 0;
+              for (const f of recent) {
+                if (f.channel === 'tab') tabEnergy += f.rms * f.rms;
+                else micEnergy += f.rms * f.rms;
+              }
+              if (micEnergy > tabEnergy * 1.35 && micEnergy > 0.0005) {
+                return {
+                  speakerId: 'spk-me',
+                  label: getSpeakerDisplayName('spk-me', '我方'),
+                  role: 'me',
+                };
+              }
+            }
+
+            const targetChannel = hasDualTrack ? 'tab' : null;
+            const voiced = recent.filter((f) => f.vec && (!targetChannel || f.channel === targetChannel));
+            const usable = voiced.length >= 2 ? voiced : recent.filter((f) => f.vec);
+
+            if (usable.length < 2) {
+              const fallbackId = lastSpeakerId || 'spk-1';
+              if (!speakers.length) {
+                speakers.push({ id: 'spk-1', centroid: null, count: 0 });
+              }
+              return {
+                speakerId: fallbackId,
+                label: getSpeakerDisplayName(fallbackId),
+                role: 'client',
+              };
+            }
+
+            // Compute robust trimmed average vector (exclude extreme pitch outliers)
+            const dim = usable[0].vec.length;
+            const sortedByPitch = [...usable].sort((a, b) => a.vec[0] - b.vec[0]);
+            const trim = Math.floor(sortedByPitch.length * 0.15);
+            const core = sortedByPitch.slice(trim, sortedByPitch.length - trim || sortedByPitch.length);
+            const avgVec = new Array(dim).fill(0);
+            for (const f of core) {
+              for (let i = 0; i < dim; i++) avgVec[i] += f.vec[i];
+            }
+            for (let i = 0; i < dim; i++) avgVec[i] /= core.length;
+
+            // Match against existing speaker centroids
+            let bestSpk = null;
+            let bestDist = Infinity;
+            for (const spk of speakers) {
+              if (!spk.centroid) continue;
+              const d = vecDistance(avgVec, spk.centroid);
+              if (d < bestDist) {
+                bestDist = d;
+                bestSpk = spk;
+              }
+            }
+
+            const NEW_SPEAKER_THRESHOLD = 1.95;
+            if (!bestSpk || (bestDist > NEW_SPEAKER_THRESHOLD && speakers.length < MAX_SPEAKERS && core.length >= 3)) {
+              const emptySlot = speakers.find((s) => !s.centroid);
+              if (emptySlot) {
+                emptySlot.centroid = avgVec;
+                emptySlot.count = 1;
+                bestSpk = emptySlot;
+              } else {
+                const newId = `spk-${speakers.length + 1}`;
+                bestSpk = { id: newId, centroid: avgVec, count: 1 };
+                speakers.push(bestSpk);
+              }
+            } else if (bestSpk) {
+              // Gentle online centroid update so voice adapts without drifting
+              const alpha = Math.max(0.08, 1 / (bestSpk.count + 3));
+              for (let i = 0; i < dim; i++) {
+                bestSpk.centroid[i] = bestSpk.centroid[i] * (1 - alpha) + avgVec[i] * alpha;
+              }
+              bestSpk.count += 1;
+            }
+
+            lastSpeakerId = bestSpk.id;
+            return {
+              speakerId: bestSpk.id,
+              label: getSpeakerDisplayName(bestSpk.id),
+              role: 'client',
+            };
+          };
+
+          return { pushFrame, identifyRecentSpeaker };
         }
 
         // ---------- Helpers ----------
@@ -1214,12 +1520,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             opts.isContinuation
               ? '4. CONTINUATION OVERLAP RULE: The first ~1 second of this clip intentionally overlaps the end of the previous clip so no boundary word is lost. Do NOT repeat words already present at the end of the last context line; transcribe ONLY the new continuation words.'
               : '',
-            '5. If the clip contains only silence, keyboard clicks, background noise, or unintelligible mumble, you MUST return {"isSpeech":false,"segments":[]}.',
-            role === 'client' ? 'Audio channel: conference / client speaker.' : 'Audio channel: local user microphone.',
+            '5. SPEAKER DIARIZATION: If multiple voices speak in this clip, split them into separate segments and label speakerHint consistently as "發言者 1", "發言者 2", "發言者 3", etc. (referencing existing speaker labels from recent context when the same speaker continues).',
+            '6. If the clip contains only silence, keyboard clicks, background noise, or unintelligible mumble, you MUST return {"isSpeech":false,"segments":[]}.',
+            role === 'client' ? 'Audio channel: conference / room speaker.' : 'Audio channel: local user microphone.',
             directionRule(),
             glossaryPromptBlock(),
             ctxLines ? `Recent context (DO NOT transcribe or repeat):\n${ctxLines}` : '',
-            `Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"逐字原文（中文務必以繁體中文書寫）","translation":"${transDesc}","speakerHint":"選填繁體中文講者角色"}]}`,
+            `Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"逐字原文（中文務必以繁體中文書寫）","translation":"${transDesc}","speakerHint":"發言者 1 / 發言者 2"}]}`,
           ].filter(Boolean).join('\n\n');
 
           const raw = await callGeminiApi({
@@ -1381,9 +1688,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (audioChunkQueue.length >= 24) {
             audioChunkQueue.shift();
           }
+          const detectedSpk =
+            role === 'me'
+              ? { speakerId: 'spk-me', label: getSpeakerDisplayName('spk-me', '我方'), role: 'me' }
+              : speakerTracker
+                ? speakerTracker.identifyRecentSpeaker(5000)
+                : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client' };
           audioChunkQueue.push({
             blob,
             role,
+            detectedSpk,
             isContinuation: Boolean(opts.isContinuation),
             timestampMs: opts.timestampMs ?? getCurrentElapsed(),
           });
@@ -1414,12 +1728,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                     const orig = String(seg.original || '').trim();
                     const trans = String(seg.translation || '').trim();
                     if (!orig) continue;
+                    const hintSpk = job.role === 'me' ? null : normalizeSpeakerFromHint(seg.speakerHint, job.role);
+                    const spk = hintSpk || job.detectedSpk || { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1'), role: job.role };
                     const last = state.meeting.segments[state.meeting.segments.length - 1];
                     const canMergeCont =
                       job.isContinuation &&
                       idx === 0 &&
                       last &&
-                      last.role === job.role &&
+                      last.speakerId === spk.speakerId &&
                       !/[.!?。！？]$/.test(last.original.trim()) &&
                       last.original.length < 360;
                     if (canMergeCont) {
@@ -1430,8 +1746,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                     } else {
                       state.meeting.segments.push({
                         id: 'seg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                        role: job.role,
-                        label: job.role === 'client' ? (seg.speakerHint ? `客戶 · ${seg.speakerHint}` : '客戶') : '我方',
+                        role: spk.role || job.role,
+                        speakerId: spk.speakerId,
+                        label: getSpeakerDisplayName(spk.speakerId, spk.label),
                         original: orig,
                         translation: trans,
                         timestampMs: job.timestampMs,
@@ -1491,10 +1808,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             demoTimers.push(setTimeout(() => {
               $('interim-card').classList.add('hidden');
+              const sid = turn.speakerId || (turn.role === 'me' ? 'spk-me' : 'spk-1');
+              if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
+              if (!state.meeting.speakerNames[sid] && turn.label) {
+                state.meeting.speakerNames[sid] = turn.label;
+              }
               state.meeting.segments.push({
                 id: 'demo-' + Date.now() + '-' + (fromIdx + i),
                 role: turn.role,
-                label: turn.label,
+                speakerId: sid,
+                label: getSpeakerDisplayName(sid, turn.label),
                 original: turn.original,
                 translation: turn.translation,
                 timestampMs: getCurrentElapsed(),
@@ -1903,10 +2226,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (!clean) return;
 
             const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(clean);
+            const spk = speakerTracker
+              ? speakerTracker.identifyRecentSpeaker(Math.max(2500, getCurrentElapsed() - ts + 1500))
+              : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client' };
             const seg = {
               id: 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-              role: 'client',
-              label: '現場發言',
+              role: spk.role || 'client',
+              speakerId: spk.speakerId,
+              label: getSpeakerDisplayName(spk.speakerId, spk.label),
               original: clean,
               translation: skipTranslation ? '' : '翻譯中...',
               timestampMs: ts,
@@ -2203,10 +2530,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             turnStartMs = 0;
             updateInterim();
             if (!orig && !trans) return;
+            const spk = speakerTracker
+              ? speakerTracker.identifyRecentSpeaker(Math.max(2500, getCurrentElapsed() - ts + 1500))
+              : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client' };
             state.meeting.segments.push({
               id: 'live-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-              role: 'client',
-              label: '現場發言',
+              role: spk.role || 'client',
+              speakerId: spk.speakerId,
+              label: getSpeakerDisplayName(spk.speakerId, spk.label),
               original: orig || trans,
               translation: trans || orig,
               timestampMs: ts,
@@ -2542,6 +2873,34 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             mixedRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) mixedChunks.push(e.data); };
             mixedRecorder.start(1000);
 
+            // Real-time local acoustic speaker tracker (0 latency, 0 extra API cost)
+            speakerTracker = createRealtimeSpeakerTracker(hasTab);
+            speakerMicProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+            speakerMicMute = audioCtx.createGain();
+            speakerMicMute.gain.value = 0;
+            micEnhancer.output.connect(speakerMicProcessor);
+            speakerMicProcessor.onaudioprocess = (ev) => {
+              if (!state.isPaused && speakerTracker) {
+                speakerTracker.pushFrame(ev.inputBuffer.getChannelData(0), audioCtx.sampleRate, 'mic');
+              }
+            };
+            speakerMicProcessor.connect(speakerMicMute);
+            speakerMicMute.connect(audioCtx.destination);
+
+            if (tabSrc) {
+              speakerTabProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+              speakerTabMute = audioCtx.createGain();
+              speakerTabMute.gain.value = 0;
+              tabSrc.connect(speakerTabProcessor);
+              speakerTabProcessor.onaudioprocess = (ev) => {
+                if (!state.isPaused && speakerTracker) {
+                  speakerTracker.pushFrame(ev.inputBuffer.getChannelData(0), audioCtx.sampleRate, 'tab');
+                }
+              };
+              speakerTabProcessor.connect(speakerTabMute);
+              speakerTabMute.connect(audioCtx.destination);
+            }
+
             chunkTrackers = [];
             if (state.cfg.sttMode === 'gemini-transcribe-live' || state.cfg.sttMode === 'gemini-live') {
               const cleanKey = state.cfg.geminiApiKey.replace(/\s+/g, '');
@@ -2585,7 +2944,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   : state.cfg.sttMode === 'gemini-audio'
                     ? `智慧斷句 16kHz WAV (${state.cfg.geminiModel})`
                     : 'Web Speech';
-            showNotice(`已啟動即時錄音與口譯｜引擎：${modeTag}｜收音：${enhTag}`);
+            showNotice(`已啟動即時錄音與口譯｜引擎：${modeTag}｜收音：${enhTag}｜已啟用即時發言者辨識`);
           } catch (err) {
             await stopStreams();
             const raw = String(err?.message || err || '');
@@ -2614,7 +2973,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (includeInterim) wsLastInterim = '';
           $('interim-card')?.classList.add('hidden');
           if (text) {
-            void addManualOrSpokenLine(text, 'client');
+            const spk = speakerTracker ? speakerTracker.identifyRecentSpeaker(4500) : null;
+            void addManualOrSpokenLine(text, spk?.role || 'client', spk);
           }
         }
 
@@ -2732,6 +3092,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (liveClient) { try { liveClient.stop(); } catch {} liveClient = null; }
           if (livePcmProcessor) { try { livePcmProcessor.disconnect(); } catch {} livePcmProcessor = null; }
           if (liveMuteGain) { try { liveMuteGain.disconnect(); } catch {} liveMuteGain = null; }
+          if (speakerMicProcessor) { try { speakerMicProcessor.disconnect(); } catch {} speakerMicProcessor = null; }
+          if (speakerMicMute) { try { speakerMicMute.disconnect(); } catch {} speakerMicMute = null; }
+          if (speakerTabProcessor) { try { speakerTabProcessor.disconnect(); } catch {} speakerTabProcessor = null; }
+          if (speakerTabMute) { try { speakerTabMute.disconnect(); } catch {} speakerTabMute = null; }
+          speakerTracker = null;
           if (micEnhancer) { try { micEnhancer.dispose(); } catch {} micEnhancer = null; }
           if (speechRec) {
             const recToStop = speechRec;
@@ -2813,15 +3178,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           updateHeaderState();
           renderExportPanel();
-          showNotice(blob ? '會議已結束並保存錄音檔，請至「錄音匯出」回聽或下載。' : '會議已結束並保存逐字稿紀錄。');
+          updateRediarizeButtonState();
+          showNotice(blob ? '會議已結束並保存錄音檔！可點上方「🎙 AI 精準區分發言者」進行全場聲紋精準校對，或直接下載逐字稿。' : '會議已結束並保存逐字稿紀錄。');
         }
 
-        async function addManualOrSpokenLine(text, role) {
+        async function addManualOrSpokenLine(text, role, spkOverride = null) {
           const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(text);
+          const speakerId = spkOverride?.speakerId || (role === 'me' ? 'spk-me' : 'spk-1');
           const seg = {
             id: 'seg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-            role,
-            label: role === 'client' ? '客戶' : '我方',
+            role: spkOverride?.role || role,
+            speakerId,
+            label: getSpeakerDisplayName(speakerId, spkOverride?.label || (role === 'client' ? '發言者 1' : '我方')),
             original: text,
             translation: '',
             translating: !skipTranslation,
@@ -2860,7 +3228,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '',
           ];
           m.segments.forEach((s) => {
-            lines.push(`[${fmtTime(s.timestampMs)}] ${s.label}`);
+            const spk = getSpeakerDisplayName(s.speakerId, s.label);
+            lines.push(`[${fmtTime(s.timestampMs)}] ${spk}`);
             lines.push(`原文：${s.original}`);
             if (s.translation) lines.push(`譯文：${s.translation}`);
             lines.push('');
@@ -2921,7 +3290,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
           lines.push('## 會議逐字稿', '');
           m.segments.forEach((s) => {
-            lines.push(`### [${fmtTime(s.timestampMs)}] ${s.label}`);
+            const spk = getSpeakerDisplayName(s.speakerId, s.label);
+            lines.push(`### [${fmtTime(s.timestampMs)}] ${spk}`);
             lines.push(`> ${s.original}`);
             if (s.translation) lines.push('', s.translation);
             lines.push('');
@@ -2933,7 +3303,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const m = state.meeting;
           const gLines = state.glossary.map((g) => `- ${g.term}: ${g.translation}`);
           const tLines = m.segments.map(
-            (s) => `[${fmtTime(s.timestampMs)}] ${s.label}\n原文：${s.original}${s.translation ? `\n譯文：${s.translation}` : ''}`
+            (s) => `[${fmtTime(s.timestampMs)}] ${getSpeakerDisplayName(s.speakerId, s.label)}\n原文：${s.original}${s.translation ? `\n譯文：${s.translation}` : ''}`
           );
           return [
             `請扮演資深跨國商務與製藥產業幕僚，深度分析這場會議：「${m.title}」。`,
@@ -3057,16 +3427,290 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 : 'bg-transparent text-[var(--muted-foreground)] border-[var(--border)]'
             }`;
           });
+          renderSpeakerFilterChips();
+        }
+
+        function renderSpeakerFilterChips() {
+          const box = $('speaker-filter-chips');
+          if (!box) return;
+          const spkMap = new Map();
+          for (const s of state.meeting.segments) {
+            const sid = s.speakerId || (s.role === 'me' ? 'spk-me' : 'spk-1');
+            if (!spkMap.has(sid)) {
+              spkMap.set(sid, { id: sid, label: getSpeakerDisplayName(sid, s.label), count: 0 });
+            }
+            spkMap.get(sid).count += 1;
+          }
+          const spks = [...spkMap.values()];
+          if (spks.length <= 1) {
+            box.innerHTML = '';
+            return;
+          }
+          box.innerHTML = spks
+            .map((sp) => {
+              const fKey = 'spk:' + sp.id;
+              const active = state.filter === fKey;
+              return `<button type="button" data-spk-filter="${escHtml(fKey)}" class="px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap ${
+                active
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+                  : 'bg-transparent text-[var(--muted-foreground)] border-[var(--border)]'
+              }">${escHtml(sp.label)} (${sp.count})</button>`;
+            })
+            .join('');
+
+          box.querySelectorAll('[data-spk-filter]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.spkFilter;
+              state.filter = state.filter === key ? 'all' : key;
+              renderFilterButtons();
+              renderTranscript();
+            });
+          });
+        }
+
+        function updateRediarizeButtonState() {
+          const btn = $('btn-rediarize-speakers');
+          if (!btn) return;
+          const canRun = Boolean(state.audioBlob) && state.meeting.segments.length > 0 && !state.isRecording;
+          btn.classList.toggle('hidden', !canRun);
+        }
+
+        function openSpeakerModal(segId) {
+          const seg = state.meeting.segments.find((s) => s.id === segId);
+          if (!seg) return;
+          editingSpeakerSegId = segId;
+          const sid = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
+          const curLabel = getSpeakerDisplayName(sid, seg.label);
+          $('spk-name-input').value = curLabel;
+          $('spk-sync-all').checked = true;
+          $('spk-sync-label').textContent = `同步套用至本場所有「${curLabel}」的對話`;
+          $('spk-is-me').checked = seg.role === 'me';
+
+          // Build quick-reassign speaker buttons
+          const known = new Map();
+          for (const s of state.meeting.segments) {
+            const id = s.speakerId || (s.role === 'me' ? 'spk-me' : 'spk-1');
+            if (!known.has(id)) known.set(id, getSpeakerDisplayName(id, s.label));
+          }
+          if (!known.has('spk-1')) known.set('spk-1', getSpeakerDisplayName('spk-1', '發言者 1'));
+          if (!known.has('spk-2')) known.set('spk-2', getSpeakerDisplayName('spk-2', '發言者 2'));
+          if (!known.has('spk-me')) known.set('spk-me', getSpeakerDisplayName('spk-me', '我方'));
+
+          // Find next new speaker number
+          let maxNum = 0;
+          for (const id of known.keys()) {
+            const m = String(id).match(/^spk-(\d+)$/);
+            if (m) maxNum = Math.max(maxNum, Number(m[1]));
+          }
+          const nextId = `spk-${maxNum + 1}`;
+
+          const quickBox = $('spk-quick-list');
+          quickBox.innerHTML =
+            [...known.entries()]
+              .map(
+                ([id, name]) =>
+                  `<button type="button" data-assign-spk="${escHtml(id)}" class="px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer ${
+                    id === sid
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+                      : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+                  }">${escHtml(name)}</button>`
+              )
+              .join('') +
+            `<button type="button" data-assign-spk="${escHtml(nextId)}" class="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-[var(--border)] text-[var(--link)] cursor-pointer hover:border-[var(--primary)]">＋ 新增發言者 ${maxNum + 1}</button>`;
+
+          quickBox.querySelectorAll('[data-assign-spk]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const targetId = b.dataset.assignSpk;
+              const targetSeg = state.meeting.segments.find((s) => s.id === editingSpeakerSegId);
+              if (!targetSeg) return;
+              targetSeg.speakerId = targetId;
+              targetSeg.role = targetId === 'spk-me' ? 'me' : 'client';
+              targetSeg.label = getSpeakerDisplayName(targetId);
+              saveState();
+              closeSpeakerModal();
+              renderTranscript();
+              showNotice(`已將該句歸屬調整為「${targetSeg.label}」。`);
+            });
+          });
+
+          $('speaker-modal').classList.remove('hidden');
+          setTimeout(() => {
+            $('spk-name-input')?.focus();
+            $('spk-name-input')?.select();
+          }, 30);
+        }
+
+        function closeSpeakerModal() {
+          editingSpeakerSegId = null;
+          $('speaker-modal')?.classList.add('hidden');
+        }
+
+        function saveSpeakerModal() {
+          const seg = state.meeting.segments.find((s) => s.id === editingSpeakerSegId);
+          if (!seg) return closeSpeakerModal();
+          const newName = $('spk-name-input').value.trim();
+          const syncAll = Boolean($('spk-sync-all').checked);
+          const isMe = Boolean($('spk-is-me').checked);
+          const oldId = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
+          const finalName = newName || getSpeakerDisplayName(oldId, seg.label);
+
+          if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
+
+          if (syncAll) {
+            state.meeting.speakerNames[oldId] = finalName;
+            let count = 0;
+            for (const s of state.meeting.segments) {
+              const sid = s.speakerId || (s.role === 'me' ? 'spk-me' : 'spk-1');
+              if (sid === oldId) {
+                s.speakerId = oldId;
+                s.label = finalName;
+                s.role = isMe ? 'me' : 'client';
+                count += 1;
+              }
+            }
+            showNotice(`已將本場共 ${count} 則對話同步改名為「${finalName}」！`);
+          } else {
+            const customId = 'spk-custom-' + Date.now();
+            state.meeting.speakerNames[customId] = finalName;
+            seg.speakerId = customId;
+            seg.label = finalName;
+            seg.role = isMe ? 'me' : 'client';
+            showNotice(`已將該句發言者改為「${finalName}」。`);
+          }
+
+          saveState();
+          closeSpeakerModal();
+          renderTranscript();
+        }
+
+        async function reDiarizeMeetingWithAudio() {
+          if (!state.audioBlob) {
+            showNotice('目前沒有錄音檔可供 AI 精準區分發言者，請先完成錄音或上傳音檔。', true);
+            return;
+          }
+          if (!state.meeting.segments.length) {
+            showNotice('目前尚無逐字稿段落可進行發言者校對。', true);
+            return;
+          }
+          if (!state.cfg.geminiApiKey.trim()) {
+            showNotice('AI 精準區分發言者需要填入 Gemini API Key。', true);
+            openSettings();
+            return;
+          }
+
+          const topBtn = $('btn-rediarize-speakers');
+          const sideBtn = $('btn-dl-rediarize');
+          if (topBtn) { topBtn.disabled = true; topBtn.textContent = 'AI 聲紋比對中...'; }
+          if (sideBtn) { sideBtn.disabled = true; sideBtn.textContent = 'AI 聲紋比對中...'; }
+          state.pendingJobs += 1;
+          updateProcessingUI();
+
+          let uploadedMeta = null;
+          const apiKey = state.cfg.geminiApiKey.replace(/\s+/g, '');
+          try {
+            const segs = state.meeting.segments;
+            const numberedLines = segs
+              .map((s, idx) => `${idx + 1}. [${fmtTime(s.timestampMs)}] ${s.original}`)
+              .join('\n');
+
+            const mimeType = inferAudioMime(state.audioBlob);
+            let audioPart = null;
+            if (state.audioBlob.size >= 12 * 1024 * 1024) {
+              showNotice('音檔超過 12 MB，正在上傳至 Gemini Files API 進行全場聲紋比對（完成後將自動刪除雲端暫存）...');
+              uploadedMeta = await uploadToGeminiFilesApi(state.audioBlob, mimeType, apiKey);
+              audioPart = { fileData: { mimeType: uploadedMeta.mimeType || mimeType, fileUri: uploadedMeta.uri } };
+            } else {
+              const b64 = await blobToBase64(state.audioBlob);
+              audioPart = { inlineData: { mimeType, data: b64 } };
+            }
+
+            const systemPrompt = [
+              '你是專業的會議音訊語者分離（Speaker Diarization）專家。',
+              '請仔細聆聽完整會議音檔中的每位講者音色、音高與語氣特徵，對照下方依時間順序編號的逐字稿，為每一句標註一致的發言者編號（spk-1、spk-2、spk-3…，最多 8 位）。',
+              '嚴格要求：',
+              '1. 必須以音檔中實際聲音特徵為準，同一位講者在整場會議從頭到尾都必須使用相同的 speakerId。',
+              '2. 所有文字與標籤一律使用「台灣繁體中文」，嚴禁簡體字。',
+              '3. 嚴格只回傳純 JSON：',
+              '{"speakers":[{"id":"spk-1","label":"發言者 1","voiceNote":"男聲・語氣沉穩"},{"id":"spk-2","label":"發言者 2","voiceNote":"女聲・語速較快"}],"assignments":[{"index":1,"speakerId":"spk-1"}]}',
+              '4. assignments 必須涵蓋 1 到 ' + segs.length + ' 的每一條逐字稿。',
+            ].join('\n');
+
+            const raw = await callGeminiApi({
+              systemPrompt,
+              userParts: [
+                { text: `請聽完這份完整會議錄音，為以下共 ${segs.length} 句逐字稿精準指派發言者 ID：\n\n${numberedLines}` },
+                audioPart,
+              ],
+              jsonMode: true,
+            });
+
+            const parsed = parseJsonSafe(raw);
+            const spkList = Array.isArray(parsed?.speakers) ? parsed.speakers : [];
+            const assigns = Array.isArray(parsed?.assignments) ? parsed.assignments : [];
+            if (!assigns.length) throw new Error('模型未回傳有效的發言者對應清單');
+
+            if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
+            const voiceNotes = [];
+            for (const sp of spkList) {
+              const id = String(sp.id || '').trim();
+              if (!id) continue;
+              const defaultLbl = String(sp.label || '').trim() || getSpeakerDisplayName(id);
+              // Keep user's custom name if they already renamed it to something other than default "發言者 N"
+              const existing = state.meeting.speakerNames[id];
+              if (!existing || /^發言者\s*\d+$/.test(existing)) {
+                state.meeting.speakerNames[id] = defaultLbl;
+              }
+              if (sp.voiceNote) {
+                voiceNotes.push(`${state.meeting.speakerNames[id]}（${sp.voiceNote}）`);
+              }
+            }
+
+            let updated = 0;
+            for (const item of assigns) {
+              const idx = Number(item.index) - 1;
+              const sid = String(item.speakerId || '').trim();
+              if (idx >= 0 && idx < segs.length && sid) {
+                segs[idx].speakerId = sid;
+                segs[idx].label = getSpeakerDisplayName(sid);
+                updated += 1;
+              }
+            }
+
+            state.filter = 'all';
+            saveState();
+            renderFilterButtons();
+            renderTranscript();
+            const noteStr = voiceNotes.length ? `｜特徵參考：${voiceNotes.join('、')}` : '';
+            showNotice(`已完成全場 AI 聲紋精準區分（共校對 ${updated} 則發言、辨識出 ${spkList.length || '多位'} 位講者${noteStr}）！點擊任一發言者標籤即可批次改名。`);
+          } catch (err) {
+            showNotice('AI 精準區分發言者失敗：' + (err.message || err), true);
+          } finally {
+            if (uploadedMeta?.name) {
+              void deleteGeminiFileQuietly(uploadedMeta.name, apiKey);
+            }
+            if (topBtn) { topBtn.disabled = false; topBtn.textContent = '🎙 AI 精準區分發言者'; }
+            if (sideBtn) { sideBtn.disabled = false; sideBtn.textContent = '🎙 用錄音檔 AI 精準區分發言者'; }
+            state.pendingJobs = Math.max(0, state.pendingJobs - 1);
+            updateProcessingUI();
+          }
         }
 
         function renderTranscript() {
           $('count-all').textContent = state.meeting.segments.length;
+          renderSpeakerFilterChips();
+          updateRediarizeButtonState();
           const list = $('transcript-list');
           const empty = $('empty-state');
 
           const q = state.search.trim().toLowerCase();
           const filtered = state.meeting.segments.filter((s) => {
-            if (state.filter !== 'all' && s.role !== state.filter) return false;
+            if (state.filter === 'client' && s.role !== 'client') return false;
+            if (state.filter === 'me' && s.role !== 'me') return false;
+            if (state.filter.startsWith('spk:')) {
+              const targetSpk = state.filter.slice(4);
+              const sid = s.speakerId || (s.role === 'me' ? 'spk-me' : 'spk-1');
+              if (sid !== targetSpk) return false;
+            }
             if (!q) return true;
             return (
               s.original.toLowerCase().includes(q) ||
@@ -3086,10 +3730,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (empty) empty.classList.add('hidden');
           list.classList.remove('hidden');
           list.classList.add('flex');
-          list.innerHTML = filtered
+          // Display newest dialogue on top for effortless live reading (data & exports stay strictly chronological!)
+          const displayOrder = [...filtered].reverse();
+          list.innerHTML = displayOrder
             .map((seg) => {
-              const isMe = seg.role === 'me';
-              const accent = isMe ? 'var(--success)' : 'var(--chart-1)';
+              const sid = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
+              const accent = getSpeakerColor(sid, seg.role);
+              const displayLabel = getSpeakerDisplayName(sid, seg.label);
               const hasTrans = Boolean(seg.translation && seg.translation.trim());
               const origBlock = `<p class="${hasTrans || seg.translating ? 'text-xs sm:text-sm text-[var(--muted-foreground)]' : 'text-sm sm:text-base font-medium text-[var(--foreground)]'} m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
               const transBlock = seg.translating
@@ -3102,8 +3749,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
                   <span style="background:${accent}" class="absolute left-0 top-3 bottom-3 w-1 rounded-r"></span>
                   <div class="flex items-center justify-between gap-2 mb-1.5 pl-1.5">
-                    <button type="button" data-toggle-role="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer" title="點擊切換客戶/我方">
-                      ${escHtml(seg.label)}
+                    <button type="button" data-edit-speaker="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="點擊重新命名（整場同步）或改派發言者">
+                      ${escHtml(displayLabel)} ✎
                     </button>
                     <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(seg.timestampMs)}</span>
                   </div>
@@ -3115,14 +3762,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             })
             .join('');
 
-          list.querySelectorAll('[data-toggle-role]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const seg = state.meeting.segments.find((s) => s.id === btn.dataset.toggleRole);
-              if (!seg) return;
-              seg.role = seg.role === 'client' ? 'me' : 'client';
-              seg.label = seg.role === 'client' ? '客戶' : '我方';
-              renderTranscript();
-            });
+          list.querySelectorAll('[data-edit-speaker]').forEach((btn) => {
+            btn.addEventListener('click', () => openSpeakerModal(btn.dataset.editSpeaker));
           });
         }
 
@@ -3314,12 +3955,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (state.audioUrl && state.audioBlob) {
             box.innerHTML = `
               <audio controls src="${state.audioUrl}" class="w-full mb-2"></audio>
-              <button id="btn-dl-audio" type="button" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
-                下載會議錄音檔 (${(state.audioBlob.size / 1024 / 1024).toFixed(2)} MB)
-              </button>`;
+              <div class="space-y-2">
+                <button id="btn-dl-audio" type="button" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                  下載會議錄音檔 (${(state.audioBlob.size / 1024 / 1024).toFixed(2)} MB)
+                </button>
+                <button id="btn-dl-rediarize" type="button" class="w-full py-2 rounded-lg bg-[var(--secondary)] hover:border-[var(--primary)] border border-[var(--border)] text-[var(--foreground)] text-xs font-semibold cursor-pointer">
+                  🎙 用錄音檔 AI 精準區分發言者
+                </button>
+              </div>`;
             $('btn-dl-audio').addEventListener('click', () => {
               downloadFile(state.audioBlob, `${sanitizeFilename(state.meeting.title)}.webm`);
             });
+            $('btn-dl-rediarize').addEventListener('click', reDiarizeMeetingWithAudio);
           } else {
             box.textContent = '使用「麥克風收音」或「雙軌」結束錄音後，完整音檔會顯示於此供回放與下載。';
           }
@@ -3347,9 +3994,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 const rec = state.history.find((h) => h.id === el.dataset.loadHistory);
                 if (!rec || state.isRecording) return;
                 state.meeting = structuredClone(rec);
+                if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
+                state.filter = 'all';
                 $('meeting-title').value = state.meeting.title;
                 state.elapsedMs = rec.durationMs || 0;
                 $('timer-text').textContent = fmtTime(state.elapsedMs);
+                renderFilterButtons();
                 renderTranscript();
                 renderSummary();
                 setActiveTab('transcript');
@@ -3538,6 +4188,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         });
 
         $('btn-quick-download-transcript')?.addEventListener('click', downloadTranscriptOneClick);
+        $('btn-rediarize-speakers')?.addEventListener('click', reDiarizeMeetingWithAudio);
+
+        $('btn-close-speaker-modal')?.addEventListener('click', closeSpeakerModal);
+        $('btn-cancel-speaker-modal')?.addEventListener('click', closeSpeakerModal);
+        $('btn-save-speaker-modal')?.addEventListener('click', saveSpeakerModal);
+        $('spk-name-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            saveSpeakerModal();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeSpeakerModal();
+          }
+        });
 
         $('btn-start').addEventListener('click', () => startSession());
         $('btn-pause').addEventListener('click', togglePause);
@@ -3701,8 +4365,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('manual-input').value = '';
           addManualOrSpokenLine(val, state.manualRole);
           const list = $('transcript-list');
-          if (list && list.lastElementChild) {
-            list.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (list && list.firstElementChild) {
+            list.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         }
 
@@ -4036,12 +4700,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '你是專業的跨國商務與製藥工廠會議速記員及同步口譯專家。所有中文內容（包含原文轉錄、譯文與講者名稱）一律必須使用台灣「繁體中文」，嚴禁出現簡體字。',
             directionRule(),
             glossaryPromptBlock(),
+            '語者分離規則：請依音色與聲紋辨識不同發言者，一律標示為「發言者 1」「發言者 2」「發言者 3」等並維持前後一致；當換人發言時務必拆成獨立 JSON 行。',
             ctxLines ? `上一段結尾脈絡（僅供保持講者與術語一致，請勿重複轉錄）：\n${ctxLines}` : '',
             totalWindows > 1
               ? `範圍指令：音檔總長 ${fmtTime(totalSec * 1000)}。請「只轉錄並翻譯時間軸 ${startLabel} 到 ${endLabel} 之間」的對話，依說話段落切分，絕不要轉錄此區間以外的內容。`
               : '請按時間順序完整轉錄並翻譯這份會議錄音。',
             '輸出格式（極重要）：請使用 NDJSON（每行一個獨立的 JSON 物件，不要輸出外層陣列 [ ]，不要輸出 ``` 標記，每寫完一句就換行）：',
-            '{"time":"MM:SS","speakerHint":"繁體中文講者角色","original":"原文（中文務必以繁體中文書寫）","translation":"台灣繁體中文譯文（若為一律繁中模式且原文已為中文則填空字串）"}',
+            '{"time":"MM:SS","speakerHint":"發言者 1","original":"原文（中文務必以繁體中文書寫）","translation":"台灣繁體中文譯文（若為一律繁中模式且原文已為中文則填空字串）"}',
             '若該區間內無人聲，請輸出空內容即可。',
           ].filter(Boolean).join('\n\n');
 
@@ -4234,16 +4899,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 const nowMs = getCurrentElapsed();
                 for (const seg of res.segments) {
                   if (!seg.original || seg.original.trim().length < 2) continue;
+                  const norm = normalizeSpeakerFromHint(seg.speakerHint, 'client') || {
+                    speakerId: 'spk-1',
+                    label: getSpeakerDisplayName('spk-1', '發言者 1'),
+                    role: 'client',
+                  };
                   state.meeting.segments.push({
                     id: 'upl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                    role: 'client',
-                    label: seg.speakerHint ? `講者 · ${seg.speakerHint}` : `音檔 (${file.name.slice(0, 14)})`,
+                    role: norm.role,
+                    speakerId: norm.speakerId,
+                    label: norm.label,
                     original: seg.original.trim(),
                     translation: (seg.translation || '').trim(),
                     timestampMs: parseTimestampToMs(seg.time, nowMs),
                   });
                 }
                 renderTranscript();
+                updateRediarizeButtonState();
                 setActiveTab('transcript');
                 showNotice(`已完成「${file.name}」轉錄與翻譯，共解析出 ${res.segments.length} 段發言！`);
               } else {
@@ -4304,10 +4976,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   onSegment: (seg) => {
                     const hint = (seg.speakerHint || '').trim();
                     const isMe = /我方|you|host|me/i.test(hint);
+                    const norm = normalizeSpeakerFromHint(hint, isMe ? 'me' : 'client') || {
+                      speakerId: isMe ? 'spk-me' : 'spk-1',
+                      label: getSpeakerDisplayName(isMe ? 'spk-me' : 'spk-1', isMe ? '我方' : '發言者 1'),
+                      role: isMe ? 'me' : 'client',
+                    };
                     state.meeting.segments.push({
                       id: `long-${i}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-                      role: isMe ? 'me' : 'client',
-                      label: hint || `講者 (${fmtTime(startSec * 1000)})`,
+                      role: norm.role,
+                      speakerId: norm.speakerId,
+                      label: norm.label,
                       original: seg.original.trim(),
                       translation: (seg.translation || '').trim(),
                       timestampMs: parseTimestampToMs(seg.time, startSec * 1000),
@@ -4324,6 +5002,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
 
             setLongProgress(true, `全部完成！共轉錄並翻譯 ${totalAdded} 段發言`, 100);
+            updateRediarizeButtonState();
             if (state.meeting.segments.length > 0) {
               state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, 10);
               saveState();
@@ -4350,18 +5029,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function buildStandaloneHtml() {
           const appClone = $('app').cloneNode(true);
           const modalClone = $('settings-modal').cloneNode(true);
+          const speakerModalClone = $('speaker-modal') ? $('speaker-modal').cloneNode(true) : null;
 
           // Sanitize transient UI & private session data so nothing leaks to a public GitHub repo
           const sanitizeTree = (root) => {
-            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'glossary-body'].forEach((id) =>
+            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'interim-card', 'glossary-body', 'btn-rediarize-speakers'].forEach((id) =>
               root.querySelector('#' + id)?.classList.add('hidden')
             );
-            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list'].forEach((id) => {
+            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list'].forEach((id) => {
               const el = root.querySelector('#' + id);
               if (el) el.textContent = '';
             });
             root.querySelector('#empty-state')?.classList.remove('hidden');
-            ['cfg-gemini-key', 'cfg-claude-key', 'glossary-search'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
+            ['cfg-gemini-key', 'cfg-claude-key', 'glossary-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
             const histList = root.querySelector('#history-list');
             if (histList) histList.textContent = '尚無歷史紀錄';
             const histCount = root.querySelector('#history-count');
@@ -4381,6 +5061,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           sanitizeTree(appClone);
           sanitizeTree(modalClone);
           modalClone.classList.add('hidden');
+          if (speakerModalClone) {
+            sanitizeTree(speakerModalClone);
+            speakerModalClone.classList.add('hidden');
+          }
 
           // Extract ONLY our own application script (zero preview-host shims or CSP meta tags)
           const appScriptEl = $('bridgemeet-app-script');
@@ -4468,6 +5152,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '  <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 overflow-x-hidden">',
             appClone.outerHTML,
             modalClone.outerHTML,
+            speakerModalClone ? speakerModalClone.outerHTML : '',
             '    <script id="bridgemeet-app-script">',
             appScript,
             '    <' + '/script>',
@@ -4592,12 +5277,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             try { URL.revokeObjectURL(state.audioUrl); } catch {}
           }
           state.audioUrl = null;
+          state.filter = 'all';
           state.search = '';
           $('search-input').value = '';
           $('interim-card').classList.add('hidden');
+          renderFilterButtons();
           renderTranscript();
           renderSummary();
           renderExportPanel();
+          updateRediarizeButtonState();
           setActiveTab('transcript');
           showNotice('已開啟全新會議（前一場紀錄已自動保存至「錄音匯出 → 本機歷史紀錄」，API Key 與術語表不受影響）。');
         }
