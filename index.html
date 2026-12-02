@@ -210,6 +210,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button id="btn-flip-order" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer" title="切換原文或譯文置頂">
                 原文優先
               </button>
+              <button id="btn-quick-download-transcript" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="一鍵下載完整繁體中文逐字稿（.txt）">
+                ⬇ 下載逐字稿
+              </button>
             </div>
           </div>
 
@@ -311,7 +314,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
 
               <button id="btn-copy-claude-prompt" type="button" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:bg-[var(--secondary)] transition">
-                一鍵複製給 Claude.ai 深度分析＋寫英文跟進信
+                一鍵複製給 Claude.ai 深度分析＋寫繁體中文跟進信
               </button>
             </div>
 
@@ -321,17 +324,35 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Tab 2: Glossary -->
           <div id="tab-glossary" class="hidden space-y-3">
             <div id="glossary-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold">新增專業術語（即時注入後續翻譯）</span>
-                <button id="btn-reset-glossary" type="button" class="text-xs text-[var(--link)] cursor-pointer">重設預設</button>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold">新增專業術語（即時注入後續辨識與翻譯）</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="btn-load-pharma-glossary" type="button" class="text-xs text-[var(--link)] cursor-pointer" title="補充匯入藥廠工廠 PIC/S GMP 常用術語（保留你已自訂的詞條）">＋藥廠術語</button>
+                  <button id="btn-reset-glossary" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">重設預設</button>
+                </div>
               </div>
-              <input id="g-term" type="text" placeholder="原文縮寫 / 產品名 / 客戶人名（例：SOC 2）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <input id="g-trans" type="text" placeholder="指定繁體中文譯名（例：SOC 2 資安合規認證）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <input id="g-note" type="text" placeholder="選填語境備註（例：北美客戶資安標準）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <input id="g-term" type="text" placeholder="原文縮寫 / 產品名 / 設備名（例：CAPA、WFI、IQ/OQ/PQ）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <input id="g-trans" type="text" placeholder="指定繁體中文譯名（例：矯正與預防措施 (CAPA)）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <input id="g-note" type="text" placeholder="選填分類或備註（例：異常與變更管制）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
               <button id="btn-add-glossary" type="button" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">加入術語表</button>
             </div>
 
-            <div id="glossary-list" class="space-y-2"></div>
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <button id="btn-toggle-glossary-list" type="button" class="flex-1 flex items-center justify-between text-xs font-semibold text-[var(--foreground)] cursor-pointer">
+                  <span>已收錄術語清單（<span id="glossary-panel-count">0</span> 筆）</span>
+                  <span id="glossary-toggle-label" class="text-xs text-[var(--link)] font-medium">展開清單 ▸</span>
+                </button>
+              </div>
+              <input id="glossary-search" type="text" placeholder="搜尋術語、譯名或分類（輸入自動展開）..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+              <div id="glossary-body" class="hidden space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+                  <span id="glossary-match-info">點擊各分類可單獨展開或收合</span>
+                  <button id="btn-toggle-all-cats" type="button" class="text-xs text-[var(--link)] cursor-pointer shrink-0">全部展開</button>
+                </div>
+                <div id="glossary-list" class="space-y-2"></div>
+              </div>
+            </div>
           </div>
 
           <!-- Tab 3: Audio Recording, Export & History -->
@@ -431,17 +452,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <label for="cfg-stt-mode" class="font-semibold block">即時語音引擎模式</label>
               <select id="cfg-stt-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
                 <option value="gemini-transcribe-live">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯（單字最準・推薦）</option>
-                <option value="gemini-audio">Gemini 智慧斷句（16kHz 無損 WAV・穩定備援）</option>
+                <option value="gemini-audio">Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）</option>
                 <option value="gemini-live">Gemini Live 同步口譯（超低延遲串流）</option>
                 <option value="webspeech-claude">Web Speech + Claude</option>
                 <option value="webspeech-gemini">Web Speech + Gemini</option>
               </select>
             </div>
             <div class="space-y-1">
-              <label for="cfg-direction" class="font-semibold block">翻譯方向</label>
+              <label for="cfg-direction" class="font-semibold block">輸出語言與翻譯方向</label>
               <select id="cfg-direction" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="auto-bilingual">雙向自動（英⇄繁中）</option>
-                <option value="en-to-zh">單向專注（外語→繁中）</option>
+                <option value="en-to-zh">一律繁體中文（外語→繁中・中文正字不翻英）</option>
+                <option value="auto-bilingual">雙向自動（外語→繁中・中文→英文）</option>
               </select>
             </div>
           </div>
@@ -481,12 +502,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             </label>
           </div>
 
-          <div class="space-y-1">
-            <label for="cfg-chunk-sec" class="font-semibold flex justify-between">
-              <span>智慧斷句最長等待時間（建議 8 秒以上避免免費額度每分鐘上限）</span>
-              <span id="cfg-chunk-label" class="font-mono">6 秒</span>
-            </label>
-            <input id="cfg-chunk-sec" type="range" min="5" max="12" value="8" class="w-full accent-[var(--primary)]">
+          <!-- Anti-Cut & Zero-Word-Loss Segmentation Controls -->
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+            <div class="font-semibold text-xs">智慧斷句與防漏字設定（避免話沒講完就被切斷）</div>
+            <div class="space-y-1">
+              <label for="cfg-pause-ms" class="flex justify-between text-[var(--muted-foreground)]">
+                <span>斷句停頓容忍時間（說完停頓多久才斷句，推薦 1.8–2.2 秒）</span>
+                <span id="cfg-pause-label" class="font-mono text-[var(--foreground)]">1.8 秒</span>
+              </label>
+              <input id="cfg-pause-ms" type="range" min="1000" max="3500" step="100" value="1800" class="w-full accent-[var(--primary)]">
+            </div>
+            <div class="space-y-1">
+              <label for="cfg-chunk-sec" class="flex justify-between text-[var(--muted-foreground)]">
+                <span>單句最長等待時間（WAV 模式超時將自動保留 1 秒重疊防漏字）</span>
+                <span id="cfg-chunk-label" class="font-mono text-[var(--foreground)]">15 秒</span>
+              </label>
+              <input id="cfg-chunk-sec" type="range" min="8" max="25" step="1" value="15" class="w-full accent-[var(--primary)]">
+            </div>
+            <div class="space-y-1">
+              <label for="cfg-webspeech-lang" class="text-[var(--muted-foreground)] block">Web Speech 備援模式辨識語言（僅 Web Speech 模式使用）</label>
+              <select id="cfg-webspeech-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="zh-TW">繁體中文／中英夾雜 (zh-TW)</option>
+                <option value="en-US">英文為主 (en-US)</option>
+              </select>
+            </div>
           </div>
 
           <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
@@ -516,69 +555,175 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
       (() => {
         // ---------- Default Data ----------
-        const DEFAULT_GLOSSARY = [
-          { id: 'g1', term: 'ARR', translation: '年度經常性收入 (ARR)', note: 'SaaS 營收核心指標' },
-          { id: 'g2', term: 'QBR', translation: '季度商業回顧 (QBR)', note: 'Quarterly Business Review' },
-          { id: 'g3', term: 'SLA', translation: '服務水準協議 (SLA)', note: 'Service Level Agreement' },
-          { id: 'g4', term: 'SOC 2', translation: 'SOC 2 資安合規認證', note: '北美企業資安稽核標準' },
-          { id: 'g5', term: 'GDPR', translation: '歐盟個資保護法 (GDPR)', note: '歐洲資料合規規範' },
-          { id: 'g6', term: 'POC', translation: '概念驗證 (POC)', note: 'Proof of Concept 試點專案' },
-          { id: 'g7', term: 'MSA', translation: '主服務合約 (MSA)', note: 'Master Services Agreement' },
+        const PHARMA_FACTORY_GLOSSARY = [
+          // 法規與品質系統
+          { id: 'pf01', category: '藥廠法規與品保', term: 'GMP', translation: '藥品優良製造規範 (GMP)', note: 'Good Manufacturing Practice' },
+          { id: 'pf02', category: '藥廠法規與品保', term: 'cGMP', translation: '現行藥品優良製造規範 (cGMP)', note: 'Current Good Manufacturing Practice' },
+          { id: 'pf03', category: '藥廠法規與品保', term: 'PIC/S GMP', translation: '國際醫藥品稽查協約組織優良製造規範 (PIC/S GMP)', note: '台灣 TFDA 與歐盟採行標準' },
+          { id: 'pf04', category: '藥廠法規與品保', term: 'GDP', translation: '藥品優良運銷規範 (GDP)', note: 'Good Distribution Practice 倉儲與冷鏈物流' },
+          { id: 'pf05', category: '藥廠法規與品保', term: 'GLP', translation: '優良實驗室操作規範 (GLP)', note: 'Good Laboratory Practice' },
+          { id: 'pf06', category: '藥廠法規與品保', term: 'GAMP 5', translation: '優良自動化製造規範第 5 版 (GAMP 5)', note: '製藥電腦化系統驗證指引' },
+          { id: 'pf07', category: '藥廠法規與品保', term: '21 CFR Part 11', translation: '美國 FDA 電子紀錄與電子簽章法規 (21 CFR Part 11)', note: '電子紀錄合規核心法規' },
+          { id: 'pf08', category: '藥廠法規與品保', term: 'ALCOA+', translation: '資料完整性原則 (ALCOA+)', note: '可歸屬、清晰、即時、原始、準確、完整、一致、持久、可用' },
+          { id: 'pf09', category: '藥廠法規與品保', term: 'Data Integrity', translation: '資料完整性 (DI)', note: '藥廠稽查最核心項目' },
+          { id: 'pf10', category: '藥廠法規與品保', term: 'Annex 1', translation: '歐盟／PIC/S 無菌藥品製造附則一 (Annex 1)', note: '無菌製劑與潔淨室核心法規' },
+          { id: 'pf11', category: '藥廠法規與品保', term: 'CCS', translation: '汙染控制策略 (CCS)', note: 'Contamination Control Strategy' },
+          { id: 'pf12', category: '藥廠法規與品保', term: 'QRM', translation: '品質風險管理 (QRM)', note: 'Quality Risk Management (ICH Q9)' },
+          { id: 'pf13', category: '藥廠法規與品保', term: 'FMEA', translation: '失效模式與效應分析 (FMEA)', note: '品質風險評估常用工具' },
+          { id: 'pf14', category: '藥廠法規與品保', term: 'QMS', translation: '品質管理系統 (QMS)', note: 'Quality Management System' },
+          { id: 'pf15', category: '藥廠法規與品保', term: 'eQMS', translation: '電子品質管理系統 (eQMS)', note: 'Electronic QMS' },
+          { id: 'pf16', category: '藥廠法規與品保', term: 'APQR', translation: '年度產品品質檢討 (APQR)', note: 'Annual Product Quality Review' },
+          { id: 'pf17', category: '藥廠法規與品保', term: 'SMF', translation: '工廠基本資料 (SMF)', note: 'Site Master File' },
+          { id: 'pf18', category: '藥廠法規與品保', term: 'QP', translation: '品質授權人 (QP)', note: 'Qualified Person 負責批次放行' },
+          { id: 'pf19', category: '藥廠法規與品保', term: 'Audit Trail', translation: '稽核軌跡', note: '系統操作與修改歷程紀錄' },
+          { id: 'pf20', category: '藥廠法規與品保', term: 'ICH', translation: '國際醫藥法規協和會 (ICH)', note: 'ICH Q7/Q8/Q9/Q10 品質指引' },
+
+          // 異常與變更管制
+          { id: 'pf21', category: '異常與變更管制', term: 'CAPA', translation: '矯正與預防措施 (CAPA)', note: 'Corrective and Preventive Action' },
+          { id: 'pf22', category: '異常與變更管制', term: 'Deviation', translation: '偏差／偏離事件', note: '偏離核准程序或規格之異常紀錄' },
+          { id: 'pf23', category: '異常與變更管制', term: 'OOS', translation: '檢驗結果超標 (OOS)', note: 'Out of Specification' },
+          { id: 'pf24', category: '異常與變更管制', term: 'OOT', translation: '檢驗結果超趨勢 (OOT)', note: 'Out of Trend' },
+          { id: 'pf25', category: '異常與變更管制', term: 'Change Control', translation: '變更管制', note: '設備、製程、原物料或文件變更審查' },
+          { id: 'pf26', category: '異常與變更管制', term: 'RCA', translation: '根本原因分析 (RCA)', note: 'Root Cause Analysis' },
+          { id: 'pf27', category: '異常與變更管制', term: 'Recall', translation: '產品回收', note: '藥品異常下架與召回作業' },
+          { id: 'pf28', category: '異常與變更管制', term: 'Quarantine', translation: '隔離／待驗區', note: '尚未檢驗放行前之物理或系統隔離狀態' },
+
+          // 驗證與確效
+          { id: 'pf29', category: '驗證與確效', term: 'URS', translation: '使用者需求規格書 (URS)', note: 'User Requirement Specification' },
+          { id: 'pf30', category: '驗證與確效', term: 'DQ', translation: '設計驗證 (DQ)', note: 'Design Qualification' },
+          { id: 'pf31', category: '驗證與確效', term: 'FAT', translation: '出廠驗收測試 (FAT)', note: 'Factory Acceptance Testing 供應商端測試' },
+          { id: 'pf32', category: '驗證與確效', term: 'SAT', translation: '現場驗收測試 (SAT)', note: 'Site Acceptance Testing 藥廠現場測試' },
+          { id: 'pf33', category: '驗證與確效', term: 'IQ', translation: '安裝驗證 (IQ)', note: 'Installation Qualification' },
+          { id: 'pf34', category: '驗證與確效', term: 'OQ', translation: '操作驗證 (OQ)', note: 'Operational Qualification' },
+          { id: 'pf35', category: '驗證與確效', term: 'PQ', translation: '效能驗證 (PQ)', note: 'Performance Qualification' },
+          { id: 'pf36', category: '驗證與確效', term: 'PPQ', translation: '製程效能確效 (PPQ)', note: 'Process Performance Qualification 商業量產確效' },
+          { id: 'pf37', category: '驗證與確效', term: 'CPV', translation: '持續製程查證 (CPV)', note: 'Continued Process Verification' },
+          { id: 'pf38', category: '驗證與確效', term: 'CSV', translation: '電腦化系統確效 (CSV)', note: 'Computer System Validation' },
+          { id: 'pf39', category: '驗證與確效', term: 'Cleaning Validation', translation: '清潔確效', note: '確認設備清洗後殘留低於允收標準' },
+          { id: 'pf40', category: '驗證與確效', term: 'Media Fill', translation: '培養基充填試驗／無菌製程模擬 (APS)', note: '驗證無菌充填線無菌保證能力' },
+          { id: 'pf41', category: '驗證與確效', term: 'CCIT', translation: '容器密閉完整性測試 (CCIT)', note: 'Container Closure Integrity Testing' },
+
+          // 生產製造與批次
+          { id: 'pf42', category: '生產製造與批次', term: 'API', translation: '原料藥／有效藥用成分 (API)', note: 'Active Pharmaceutical Ingredient' },
+          { id: 'pf43', category: '生產製造與批次', term: 'Excipient', translation: '賦形劑', note: '製劑中非活性成分輔料' },
+          { id: 'pf44', category: '生產製造與批次', term: 'SOP', translation: '標準作業程序 (SOP)', note: 'Standard Operating Procedure' },
+          { id: 'pf45', category: '生產製造與批次', term: 'BMR', translation: '批次製造紀錄 (BMR)', note: 'Batch Manufacturing Record' },
+          { id: 'pf46', category: '生產製造與批次', term: 'eBMR', translation: '電子批次製造紀錄 (eBMR)', note: 'Electronic Batch Manufacturing Record' },
+          { id: 'pf47', category: '生產製造與批次', term: 'BPR', translation: '批次包裝紀錄 (BPR)', note: 'Batch Packaging Record' },
+          { id: 'pf48', category: '生產製造與批次', term: 'MBR', translation: '主製造紀錄 (MBR)', note: 'Master Batch Record' },
+          { id: 'pf49', category: '生產製造與批次', term: 'IPC', translation: '製程中管制 (IPC)', note: 'In-Process Control 線上抽驗控制' },
+          { id: 'pf50', category: '生產製造與批次', term: 'Line Clearance', translation: '清場作業', note: '換批生產前清除前批物料與標籤防混批' },
+          { id: 'pf51', category: '生產製造與批次', term: 'Batch Release', translation: '批次放行', note: '品保審核批次紀錄與檢驗結果後核准出貨' },
+          { id: 'pf52', category: '生產製造與批次', term: 'Reconciliation', translation: '物料平衡／收率核對', note: '理論量與實際投入／產出量核對' },
+          { id: 'pf53', category: '生產製造與批次', term: 'Yield', translation: '收率／良率', note: '批次產出與理論產量比率' },
+          { id: 'pf54', category: '生產製造與批次', term: 'MES', translation: '製造執行系統 (MES)', note: 'Manufacturing Execution System' },
+          { id: 'pf55', category: '生產製造與批次', term: 'CDMO', translation: '委託開發暨製造服務商 (CDMO)', note: 'Contract Development and Manufacturing Organization' },
+          { id: 'pf56', category: '生產製造與批次', term: 'CMC', translation: '化學、製造與管制 (CMC)', note: 'Chemistry, Manufacturing, and Controls' },
+          { id: 'pf57', category: '生產製造與批次', term: 'Bulk Product', translation: '散裝半成品', note: '已完成製程但尚未最終包裝之產品' },
+          { id: 'pf58', category: '生產製造與批次', term: 'Finished Product', translation: '成品', note: '完成製造與最終包裝之藥品' },
+          { id: 'pf59', category: '生產製造與批次', term: 'Granulation', translation: '造粒', note: '固體製劑濕式／乾式造粒製程' },
+          { id: 'pf60', category: '生產製造與批次', term: 'Compression', translation: '打錠／壓片', note: '錠劑壓製成型工序' },
+          { id: 'pf61', category: '生產製造與批次', term: 'Coating', translation: '膜衣／包衣', note: '錠劑膜衣或腸溶衣塗佈工序' },
+          { id: 'pf62', category: '生產製造與批次', term: 'Lyophilization', translation: '冷凍乾燥 (凍乾)', note: '無菌注射劑凍乾製程' },
+          { id: 'pf63', category: '生產製造與批次', term: 'Fill-Finish', translation: '無菌充填與封裝', note: '針劑／生物藥無菌分裝壓蓋製程' },
+
+          // 廠務與潔淨室
+          { id: 'pf64', category: '廠務與潔淨室', term: 'HVAC', translation: '暖通空調系統 (HVAC)', note: '潔淨室溫濕度、換氣次數與壓差控制' },
+          { id: 'pf65', category: '廠務與潔淨室', term: 'HEPA', translation: '高效微粒空氣過濾網 (HEPA)', note: '潔淨室末端高效濾網與 PAO 洩漏測試' },
+          { id: 'pf66', category: '廠務與潔淨室', term: 'WFI', translation: '注射用水 (WFI)', note: 'Water for Injection 最高等級製藥用水' },
+          { id: 'pf67', category: '廠務與潔淨室', term: 'PW', translation: '純化水 (PW)', note: 'Purified Water 製程與清洗用水' },
+          { id: 'pf68', category: '廠務與潔淨室', term: 'Clean Steam', translation: '潔淨蒸汽／純蒸汽', note: '用於設備與滅菌釜之無熱原蒸汽' },
+          { id: 'pf69', category: '廠務與潔淨室', term: 'CIP', translation: '原位清洗 (CIP)', note: 'Clean-in-Place 不拆機自動循環清洗' },
+          { id: 'pf70', category: '廠務與潔淨室', term: 'SIP', translation: '原位滅菌 (SIP)', note: 'Sterilize-in-Place 不拆機純蒸汽滅菌' },
+          { id: 'pf71', category: '廠務與潔淨室', term: 'RABS', translation: '限制進出隔離系統 (RABS)', note: 'Restricted Access Barrier System' },
+          { id: 'pf72', category: '廠務與潔淨室', term: 'Isolator', translation: '無菌隔離器', note: '全密閉正壓／負壓無菌操作隔離艙' },
+          { id: 'pf73', category: '廠務與潔淨室', term: 'VHP', translation: '汽化過氧化氫滅菌 (VHP)', note: 'Vaporized Hydrogen Peroxide 空間去汙滅菌' },
+          { id: 'pf74', category: '廠務與潔淨室', term: 'Airlock', translation: '氣閘室', note: '人員更衣室 (PAL) 與物料緩衝室 (MAL)' },
+          { id: 'pf75', category: '廠務與潔淨室', term: 'Pressure Cascade', translation: '壓差梯度', note: '潔淨區相鄰房間之正負壓差控制' },
+          { id: 'pf76', category: '廠務與潔淨室', term: 'EM', translation: '環境監測 (EM)', note: 'Environmental Monitoring 微粒與落菌監測' },
+          { id: 'pf77', category: '廠務與潔淨室', term: 'Autoclave', translation: '高壓蒸汽滅菌釜', note: '濕熱滅菌設備' },
+          { id: 'pf78', category: '廠務與潔淨室', term: 'Calibration', translation: '儀器校正', note: '量測儀表定期校正與追溯' },
+
+          // 品管檢驗室
+          { id: 'pf79', category: '品管檢驗室', term: 'CoA', translation: '檢驗成績書／分析證明書 (CoA)', note: 'Certificate of Analysis' },
+          { id: 'pf80', category: '品管檢驗室', term: 'LIMS', translation: '實驗室資訊管理系統 (LIMS)', note: 'Laboratory Information Management System' },
+          { id: 'pf81', category: '品管檢驗室', term: 'HPLC', translation: '高效液相層析儀 (HPLC)', note: '品管含量與不純物分析核心儀器' },
+          { id: 'pf82', category: '品管檢驗室', term: 'Bioburden', translation: '生物負荷量／微生物總數', note: '滅菌前產品或原料之活菌含量檢測' },
+          { id: 'pf83', category: '品管檢驗室', term: 'Endotoxin', translation: '細菌內毒素', note: 'LAL 鱟試劑熱原／內毒素檢測' },
+          { id: 'pf84', category: '品管檢驗室', term: 'Stability Study', translation: '安定性試驗', note: '長期與加速架儲期穩定性測試' },
+          { id: 'pf85', category: '品管檢驗室', term: 'Dissolution', translation: '溶離度試驗', note: '固體製劑藥物釋放速率檢驗' },
+          { id: 'pf86', category: '品管檢驗室', term: 'Assay', translation: '含量測定', note: '有效成分效價／含量定量分析' },
+          { id: 'pf87', category: '品管檢驗室', term: 'Reference Standard', translation: '標準品／對照品', note: '分析檢驗比對用一級／二級標準品' },
+          { id: 'pf88', category: '品管檢驗室', term: 'Retention Sample', translation: '留樣／保存樣品', note: '批次放行後依規定年限留存備查樣品' },
+          { id: 'pf89', category: '品管檢驗室', term: 'OEL', translation: '職業暴露限值 (OEL)', note: 'Occupational Exposure Limit 高活性藥廠防護指標' },
+          { id: 'pf90', category: '品管檢驗室', term: 'OEB', translation: '職業暴露分級 (OEB)', note: 'Occupational Exposure Band 高活性密閉防護等級' },
         ];
+
+        const BUSINESS_GLOSSARY = [
+          { id: 'g1', category: '商務與合規', term: 'ARR', translation: '年度經常性收入 (ARR)', note: 'SaaS 營收核心指標' },
+          { id: 'g2', category: '商務與合規', term: 'QBR', translation: '季度商業回顧 (QBR)', note: 'Quarterly Business Review' },
+          { id: 'g3', category: '商務與合規', term: 'SLA', translation: '服務水準協議 (SLA)', note: 'Service Level Agreement' },
+          { id: 'g4', category: '商務與合規', term: 'SOC 2', translation: 'SOC 2 資安合規認證', note: '北美企業資安稽核標準' },
+          { id: 'g5', category: '商務與合規', term: 'GDPR', translation: '歐盟個資保護法 (GDPR)', note: '歐洲資料合規規範' },
+          { id: 'g6', category: '商務與合規', term: 'POC', translation: '概念驗證 (POC)', note: 'Proof of Concept 試點專案' },
+          { id: 'g7', category: '商務與合規', term: 'MSA', translation: '主服務合約 (MSA)', note: 'Master Services Agreement' },
+        ];
+
+        const DEFAULT_GLOSSARY = [...PHARMA_FACTORY_GLOSSARY, ...BUSINESS_GLOSSARY];
 
         const DEMO_SCRIPT = [
           {
             role: 'client',
-            label: 'Marcus (Client · VP Eng)',
+            label: '客戶 · Marcus (工程副總)',
             original: "Thanks for jumping on early today. Before we dive into the QBR numbers, I'd love to align on the timeline for our European POC.",
             translation: '感謝你們今天提早上線。在深入看季度商業回顧 (QBR) 數據前，我想先對齊歐洲區概念驗證 (POC) 的時程。',
             delay: 1300,
           },
           {
             role: 'me',
-            label: '我方 (You)',
+            label: '我方',
             original: 'Happy to walk through it, Marcus. Our engineering team wrapped up the Frankfurt staging cluster yesterday, so we can onboard your first 50 users next Monday.',
             translation: '沒問題，Marcus。我們工程團隊昨天已完成法蘭克福測試叢集部署，下週一就能讓貴司首批 50 位使用者上線。',
             delay: 3000,
           },
           {
             role: 'client',
-            label: 'Elena (Client · Security)',
+            label: '客戶 · Elena (資安合規)',
             original: 'From legal and compliance, we still need the latest SOC 2 Type II report and confirmation that all audio logs stay inside EU regions for GDPR.',
             translation: '法務與合規這邊，我們還需要最新的 SOC 2 資安合規認證 Type II 報告，並確認所有音訊紀錄都留在歐盟區以符合歐盟個資保護法 (GDPR)。',
             delay: 3400,
           },
           {
             role: 'me',
-            label: '我方 (You)',
+            label: '我方',
             original: 'Both audio storage and inference routing are pinned to Frankfurt with zero data retention on third-party models. I will send the signed SOC 2 package right after this call.',
             translation: '音訊儲存與推論路由都固定在法蘭克福節點，第三方模型不保留資料。會後我馬上寄出已簽署的 SOC 2 文件包。',
             delay: 3200,
           },
           {
             role: 'client',
-            label: 'Marcus (Client · VP Eng)',
+            label: '客戶 · Marcus (工程副總)',
             original: 'Awesome. If the POC hits our 99.9% uptime SLA over four weeks, procurement is ready to sign the annual MSA at 180K ARR.',
             translation: '太好了。只要概念驗證 (POC) 在四週內達到 99.9% 的服務水準協議 (SLA)，採購部門就能簽下 18 萬美元年度經常性收入 (ARR) 的主服務合約 (MSA)。',
             delay: 3600,
           },
           {
             role: 'client',
-            label: 'Elena (Client · Security)',
+            label: '客戶 · Elena (資安合規)',
             original: 'One minor catch — is Okta SSO included in the base enterprise tier, or priced as an add-on?',
             translation: '有個小細節要確認——Okta 單一登入 (SSO) 是包含在基礎企業方案中，還是需要另外加購？',
             delay: 3000,
           },
           {
             role: 'me',
-            label: '我方 (You)',
+            label: '我方',
             original: 'Okta SSO is included in the enterprise tier at no extra cost. Our solutions architect will share the setup guide by Wednesday.',
             translation: 'Okta SSO 已包含在企業方案中不另收費，我們架構師週三前會寄出設定指南。',
             delay: 3200,
           },
           {
             role: 'client',
-            label: 'Marcus (Client · VP Eng)',
+            label: '客戶 · Marcus (工程副總)',
             original: 'Perfect, that clears the last blocker. Let us lock in a checkpoint next Thursday at 3 PM London time.',
             translation: '太棒了，這解除了最後一個阻礙。我們約下週四倫敦時間下午 3 點開同步檢視會吧。',
             delay: 3000,
@@ -598,17 +743,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             claudeModel: 'claude-sonnet-5-5',
             sttMode: 'gemini-transcribe-live',
             summaryProvider: 'gemini',
-            direction: 'auto-bilingual',
-            chunkSec: 6,
+            direction: 'en-to-zh',
+            pauseMs: 1800,
+            chunkSec: 15,
+            webSpeechLang: 'zh-TW',
             captureSource: 'mic',
             voiceEnhance: 'laptop',
             extraGainDb: 0,
             micDeviceId: '',
             liveAudioOutput: false,
+            cfgVersion: 2,
+            pharmaGlossaryMergedV1: true,
           }),
           glossary: loadJson(STORAGE_GLOSSARY, DEFAULT_GLOSSARY),
           history: loadJson(STORAGE_HISTORY, []),
-          meeting: createMeeting('Q4 Enterprise Rollout & Compliance Sync (UK/EU)'),
+          meeting: createMeeting('Q4 歐美客戶進度同步會議'),
           isRecording: false,
           isPaused: false,
           elapsedMs: 0,
@@ -618,14 +767,53 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           manualRole: 'client',
           mobileTab: 'transcript',
           desktopSideTab: 'insights',
+          glossaryExpanded: false,
+          glossarySearch: '',
+          glossaryOpenCats: {},
           audioBlob: null,
           audioUrl: null,
           pendingJobs: 0,
         };
 
-        // Auto-migrate retired Gemini 2.5 models saved in localStorage
+        function mergeGlossaryEntries(existingList, incomingList) {
+          const seen = new Set(existingList.map((g) => String(g.term || '').trim().toLowerCase()).filter(Boolean));
+          const merged = [...existingList];
+          let added = 0;
+          for (const item of incomingList) {
+            const key = String(item.term || '').trim().toLowerCase();
+            if (!key || seen.has(key)) continue;
+            seen.add(key);
+            merged.push(structuredClone(item));
+            added += 1;
+          }
+          return { merged, added };
+        }
+
+        // Auto-migrate retired Gemini 2.5 models & legacy defaults saved in localStorage
+        let cfgNeedsSave = false;
         if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
           state.cfg.geminiModel = 'gemini-3.5-flash-lite';
+          cfgNeedsSave = true;
+        }
+        if ((state.cfg.cfgVersion || 1) < 2) {
+          state.cfg.direction = 'en-to-zh';
+          if (!state.cfg.pauseMs || state.cfg.pauseMs < 1200) state.cfg.pauseMs = 1800;
+          if (!state.cfg.chunkSec || state.cfg.chunkSec < 10) state.cfg.chunkSec = 15;
+          if (!state.cfg.webSpeechLang) state.cfg.webSpeechLang = 'zh-TW';
+          state.cfg.cfgVersion = 2;
+          cfgNeedsSave = true;
+        }
+        if (!state.cfg.pharmaGlossaryMergedV1) {
+          const { merged } = mergeGlossaryEntries(state.glossary, PHARMA_FACTORY_GLOSSARY);
+          state.glossary = merged;
+          state.cfg.pharmaGlossaryMergedV1 = true;
+          cfgNeedsSave = true;
+        }
+        if (cfgNeedsSave) {
+          try {
+            localStorage.setItem(STORAGE_CFG, JSON.stringify(state.cfg));
+            localStorage.setItem(STORAGE_GLOSSARY, JSON.stringify(state.glossary));
+          } catch {}
         }
 
         let startClock = 0;
@@ -708,11 +896,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
                     state.cfg.geminiModel = 'gemini-3.5-flash-lite';
                   }
+                  if ((state.cfg.cfgVersion || 1) < 2) {
+                    state.cfg.direction = 'en-to-zh';
+                    if (!state.cfg.pauseMs || state.cfg.pauseMs < 1200) state.cfg.pauseMs = 1800;
+                    if (!state.cfg.chunkSec || state.cfg.chunkSec < 10) state.cfg.chunkSec = 15;
+                    if (!state.cfg.webSpeechLang) state.cfg.webSpeechLang = 'zh-TW';
+                    state.cfg.cfgVersion = 2;
+                  }
                   changed = true;
                 }
               } else if (row.k === STORAGE_GLOSSARY && Array.isArray(row.v) && row.v.length) {
-                if (state.glossary.length === DEFAULT_GLOSSARY.length) {
-                  state.glossary = row.v;
+                const { merged, added } = mergeGlossaryEntries(state.glossary, row.v);
+                if (added > 0) {
+                  state.glossary = merged;
                   changed = true;
                 }
               }
@@ -769,7 +965,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function createMeeting(title) {
           return {
             id: 'mtg-' + Date.now(),
-            title: title || '歐美客戶跨國會議',
+            title: title || '跨國會議紀錄',
             startedAt: new Date().toISOString(),
             durationMs: 0,
             segments: [],
@@ -807,19 +1003,24 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             .sort((a, b) => b.term.length - a.term.length);
           if (!terms.length) return escHtml(text);
 
-          const pattern = terms
-            .map((t) => {
-              const e = escRegex(t.term.trim());
-              return /^[A-Za-z0-9]/.test(t.term.trim()) && /[A-Za-z0-9]$/.test(t.term.trim())
-                ? `\\b${e}\\b`
-                : e;
-            })
-            .join('|');
-          const rx = new RegExp(`(${pattern})`, 'gi');
-          return text
+          const termMap = new Map();
+          const patternParts = [];
+          for (const t of terms) {
+            const trimmed = t.term.trim();
+            const key = trimmed.toLowerCase();
+            if (termMap.has(key)) continue;
+            termMap.set(key, t);
+            const e = escRegex(trimmed);
+            patternParts.push(
+              /^[A-Za-z0-9]/.test(trimmed) && /[A-Za-z0-9]$/.test(trimmed) ? `\\b${e}\\b` : e
+            );
+          }
+          if (!patternParts.length) return escHtml(text);
+          const rx = new RegExp(`(${patternParts.join('|')})`, 'gi');
+          return String(text || '')
             .split(rx)
             .map((part) => {
-              const hit = terms.find((t) => t.term.trim().toLowerCase() === part.toLowerCase());
+              const hit = termMap.get(part.toLowerCase());
               if (!hit) return escHtml(part);
               return `<span class="px-1 rounded font-semibold bg-[var(--warning)]/20 text-[var(--foreground)] border-b border-[var(--warning)]" title="${escHtml(hit.term + ' → ' + hit.translation)}">${escHtml(part)}</span>`;
             })
@@ -830,9 +1031,44 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const valid = state.glossary.filter((g) => g.term.trim() && g.translation.trim());
           if (!valid.length) return '';
           return (
-            '專業術語表（請務必準確辨識並優先採用以下譯名）：\n' +
+            '專業術語表（請務必準確辨識並優先採用以下繁體中文譯名）：\n' +
             valid.map((g) => `- "${g.term}" -> "${g.translation}"${g.note ? `（${g.note}）` : ''}`).join('\n')
           );
+        }
+
+        function joinTranscriptChunks(prev, next) {
+          const a = String(prev || '').trim();
+          const b = String(next || '').trim();
+          if (!a) return b;
+          if (!b) return a;
+          // Deduplicate accidental boundary overlap (e.g., after overlap split or reconnect)
+          const aLower = a.toLowerCase();
+          const bLower = b.toLowerCase();
+          if (aLower.endsWith(bLower)) return a;
+          const maxCheck = Math.min(a.length, b.length, 40);
+          for (let len = maxCheck; len >= 4; len--) {
+            if (aLower.endsWith(bLower.slice(0, len))) {
+              const remainder = b.slice(len).trim();
+              if (!remainder) return a;
+              const needSp = /[A-Za-z0-9]$/.test(a) && /^[A-Za-z0-9]/.test(remainder);
+              return needSp ? `${a} ${remainder}` : `${a}${remainder}`;
+            }
+          }
+          const needSpace =
+            (/[A-Za-z0-9,;:]$/.test(a) && /^[A-Za-z0-9]/.test(b)) ||
+            (/[.!?]$/.test(a) && /^[A-Za-z0-9]/.test(b));
+          return needSpace ? `${a} ${b}` : `${a}${b}`;
+        }
+
+        function isPureChineseText(text) {
+          const s = String(text || '').trim();
+          if (!s) return true;
+          const hasCjk = /[\u4E00-\u9FFF]/.test(s);
+          if (!hasCjk) return false;
+          // Ignore short English acronyms/numbers (e.g. GMP, CAPA, 2026) when checking if utterance needs translation
+          const latinWords = s.match(/[A-Za-z]{2,}/g) || [];
+          const nonAcronymWords = latinWords.filter((w) => !/^[A-Z0-9]{2,6}$/.test(w));
+          return nonAcronymWords.length <= 1;
         }
 
         function showNotice(text, isError = false) {
@@ -853,8 +1089,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         function directionRule() {
           return state.cfg.direction === 'en-to-zh'
-            ? '將所有外語發言精準翻譯成自然流暢的繁體中文（台灣商務用語）。'
-            : '自動偵測語言：若為英文或歐洲語言則譯為自然精準的繁體中文（台灣商務用語）；若為中文則譯為專業道地的商務英文。';
+            ? '【語言強制規則】所有輸出（包含譯文、摘要與標籤）一律必須使用台灣「繁體中文」（正體中文與台灣商務／製藥產業用語），嚴禁使用簡體字。將所有外語發言精準翻譯為自然流暢的台灣繁體中文；若原文已為中文，請保持繁體中文即可，切勿翻譯成英文。'
+            : '自動偵測語言：若為英文或歐洲語言則譯為自然精準的台灣「繁體中文」（嚴禁簡體字）；若為中文則譯為專業道地的商務英文。';
         }
 
         // ---------- Direct Browser AI Calls (Gemini & Claude) ----------
@@ -898,7 +1134,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const retryM = errMsg.match(/retry in\s+([\d.]+)s/i);
               const waitSec = retryM ? Math.ceil(Number(retryM[1])) : 35;
               geminiCooldownUntil = Date.now() + waitSec * 1000;
-              throw new Error(`已達免費額度上限（${mdl} 每分鐘請求次數過多），系統將自動冷卻 ${waitSec} 秒後繼續。建議使用「Gemini 3.5 Transcribe Live」或將智慧斷句間隔調至 8–10 秒。`);
+              throw new Error(`已達免費額度上限（${mdl} 每分鐘請求次數過多），系統將自動冷卻 ${waitSec} 秒後繼續，語音片段已排隊不會遺漏。`);
             }
             throw new Error(errMsg);
           }
@@ -956,7 +1192,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         }
 
-        async function interpretAudioWithGemini(blob, role) {
+        async function interpretAudioWithGemini(blob, role, opts = {}) {
           const base64 = await blobToBase64(blob);
           const cleanMime = (blob.type || 'audio/wav').split(';')[0].trim().toLowerCase();
           const ctxLines = state.meeting.segments
@@ -964,27 +1200,34 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             .map((s) => `- ${s.label}: ${s.original}`)
             .join('\n');
 
+          const transDesc =
+            state.cfg.direction === 'en-to-zh'
+              ? '自然精準的台灣繁體中文譯文（嚴禁簡體字；若原文已為中文則留空字串 ""，切勿翻成英文）'
+              : '自然精準的台灣繁體中文譯文（若原文為中文則譯為專業英文）';
+
           const systemPrompt = [
-            'You are a high-precision verbatim speech-to-text transcriber and Taiwan business conference interpreter.',
+            'You are a high-precision verbatim speech-to-text transcriber and Taiwan business & pharmaceutical manufacturing interpreter.',
             'CRITICAL ASR RULES:',
             '1. Transcribe ONLY the exact words clearly spoken in this audio clip. NEVER invent, hallucinate, paraphrase, or guess words that were not actually spoken.',
-            '2. Keep exact English words, numbers, dates, product names, and acronyms verbatim in the "original" field.',
+            '2. Keep exact English words, numbers, dates, product names, and acronyms verbatim in the "original" field. If Chinese is spoken, ALWAYS transcribe it directly in Traditional Chinese (台灣繁體中文), NEVER Simplified Chinese.',
             '3. NEVER repeat or copy any sentence from the recent context below; the context is ONLY to resolve ambiguous terminology/pronouns.',
-            '4. If the clip contains only silence, keyboard clicks, background noise, or unintelligible mumble, you MUST return {"isSpeech":false,"segments":[]}.',
+            opts.isContinuation
+              ? '4. CONTINUATION OVERLAP RULE: The first ~1 second of this clip intentionally overlaps the end of the previous clip so no boundary word is lost. Do NOT repeat words already present at the end of the last context line; transcribe ONLY the new continuation words.'
+              : '',
+            '5. If the clip contains only silence, keyboard clicks, background noise, or unintelligible mumble, you MUST return {"isSpeech":false,"segments":[]}.',
             role === 'client' ? 'Audio channel: conference / client speaker.' : 'Audio channel: local user microphone.',
             directionRule(),
             glossaryPromptBlock(),
             ctxLines ? `Recent context (DO NOT transcribe or repeat):\n${ctxLines}` : '',
-            'Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"exact verbatim spoken words","translation":"自然精準的繁體中文台灣商務譯文（若原文為中文則譯為專業英文）","speakerHint":"optional"}]}',
+            `Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"逐字原文（中文務必以繁體中文書寫）","translation":"${transDesc}","speakerHint":"選填繁體中文講者角色"}]}`,
           ].filter(Boolean).join('\n\n');
 
           const raw = await callGeminiApi({
             systemPrompt,
             userParts: [
-              { text: 'Transcribe this audio clip verbatim word-for-word, then provide accurate business translation in JSON.' },
+              { text: 'Transcribe this audio clip verbatim word-for-word (Traditional Chinese for Chinese speech), then provide accurate Traditional Chinese business translation in JSON.' },
               { inlineData: { mimeType: cleanMime || 'audio/wav', data: base64 } },
             ],
-            temperature: 0,
             jsonMode: true,
             fastThinking: true,
           });
@@ -992,20 +1235,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         async function translateLine(text) {
+          if (state.cfg.direction === 'en-to-zh' && isPureChineseText(text)) {
+            return '';
+          }
           const useClaude =
             (state.cfg.sttMode === 'webspeech-claude' && state.cfg.claudeApiKey.trim()) ||
             (!state.cfg.geminiApiKey.trim() && state.cfg.claudeApiKey.trim());
           const useGemini = !useClaude && Boolean(state.cfg.geminiApiKey.trim());
 
           if (!useClaude && !useGemini) {
-            return '（請點右上角「設定 Key」填入 Gemini 或 Claude API Key 以啟用即時商務口譯）';
+            return '（請點右上角「設定」填入 Gemini 或 Claude API Key 以啟用即時商務口譯）';
           }
 
           const systemPrompt = [
-            '你是跨國商務會議即時口譯專家，翻譯務求精準自然、保留商務語氣與數字細節。',
+            '你是跨國商務與製藥工廠會議即時口譯專家，翻譯務求精準自然、保留專業語氣與數字細節。所有中文輸出必須為台灣繁體中文，嚴禁簡體字。',
             directionRule(),
             glossaryPromptBlock(),
-            '請只回傳純 JSON：{"translation":"譯文"}',
+            '請只回傳純 JSON：{"translation":"繁體中文譯文"}',
           ].filter(Boolean).join('\n\n');
 
           const raw = useClaude
@@ -1018,8 +1264,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             : await callGeminiApi({
                 systemPrompt,
                 userParts: [{ text: `請翻譯以下發言：\n${text}` }],
-                temperature: 0.15,
                 jsonMode: true,
+                fastThinking: true,
               });
           return parseJsonSafe(raw).translation || '';
         }
@@ -1050,8 +1296,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 .map((s, i) => `${i + 1}. [${s.label}] ${s.original}${s.translation ? `\n   譯文：${s.translation}` : ''}`)
                 .join('\n');
               const systemPrompt = [
-                '你是資深跨國商務幕僚。請根據會議逐字稿，用繁體中文（台灣商務用語）嚴格只回傳純 JSON：',
-                '{"executiveSummary":["重點"],"keyDecisions":["決議"],"actionItems":[{"owner":"負責人","task":"待辦事項","due":"期限"}],"openQuestions":["待釐清風險"]}',
+                '你是資深跨國商務與製藥產業幕僚。請根據會議逐字稿，嚴格全程使用「台灣繁體中文」（嚴禁任何簡體字）只回傳純 JSON：',
+                '{"executiveSummary":["繁體中文重點"],"keyDecisions":["繁體中文決議"],"actionItems":[{"owner":"負責人","task":"繁體中文待辦事項","due":"期限"}],"openQuestions":["繁體中文待釐清風險"]}',
                 glossaryPromptBlock(),
               ].filter(Boolean).join('\n\n');
 
@@ -1059,7 +1305,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const raw =
                 provider === 'claude'
                   ? await callClaudeApi({ systemPrompt, userPrompt, maxTokens: 2048 })
-                  : await callGeminiApi({ systemPrompt, userParts: [{ text: userPrompt }], temperature: 0.2, jsonMode: true });
+                  : await callGeminiApi({ systemPrompt, userParts: [{ text: userPrompt }], jsonMode: true });
               const parsed = parseJsonSafe(raw);
               state.meeting.summary = {
                 executiveSummary: parsed.executiveSummary || [],
@@ -1077,7 +1323,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               };
             }
             renderSummary();
-            showNotice('AI 會議重點與 Action Items 已更新！');
+            showNotice('AI 會議重點與待辦事項已更新！');
           } catch (err) {
             showNotice('摘要生成失敗：' + (err.message || err), true);
           } finally {
@@ -1101,7 +1347,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 '訂於下週四倫敦時間 15:00 舉行初期導入檢視會。',
               ],
               actionItems: [
-                { id: 'd1', owner: '我方 (You)', task: '寄送最新已簽署 SOC 2 Type II 資安報告給 Elena', due: '會後立即', completed: false },
+                { id: 'd1', owner: '我方', task: '寄送最新已簽署 SOC 2 Type II 資安報告給 Elena', due: '會後立即', completed: false },
                 { id: 'd2', owner: '我方 (架構師)', task: '提供 Okta SSO 串接設定指南', due: '本週三前', completed: false },
                 { id: 'd3', owner: '客戶 (Marcus)', task: '確認首批 50 位 POC 使用者名單並發會議邀請', due: '下週一前', completed: false },
               ],
@@ -1120,7 +1366,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           };
         }
 
-        // ---------- Audio Recording & Chunking ----------
+        // ---------- Audio Recording & Ordered Zero-Loss Chunk Queue ----------
         function getAudioMime() {
           for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']) {
             if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) return m;
@@ -1128,82 +1374,84 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return '';
         }
 
-        function createChunkTracker(stream, role, mime, chunkMs) {
-          let active = true;
-          let paused = false;
-          let rec = null;
-          let chunks = [];
-          let voiced = false;
-          let timer = null;
+        const audioChunkQueue = [];
+        let audioQueueRunning = false;
 
-          const startNext = () => {
-            if (!active || paused) return;
-            const tracks = stream.getAudioTracks().filter((t) => t.readyState === 'live');
-            if (!tracks.length) return;
-            chunks = [];
-            voiced = false;
-            const audioOnly = new MediaStream(tracks);
-            rec = new MediaRecorder(audioOnly, mime ? { mimeType: mime } : {});
-            rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-            rec.onstop = () => {
-              if (voiced && chunks.length) {
-                const blob = new Blob(chunks, { type: mime || 'audio/webm' });
-                if (blob.size > 1400) handleAudioChunk(blob, role);
-              }
-              chunks = [];
-              if (active && !paused) startNext();
-            };
-            try { rec.start(); } catch { return; }
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-              if (rec && rec.state === 'recording') rec.stop();
-            }, chunkMs);
-          };
-
-          startNext();
-          return {
-            markVoice: (lvl) => { if (lvl > 0.03) voiced = true; },
-            setPaused: (p) => {
-              paused = p;
-              clearTimeout(timer);
-              if (p && rec && rec.state !== 'inactive') { try { rec.stop(); } catch {} }
-              else if (!p && active) startNext();
-            },
-            stop: () => {
-              active = false;
-              clearTimeout(timer);
-              if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch {} }
-            },
-          };
+        function handleAudioChunk(blob, role, opts = {}) {
+          if (audioChunkQueue.length >= 24) {
+            audioChunkQueue.shift();
+          }
+          audioChunkQueue.push({
+            blob,
+            role,
+            isContinuation: Boolean(opts.isContinuation),
+            timestampMs: opts.timestampMs ?? getCurrentElapsed(),
+          });
+          state.pendingJobs = audioChunkQueue.length + (audioQueueRunning ? 1 : 0);
+          updateProcessingUI();
+          void drainAudioChunkQueue();
         }
 
-        async function handleAudioChunk(blob, role) {
-          if (Date.now() < geminiCooldownUntil) {
-            return;
-          }
-          state.pendingJobs += 1;
-          updateProcessingUI();
+        async function drainAudioChunkQueue() {
+          if (audioQueueRunning) return;
+          audioQueueRunning = true;
           try {
-            const res = await interpretAudioWithGemini(blob, role);
-            if (res && res.isSpeech && Array.isArray(res.segments)) {
-              const nowMs = getCurrentElapsed();
-              for (const seg of res.segments) {
-                if (!seg.original || seg.original.trim().length < 2) continue;
-                state.meeting.segments.push({
-                  id: 'seg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                  role,
-                  label: role === 'client' ? (seg.speakerHint ? `客戶 · ${seg.speakerHint}` : '客戶 (Client)') : '我方 (You)',
-                  original: seg.original.trim(),
-                  translation: (seg.translation || '').trim(),
-                  timestampMs: nowMs,
-                });
+            while (audioChunkQueue.length > 0) {
+              const waitMs = geminiCooldownUntil - Date.now();
+              if (waitMs > 0) {
+                await new Promise((r) => setTimeout(r, Math.min(waitMs + 200, 40000)));
               }
-              renderTranscript();
+              const job = audioChunkQueue.shift();
+              state.pendingJobs = audioChunkQueue.length + 1;
+              updateProcessingUI();
+              try {
+                const res = await interpretAudioWithGemini(job.blob, job.role, {
+                  isContinuation: job.isContinuation,
+                });
+                if (res && res.isSpeech && Array.isArray(res.segments)) {
+                  for (let idx = 0; idx < res.segments.length; idx++) {
+                    const seg = res.segments[idx];
+                    const orig = String(seg.original || '').trim();
+                    const trans = String(seg.translation || '').trim();
+                    if (!orig) continue;
+                    const last = state.meeting.segments[state.meeting.segments.length - 1];
+                    const canMergeCont =
+                      job.isContinuation &&
+                      idx === 0 &&
+                      last &&
+                      last.role === job.role &&
+                      !/[.!?。！？]$/.test(last.original.trim()) &&
+                      last.original.length < 360;
+                    if (canMergeCont) {
+                      last.original = joinTranscriptChunks(last.original, orig);
+                      if (trans) {
+                        last.translation = joinTranscriptChunks(last.translation, trans);
+                      }
+                    } else {
+                      state.meeting.segments.push({
+                        id: 'seg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        role: job.role,
+                        label: job.role === 'client' ? (seg.speakerHint ? `客戶 · ${seg.speakerHint}` : '客戶') : '我方',
+                        original: orig,
+                        translation: trans,
+                        timestampMs: job.timestampMs,
+                      });
+                    }
+                  }
+                  renderTranscript();
+                }
+              } catch (err) {
+                const msg = String(err?.message || err || '');
+                if (geminiCooldownUntil > Date.now() && !job._retried) {
+                  job._retried = true;
+                  audioChunkQueue.unshift(job);
+                }
+                showNotice('Gemini 音訊口譯提示：' + msg, true);
+              }
             }
-          } catch (err) {
-            showNotice('Gemini 音訊口譯提示：' + (err.message || err), true);
           } finally {
-            state.pendingJobs = Math.max(0, state.pendingJobs - 1);
+            audioQueueRunning = false;
+            state.pendingJobs = audioChunkQueue.length;
             updateProcessingUI();
           }
         }
@@ -1387,17 +1635,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let speechFrames = [];
           let speechMs = 0;
           let silenceMs = 0;
-          const SPEECH_RMS = 0.011;
-          const PAUSE_FLUSH_MS = 700;
-          // Keep >= 4.5s per chunk so continuous meetings stay ~7-10 RPM (safely below Gemini Free Tier 15 RPM cap)
-          const MIN_UTTERANCE_MS = 4500;
+          let noiseFloor = 0.004;
+          let utteranceStartMs = 0;
+          let wasContinuation = false;
+          let lastUiTick = 0;
 
-          const flushSpeech = () => {
-            if (!speechFrames.length || speechMs < 900) {
-              speechFrames = [];
-              speechMs = 0;
-              silenceMs = 0;
-              inSpeech = false;
+          const PRE_ROLL_FRAMES = 8; // ~680ms pre-roll keeps the very start of next sentence intact
+          const OVERLAP_FRAMES = 12; // ~1.0s overlap prevents word loss across long-speech boundaries
+
+          const hideCaptureHint = () => {
+            if ($('interim-badge')?.textContent?.includes('聆聽完整語句')) {
+              $('interim-card')?.classList.add('hidden');
+            }
+          };
+
+          const flushSpeech = (keepContinuation = false) => {
+            if (!speechFrames.length || speechMs < 500) {
+              if (!keepContinuation) {
+                speechFrames = [];
+                speechMs = 0;
+                silenceMs = 0;
+                inSpeech = false;
+                wasContinuation = false;
+                hideCaptureHint();
+              }
               return;
             }
             let totalSamples = 0;
@@ -1413,13 +1674,33 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               }
               off += f.length;
             }
-            speechFrames = [];
-            speechMs = 0;
-            silenceMs = 0;
-            inSpeech = false;
-            if (peak > 450) {
+            const ts = utteranceStartMs || getCurrentElapsed();
+            const isCont = wasContinuation;
+
+            if (keepContinuation) {
+              // Seamless 1-second overlap: speaker is still talking, stay inSpeech with ZERO dead gap
+              const carry = speechFrames.slice(-OVERLAP_FRAMES);
+              const frameMsEst = speechMs / Math.max(1, speechFrames.length);
+              speechFrames = carry;
+              speechMs = carry.length * frameMsEst;
+              silenceMs = 0;
+              inSpeech = true;
+              wasContinuation = true;
+              utteranceStartMs = getCurrentElapsed();
+            } else {
+              // Preserve tail frames in preRoll so an immediate next sentence never clips its first word
+              preRoll = speechFrames.slice(-PRE_ROLL_FRAMES);
+              speechFrames = [];
+              speechMs = 0;
+              silenceMs = 0;
+              inSpeech = false;
+              wasContinuation = false;
+              hideCaptureHint();
+            }
+
+            if (peak > 300) {
               const wavBlob = encodeInt16Wav(merged, 16000);
-              void handleAudioChunk(wavBlob, role);
+              handleAudioChunk(wavBlob, role, { isContinuation: isCont, timestampMs: ts });
             }
           };
 
@@ -1432,11 +1713,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const rmsVal = Math.sqrt(sumSq / ch.length);
             const pcm16 = downsampleTo16kInt16(ch, ctx.sampleRate);
 
+            const startThreshold = Math.max(0.008, noiseFloor * 2.4);
+            const holdThreshold = Math.max(0.005, noiseFloor * 1.5);
+
             if (!inSpeech) {
+              // Slowly adapt background noise floor during quiet periods
+              if (rmsVal < startThreshold) {
+                noiseFloor = Math.max(0.002, Math.min(0.018, noiseFloor * 0.96 + rmsVal * 0.04));
+              }
               preRoll.push(pcm16);
-              if (preRoll.length > 4) preRoll.shift(); // ~350ms pre-roll keeps first syllable intact
-              if (rmsVal > SPEECH_RMS) {
+              if (preRoll.length > PRE_ROLL_FRAMES) preRoll.shift();
+              if (rmsVal > startThreshold) {
                 inSpeech = true;
+                wasContinuation = false;
+                utteranceStartMs = getCurrentElapsed();
                 speechFrames = preRoll.slice();
                 preRoll = [];
                 speechMs = speechFrames.length * frameMs;
@@ -1447,17 +1737,33 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             speechFrames.push(pcm16);
             speechMs += frameMs;
-            if (rmsVal <= SPEECH_RMS) {
+            if (rmsVal <= holdThreshold) {
               silenceMs += frameMs;
+              noiseFloor = Math.max(0.002, Math.min(0.018, noiseFloor * 0.985 + rmsVal * 0.015));
             } else {
               silenceMs = 0;
             }
 
-            const naturalPause = speechMs >= MIN_UTTERANCE_MS && silenceMs >= PAUSE_FLUSH_MS;
-            const softCap = speechMs >= maxChunkMs && rmsVal < 0.025;
-            const hardCap = speechMs >= maxChunkMs + 3000;
-            if (naturalPause || softCap || hardCap) {
-              flushSpeech();
+            const now = Date.now();
+            if (now - lastUiTick > 350) {
+              lastUiTick = now;
+              $('interim-card')?.classList.remove('hidden');
+              if ($('interim-badge')) $('interim-badge').textContent = '聆聽完整語句中（說完停頓即自動斷句）...';
+              if ($('interim-text')) $('interim-text').textContent = `持續收音中（已錄 ${(speechMs / 1000).toFixed(1)} 秒，內建重疊緩衝防漏字）`;
+              $('interim-trans')?.classList.add('hidden');
+            }
+
+            const pauseFlushMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+            const dynamicMaxMs = Math.max(8000, Math.min(25000, (Number(state.cfg.chunkSec) || 15) * 1000));
+            const effectiveMaxMs = maxChunkMs ? Math.max(8000, dynamicMaxMs) : dynamicMaxMs;
+
+            const naturalPause = speechMs >= 1000 && silenceMs >= pauseFlushMs;
+            const softCap = speechMs >= effectiveMaxMs && silenceMs >= 450;
+            const hardCap = speechMs >= effectiveMaxMs + 6000;
+            if (naturalPause) {
+              flushSpeech(false);
+            } else if (softCap || hardCap) {
+              flushSpeech(true);
             }
           };
 
@@ -1465,11 +1771,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             markVoice: () => {},
             setPaused: (p) => {
               paused = p;
-              if (p) flushSpeech();
+              if (p) flushSpeech(false);
             },
             stop: () => {
               active = false;
-              flushSpeech();
+              flushSpeech(false);
               try { sourceNode.disconnect(proc); } catch {}
               try { proc.disconnect(); } catch {}
               try { mute.disconnect(); } catch {}
@@ -1483,18 +1789,46 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let setupDone = false;
           let running = true;
           let paused = false;
+          let useVadConfig = true;
           let reconnectTimer = null;
           let refreshTimer = null;
           let transBatchTimer = null;
+          let commitTimer = null;
           let pcmQueue = [];
           let pcmCount = 0;
+          let preConnectBuffer = [];
+          let preConnectSamples = 0;
+          const MAX_PRECONNECT_SAMPLES = 16000 * 12; // Buffer up to 12s during reconnect so ZERO words drop
+
           let pendingSegIds = [];
           let lastTransAt = 0;
+
+          // Client-side smart utterance stitcher (prevents premature mid-sentence splits & 1-char loss)
+          let bufferedFinal = '';
+          let currentInterim = '';
+          let utteranceStartMs = 0;
+          let noiseFloor = 0.004;
+          let lastVoiceAt = 0;
 
           const clearTimers = () => {
             clearTimeout(reconnectTimer);
             clearTimeout(refreshTimer);
             clearTimeout(transBatchTimer);
+            clearTimeout(commitTimer);
+          };
+
+          const updateLiveInterimUI = () => {
+            const combined = joinTranscriptChunks(bufferedFinal, currentInterim);
+            if (!combined) {
+              $('interim-card').classList.add('hidden');
+              return;
+            }
+            $('interim-card').classList.remove('hidden');
+            $('interim-badge').textContent = currentInterim
+              ? 'Gemini 3.5 Transcribe 即時聽寫中...'
+              : '等待語句完整（說完停頓即寫入）...';
+            $('interim-text').textContent = combined;
+            $('interim-trans').classList.add('hidden');
           };
 
           // Pace translation calls >= 4.5s apart so Gemini Free Tier (15 RPM) is never exceeded
@@ -1523,7 +1857,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   const joined = targets.map((s, idx) => `${idx + 1}. ${s.original}`).join('\n');
                   const raw = await callGeminiApi({
                     systemPrompt: [
-                      '你是跨國商務會議專業口譯員。請逐條翻譯以下編號發言，嚴格回傳純 JSON：{"translations":["第1條譯文","第2條譯文",...]}，陣列長度必須與輸入條數完全一致。',
+                      '你是跨國商務與製藥工廠會議專業口譯員。請逐條將以下編號發言直接翻譯為「台灣繁體中文」（嚴禁簡體字），嚴格回傳純 JSON：{"translations":["第1條繁中譯文","第2條繁中譯文",...]}，陣列長度必須與輸入條數完全一致。',
                       directionRule(),
                       glossaryPromptBlock(),
                     ].filter(Boolean).join('\n\n'),
@@ -1534,11 +1868,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   const parsed = parseJsonSafe(raw);
                   const arr = Array.isArray(parsed?.translations) ? parsed.translations : [];
                   targets.forEach((seg, idx) => {
-                    seg.translation = String(arr[idx] || '').trim() || seg.translation;
+                    const out = String(arr[idx] || '').trim();
+                    seg.translation = out || (seg.translation === '翻譯中...' ? '' : seg.translation);
                   });
                 }
                 renderTranscript();
               } catch (err) {
+                if (geminiCooldownUntil > Date.now()) {
+                  // Re-queue so translations are never stuck at "翻譯中..."
+                  pendingSegIds = [...batchIds, ...pendingSegIds];
+                }
                 showNotice('即時翻譯提示：' + (err.message || err), true);
               } finally {
                 state.pendingJobs = Math.max(0, state.pendingJobs - 1);
@@ -1548,27 +1887,86 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }, delay);
           };
 
-          const commitExactSentence = (text) => {
+          const commitUtterance = (includeInterim = false) => {
+            clearTimeout(commitTimer);
+            commitTimer = null;
+            const text = includeInterim
+              ? joinTranscriptChunks(bufferedFinal, currentInterim)
+              : bufferedFinal.trim();
+            const ts = utteranceStartMs || getCurrentElapsed();
+            bufferedFinal = '';
+            if (includeInterim) currentInterim = '';
+            utteranceStartMs = 0;
+            updateLiveInterimUI();
+
             const clean = String(text || '').trim();
-            if (clean.length < 2) return;
-            $('interim-card').classList.add('hidden');
+            if (!clean) return;
+
+            const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(clean);
             const seg = {
               id: 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
               role: 'client',
-              label: '現場發言 (Transcribe)',
+              label: '現場發言',
               original: clean,
-              translation: '翻譯中...',
-              timestampMs: getCurrentElapsed(),
+              translation: skipTranslation ? '' : '翻譯中...',
+              timestampMs: ts,
             };
             state.meeting.segments.push(seg);
             renderTranscript();
-            pendingSegIds.push(seg.id);
-            scheduleTranslationFlush();
+            if (!skipTranslation) {
+              pendingSegIds.push(seg.id);
+              scheduleTranslationFlush();
+            }
+          };
+
+          const scheduleUtteranceCommit = () => {
+            clearTimeout(commitTimer);
+            if (!bufferedFinal.trim()) return;
+            const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+            const endsCleanly = /[.!?。！？]$/.test(bufferedFinal.trim());
+            let waitMs = endsCleanly && bufferedFinal.length >= 18 ? Math.max(850, Math.round(pauseMs * 0.65)) : pauseMs;
+            if (bufferedFinal.length >= 260 && endsCleanly) waitMs = 450;
+            if (bufferedFinal.length >= 420) waitMs = 150;
+
+            commitTimer = setTimeout(() => {
+              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 650;
+              if (speakingNow && bufferedFinal.length < 420) {
+                // Speaker is still talking — wait a bit longer instead of chopping mid-sentence
+                scheduleUtteranceCommit();
+                return;
+              }
+              commitUtterance(false);
+            }, waitMs);
+          };
+
+          const sendPcmChunk = (int16) => {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            try {
+              ws.send(JSON.stringify({
+                realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: int16ToBase64(int16) } },
+              }));
+            } catch {}
+          };
+
+          const flushPreConnectBuffer = () => {
+            if (!preConnectBuffer.length || !setupDone || !ws || ws.readyState !== WebSocket.OPEN) return;
+            const merged = new Int16Array(preConnectSamples);
+            let off = 0;
+            for (const c of preConnectBuffer) {
+              merged.set(c, off);
+              off += c.length;
+            }
+            preConnectBuffer = [];
+            preConnectSamples = 0;
+            for (let i = 0; i < merged.length; i += 3200) {
+              sendPcmChunk(merged.subarray(i, Math.min(merged.length, i + 3200)));
+            }
           };
 
           const connect = () => {
             if (!running) return;
-            clearTimers();
+            clearTimeout(reconnectTimer);
+            clearTimeout(refreshTimer);
             setupDone = false;
             const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
             ws = new WebSocket(wsUrl);
@@ -1577,17 +1975,27 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const vocab = state.glossary
                 .map((g) => String(g.term || '').trim())
                 .filter(Boolean)
-                .slice(0, 100);
+                .slice(0, 300);
               const transcriptionCfg = vocab.length ? { customVocabulary: vocab } : {};
-              ws.send(JSON.stringify({
-                setup: {
-                  model: 'models/gemini-3.5-transcribe-live',
-                  generationConfig: {
-                    responseModalities: ['TEXT'],
-                  },
-                  inputAudioTranscription: transcriptionCfg,
+              const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+              const setupPayload = {
+                model: 'models/gemini-3.5-transcribe-live',
+                generationConfig: {
+                  responseModalities: ['TEXT'],
                 },
-              }));
+                inputAudioTranscription: transcriptionCfg,
+              };
+              if (useVadConfig) {
+                setupPayload.realtimeInputConfig = {
+                  automaticActivityDetection: {
+                    startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+                    endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
+                    prefixPaddingMs: 500,
+                    silenceDurationMs: pauseMs,
+                  },
+                };
+              }
+              ws.send(JSON.stringify({ setup: setupPayload }));
             };
 
             ws.onmessage = async (ev) => {
@@ -1597,7 +2005,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 const msg = JSON.parse(rawText);
                 if (msg.setupComplete) {
                   setupDone = true;
-                  showNotice('Gemini 3.5 Transcribe Live 專用聽寫已連線（已載入術語表詞彙強化＋9 分鐘自動續連）！');
+                  flushPreConnectBuffer();
+                  const pauseSec = ((Number(state.cfg.pauseMs) || 1800) / 1000).toFixed(1);
+                  showNotice(`Gemini 3.5 Transcribe Live 已連線（已載入 ${Math.min(300, state.glossary.length)} 筆術語強化｜防早斷句 ${pauseSec} 秒＋防漏字續連緩衝）！`);
                   refreshTimer = setTimeout(() => {
                     if (running && ws) ws.close(1000, 'refresh');
                   }, 9 * 60 * 1000);
@@ -1611,25 +2021,36 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 if (!sc) return;
                 const interim = sc.interimInputTranscription?.text;
                 if (interim && interim.trim()) {
-                  $('interim-card').classList.remove('hidden');
-                  $('interim-badge').textContent = 'Gemini 3.5 Transcribe 即時聽寫中...';
-                  $('interim-text').textContent = interim.trim();
-                  $('interim-trans').classList.add('hidden');
+                  if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
+                  currentInterim = interim.trim();
+                  lastVoiceAt = Date.now();
+                  clearTimeout(commitTimer);
+                  updateLiveInterimUI();
                 }
                 const finalTxt = sc.inputTranscription?.text;
                 if (finalTxt && finalTxt.trim()) {
-                  commitExactSentence(finalTxt);
+                  if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
+                  bufferedFinal = joinTranscriptChunks(bufferedFinal, finalTxt.trim());
+                  currentInterim = '';
+                  updateLiveInterimUI();
+                  scheduleUtteranceCommit();
                 }
               } catch {}
             };
 
             ws.onerror = () => {
-              showNotice('Gemini Transcribe Live 連線波動，將自動重連...', true);
+              showNotice('Gemini Transcribe Live 連線波動，音訊緩衝中並將自動重連...', true);
             };
 
             ws.onclose = (ev) => {
               setupDone = false;
               if (!running) return;
+              if (ev.code === 1007 && useVadConfig) {
+                // Automatic safe fallback if endpoint rejects custom VAD fields
+                useVadConfig = false;
+                reconnectTimer = setTimeout(() => { if (running) connect(); }, 150);
+                return;
+              }
               if (ev.code === 1007 || ev.code === 1008) {
                 running = false;
                 showNotice(
@@ -1638,7 +2059,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 );
                 return;
               }
-              reconnectTimer = setTimeout(() => { if (running) connect(); }, 1200);
+              reconnectTimer = setTimeout(() => { if (running) connect(); }, 450);
             };
           };
 
@@ -1646,8 +2067,29 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           return {
             pushAudio: (float32, rate) => {
-              if (!running || paused || !setupDone || !ws || ws.readyState !== WebSocket.OPEN) return;
+              if (!running || paused) return;
+              // Track real-time voice activity so client stitcher never cuts mid-sentence
+              let sumSq = 0;
+              for (let i = 0; i < float32.length; i++) sumSq += float32[i] * float32[i];
+              const rmsVal = Math.sqrt(sumSq / float32.length);
+              const voiceThresh = Math.max(0.007, noiseFloor * 2.0);
+              if (rmsVal > voiceThresh) {
+                lastVoiceAt = Date.now();
+              } else {
+                noiseFloor = Math.max(0.002, Math.min(0.018, noiseFloor * 0.97 + rmsVal * 0.03));
+              }
+
               const pcm16 = downsampleTo16kInt16(float32, rate);
+              if (!setupDone || !ws || ws.readyState !== WebSocket.OPEN) {
+                // Keep audio in ring buffer while connecting/reconnecting so ZERO words drop
+                preConnectBuffer.push(pcm16);
+                preConnectSamples += pcm16.length;
+                while (preConnectSamples > MAX_PRECONNECT_SAMPLES && preConnectBuffer.length > 1) {
+                  preConnectSamples -= preConnectBuffer.shift().length;
+                }
+                return;
+              }
+
               pcmQueue.push(pcm16);
               pcmCount += pcm16.length;
               if (pcmCount >= 1600) {
@@ -1656,17 +2098,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 for (const c of pcmQueue) { merged.set(c, off); off += c.length; }
                 pcmQueue = [];
                 pcmCount = 0;
-                try {
-                  ws.send(JSON.stringify({
-                    realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: int16ToBase64(merged) } },
-                  }));
-                } catch {}
+                sendPcmChunk(merged);
               }
             },
-            setPaused: (p) => { paused = p; },
+            setPaused: (p) => {
+              paused = p;
+              if (p) commitUtterance(true);
+            },
             stop: () => {
               running = false;
               setupDone = false;
+              commitUtterance(true);
               clearTimers();
               $('interim-card').classList.add('hidden');
               if (ws) { try { ws.close(1000, 'stop'); } catch {} ws = null; }
@@ -1708,13 +2150,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let setupDone = false;
           let running = true;
           let paused = false;
+          let useVadConfig = true;
           let reconnectTimer = null;
           let refreshTimer = null;
           let flushTimer = null;
           let pendingOrig = '';
           let pendingTrans = '';
+          let turnStartMs = 0;
           let pcmQueue = [];
           let pcmCount = 0;
+          let preConnectBuffer = [];
+          let preConnectSamples = 0;
+          const MAX_PRECONNECT_SAMPLES = 16000 * 12;
+          let noiseFloor = 0.004;
+          let lastVoiceAt = 0;
           let playCtx = null;
           let nextPlayAt = 0;
 
@@ -1745,21 +2194,64 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           const commitTurn = () => {
             clearTimeout(flushTimer);
+            flushTimer = null;
             const orig = pendingOrig.trim();
             const trans = pendingTrans.trim();
+            const ts = turnStartMs || getCurrentElapsed();
             pendingOrig = '';
             pendingTrans = '';
+            turnStartMs = 0;
             updateInterim();
             if (!orig && !trans) return;
             state.meeting.segments.push({
               id: 'live-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
               role: 'client',
-              label: '現場發言 (Live)',
+              label: '現場發言',
               original: orig || trans,
               translation: trans || orig,
-              timestampMs: getCurrentElapsed(),
+              timestampMs: ts,
             });
             renderTranscript();
+          };
+
+          const scheduleTurnCommit = (isTurnComplete = false) => {
+            clearTimeout(flushTimer);
+            const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+            const endsCleanly = /[.!?。！？]$/.test((pendingOrig || pendingTrans).trim());
+            let delay = isTurnComplete
+              ? (endsCleanly ? Math.max(700, Math.round(pauseMs * 0.5)) : Math.max(1200, Math.round(pauseMs * 0.85)))
+              : Math.max(2200, pauseMs + 1000);
+            if ((pendingOrig || pendingTrans).length >= 360) delay = 250;
+
+            flushTimer = setTimeout(() => {
+              const speakingNow = Date.now() - lastVoiceAt < 650;
+              if (speakingNow && (pendingOrig || pendingTrans).length < 360) {
+                scheduleTurnCommit(true);
+                return;
+              }
+              commitTurn();
+            }, delay);
+          };
+
+          const sendPcmChunk = (int16) => {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            try {
+              ws.send(JSON.stringify({
+                realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: int16ToBase64(int16) } },
+              }));
+            } catch {}
+          };
+
+          const flushPreConnectBuffer = () => {
+            if (!preConnectBuffer.length || !setupDone || !ws || ws.readyState !== WebSocket.OPEN) return;
+            const merged = new Int16Array(preConnectSamples);
+            let off = 0;
+            for (const c of preConnectBuffer) { merged.set(c, off); off += c.length; }
+            preConnectBuffer = [];
+            preConnectSamples = 0;
+            for (let i = 0; i < merged.length; i += 3200) {
+              sendPcmChunk(merged.subarray(i, Math.min(merged.length, i + 3200)));
+            }
           };
 
           const playPcm24k = (b64) => {
@@ -1790,33 +2282,45 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           const connect = () => {
             if (!running) return;
-            clearTimers();
+            clearTimeout(reconnectTimer);
+            clearTimeout(refreshTimer);
             setupDone = false;
             const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
             ws = new WebSocket(wsUrl);
 
             ws.onopen = () => {
               const sysText = [
-                'Listen carefully and accurately translate spoken meeting audio into natural Traditional Chinese (Taiwan business terminology).',
+                'Listen carefully and translate all spoken meeting audio strictly into natural Traditional Chinese (zh-TW, Taiwan business & pharmaceutical terminology).',
+                'CRITICAL: Always output Traditional Chinese (繁體中文) only. NEVER output Simplified Chinese characters.',
                 'NEVER invent words that were not spoken. Preserve exact English technical terms, numbers, dates, company names, and acronyms.',
                 glossaryPromptBlock(),
               ].filter(Boolean).join('\n\n');
 
-              ws.send(JSON.stringify({
-                setup: {
-                  model: 'models/gemini-3.5-live-translate-preview',
-                  systemInstruction: { parts: [{ text: sysText }] },
-                  inputAudioTranscription: {},
-                  outputAudioTranscription: {},
-                  generationConfig: {
-                    responseModalities: ['AUDIO'],
-                    translationConfig: {
-                      targetLanguageCode: 'zh-TW',
-                      echoTargetLanguage: true,
-                    },
+              const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+              const setupPayload = {
+                model: 'models/gemini-3.5-live-translate-preview',
+                systemInstruction: { parts: [{ text: sysText }] },
+                inputAudioTranscription: {},
+                outputAudioTranscription: {},
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  translationConfig: {
+                    targetLanguageCode: 'zh-TW',
+                    echoTargetLanguage: true,
                   },
                 },
-              }));
+              };
+              if (useVadConfig) {
+                setupPayload.realtimeInputConfig = {
+                  automaticActivityDetection: {
+                    startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+                    endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
+                    prefixPaddingMs: 500,
+                    silenceDurationMs: pauseMs,
+                  },
+                };
+              }
+              ws.send(JSON.stringify({ setup: setupPayload }));
             };
 
             ws.onmessage = async (ev) => {
@@ -1826,7 +2330,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 const msg = JSON.parse(text);
                 if (msg.setupComplete) {
                   setupDone = true;
-                  showNotice('Gemini Live 毫秒級同步口譯已連線（含防破音人聲增強與 2 小時自動續連）！');
+                  flushPreConnectBuffer();
+                  showNotice('Gemini Live 同步口譯已連線（防早斷句＋續連緩衝防漏字＋繁體中文輸出）！');
                   refreshTimer = setTimeout(() => {
                     if (running && ws) {
                       commitTurn();
@@ -1843,8 +2348,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 const sc = msg.serverContent;
                 if (!sc) return;
                 let dirty = false;
-                if (sc.inputTranscription?.text) { pendingOrig += sc.inputTranscription.text; dirty = true; }
-                if (sc.outputTranscription?.text) { pendingTrans += sc.outputTranscription.text; dirty = true; }
+                if (sc.inputTranscription?.text) {
+                  if (!turnStartMs) turnStartMs = getCurrentElapsed();
+                  pendingOrig = joinTranscriptChunks(pendingOrig, sc.inputTranscription.text);
+                  dirty = true;
+                }
+                if (sc.outputTranscription?.text) {
+                  if (!turnStartMs) turnStartMs = getCurrentElapsed();
+                  pendingTrans = joinTranscriptChunks(pendingTrans, sc.outputTranscription.text);
+                  dirty = true;
+                }
                 if (sc.modelTurn?.parts) {
                   for (const part of sc.modelTurn.parts) {
                     if (part.inlineData?.data && part.inlineData.mimeType?.includes('audio/pcm')) {
@@ -1854,20 +2367,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 }
                 if (dirty) {
                   updateInterim();
-                  clearTimeout(flushTimer);
-                  flushTimer = setTimeout(commitTurn, 3500);
+                  scheduleTurnCommit(false);
                 }
-                if (sc.turnComplete) commitTurn();
+                if (sc.turnComplete && (pendingOrig || pendingTrans)) {
+                  scheduleTurnCommit(true);
+                }
               } catch {}
             };
 
             ws.onerror = () => {
-              showNotice('Gemini Live WebSocket 連線發生波動，將自動嘗試重連...', true);
+              showNotice('Gemini Live WebSocket 連線發生波動，音訊緩衝中並將自動重連...', true);
             };
 
             ws.onclose = (ev) => {
               setupDone = false;
               if (!running) return;
+              if (ev.code === 1007 && useVadConfig) {
+                useVadConfig = false;
+                reconnectTimer = setTimeout(() => { if (running) connect(); }, 150);
+                return;
+              }
               if (ev.code === 1007 || ev.code === 1008) {
                 running = false;
                 showNotice(
@@ -1876,7 +2395,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 );
                 return;
               }
-              reconnectTimer = setTimeout(() => { if (running) connect(); }, 1200);
+              reconnectTimer = setTimeout(() => { if (running) connect(); }, 450);
             };
           };
 
@@ -1884,8 +2403,27 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           return {
             pushAudio: (float32, rate) => {
-              if (!running || paused || !setupDone || !ws || ws.readyState !== WebSocket.OPEN) return;
+              if (!running || paused) return;
+              let sumSq = 0;
+              for (let i = 0; i < float32.length; i++) sumSq += float32[i] * float32[i];
+              const rmsVal = Math.sqrt(sumSq / float32.length);
+              const voiceThresh = Math.max(0.007, noiseFloor * 2.0);
+              if (rmsVal > voiceThresh) {
+                lastVoiceAt = Date.now();
+              } else {
+                noiseFloor = Math.max(0.002, Math.min(0.018, noiseFloor * 0.97 + rmsVal * 0.03));
+              }
+
               const pcm16 = downsampleTo16kInt16(float32, rate);
+              if (!setupDone || !ws || ws.readyState !== WebSocket.OPEN) {
+                preConnectBuffer.push(pcm16);
+                preConnectSamples += pcm16.length;
+                while (preConnectSamples > MAX_PRECONNECT_SAMPLES && preConnectBuffer.length > 1) {
+                  preConnectSamples -= preConnectBuffer.shift().length;
+                }
+                return;
+              }
+
               pcmQueue.push(pcm16);
               pcmCount += pcm16.length;
               if (pcmCount >= 1600) {
@@ -1894,11 +2432,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 for (const c of pcmQueue) { merged.set(c, off); off += c.length; }
                 pcmQueue = [];
                 pcmCount = 0;
-                try {
-                  ws.send(JSON.stringify({
-                    realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: int16ToBase64(merged) } },
-                  }));
-                } catch {}
+                sendPcmChunk(merged);
               }
             },
             setPaused: (p) => { paused = p; if (p) commitTurn(); },
@@ -1934,7 +2468,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.elapsedMs = 0;
             state.audioBlob = null;
             if (src === 'demo') {
-              state.meeting.title = 'Q4 Enterprise Rollout & Compliance Sync (UK/EU)';
+              state.meeting.title = 'Q4 歐美客戶進度同步會議';
               $('meeting-title').value = state.meeting.title;
             }
           }
@@ -2027,8 +2561,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               livePcmProcessor.connect(liveMuteGain);
               liveMuteGain.connect(audioCtx.destination);
             } else if (state.cfg.sttMode === 'gemini-audio') {
-              const maxChunkMs = Math.max(5000, Math.min(12000, (state.cfg.chunkSec || 8) * 1000));
-              // Continuous 16kHz lossless WAV + Free-Tier-safe silence-aware VAD endpointing
+              const maxChunkMs = Math.max(8000, Math.min(25000, (Number(state.cfg.chunkSec) || 15) * 1000));
+              // Continuous 16kHz lossless WAV + adaptive VAD + 1-second seamless overlap
               chunkTrackers.push(createSmartWavTracker(audioCtx, micEnhancer.output, hasTab ? 'me' : 'client', maxChunkMs));
               if (tabSrc) {
                 chunkTrackers.push(createSmartWavTracker(audioCtx, tabSrc, 'client', maxChunkMs));
@@ -2066,16 +2600,63 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
+        let wsBufferedFinal = '';
+        let wsLastInterim = '';
+        let wsCommitTimer = null;
+
+        function flushWebSpeechBuffer(includeInterim = false) {
+          clearTimeout(wsCommitTimer);
+          wsCommitTimer = null;
+          const text = includeInterim
+            ? joinTranscriptChunks(wsBufferedFinal, wsLastInterim)
+            : wsBufferedFinal.trim();
+          wsBufferedFinal = '';
+          if (includeInterim) wsLastInterim = '';
+          $('interim-card')?.classList.add('hidden');
+          if (text) {
+            void addManualOrSpokenLine(text, 'client');
+          }
+        }
+
         function startWebSpeech() {
           const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!Ctor) {
-            showNotice('此瀏覽器不支援 Web Speech API，請改用「Gemini Live」或「Gemini 3.5 分段」模式。', true);
+            showNotice('此瀏覽器不支援 Web Speech API，請改用「Gemini Live」或「Gemini 智慧斷句」模式。', true);
             return;
           }
+          wsBufferedFinal = '';
+          wsLastInterim = '';
+          clearTimeout(wsCommitTimer);
+
+          const updateWsInterim = () => {
+            const combined = joinTranscriptChunks(wsBufferedFinal, wsLastInterim);
+            if (!combined) {
+              $('interim-card').classList.add('hidden');
+              return;
+            }
+            $('interim-card').classList.remove('hidden');
+            $('interim-badge').textContent = wsLastInterim ? '即時語音辨識中...' : '等待語句完整（說完停頓即寫入）...';
+            $('interim-text').textContent = combined;
+            $('interim-trans').classList.add('hidden');
+          };
+
+          const scheduleWsCommit = () => {
+            clearTimeout(wsCommitTimer);
+            if (!wsBufferedFinal.trim()) return;
+            const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+            wsCommitTimer = setTimeout(() => {
+              if (wsLastInterim.trim() && wsBufferedFinal.length < 360) {
+                scheduleWsCommit();
+                return;
+              }
+              flushWebSpeechBuffer(false);
+            }, pauseMs);
+          };
+
           speechRec = new Ctor();
           speechRec.continuous = true;
           speechRec.interimResults = true;
-          speechRec.lang = 'en-US';
+          speechRec.lang = state.cfg.webSpeechLang || 'zh-TW';
           speechRec.onresult = (ev) => {
             if (state.isPaused) return;
             let interim = '';
@@ -2085,20 +2666,28 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               if (ev.results[i].isFinal) finalStr += t;
               else interim += t;
             }
-            if (interim.trim()) {
-              $('interim-card').classList.remove('hidden');
-              $('interim-badge').textContent = '即時語音辨識中...';
-              $('interim-text').textContent = interim.trim();
-              $('interim-trans').classList.add('hidden');
-            }
+            wsLastInterim = interim.trim();
+            if (wsLastInterim) clearTimeout(wsCommitTimer);
             if (finalStr.trim()) {
-              $('interim-card').classList.add('hidden');
-              addManualOrSpokenLine(finalStr.trim(), 'client');
+              wsBufferedFinal = joinTranscriptChunks(wsBufferedFinal, finalStr.trim());
+              scheduleWsCommit();
             }
+            updateWsInterim();
           };
           speechRec.onend = () => {
+            // Rescue unfinalized interim words if Chrome abruptly stops recognition mid-sentence
+            if (wsLastInterim.trim()) {
+              wsBufferedFinal = joinTranscriptChunks(wsBufferedFinal, wsLastInterim.trim());
+              wsLastInterim = '';
+              updateWsInterim();
+              scheduleWsCommit();
+            }
             if (state.isRecording && !state.isPaused && speechRec) {
-              try { speechRec.start(); } catch {}
+              setTimeout(() => {
+                if (state.isRecording && !state.isPaused && speechRec) {
+                  try { speechRec.start(); } catch {}
+                }
+              }, 50);
             }
           };
           try { speechRec.start(); } catch {}
@@ -2144,7 +2733,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (livePcmProcessor) { try { livePcmProcessor.disconnect(); } catch {} livePcmProcessor = null; }
           if (liveMuteGain) { try { liveMuteGain.disconnect(); } catch {} liveMuteGain = null; }
           if (micEnhancer) { try { micEnhancer.dispose(); } catch {} micEnhancer = null; }
-          if (speechRec) { try { speechRec.stop(); } catch {} speechRec = null; }
+          if (speechRec) {
+            const recToStop = speechRec;
+            speechRec = null;
+            flushWebSpeechBuffer(true);
+            try { recToStop.stop(); } catch {}
+          }
 
           const blob = await new Promise((resolve) => {
             if (!mixedRecorder || mixedRecorder.state === 'inactive') {
@@ -2179,6 +2773,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearDemoTimers();
             chunkTrackers.forEach((c) => c.setPaused(true));
             liveClient?.setPaused(true);
+            if (speechRec) flushWebSpeechBuffer(true);
             if (mixedRecorder && mixedRecorder.state === 'recording') mixedRecorder.pause();
             state.isPaused = true;
           } else {
@@ -2222,17 +2817,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         async function addManualOrSpokenLine(text, role) {
+          const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(text);
           const seg = {
             id: 'seg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
             role,
-            label: role === 'client' ? '客戶 (Client)' : '我方 (You)',
+            label: role === 'client' ? '客戶' : '我方',
             original: text,
             translation: '',
-            translating: true,
+            translating: !skipTranslation,
             timestampMs: getCurrentElapsed(),
           };
           state.meeting.segments.push(seg);
           renderTranscript();
+          if (skipTranslation) return;
 
           try {
             seg.translation = await translateLine(text);
@@ -2245,9 +2842,66 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         // ---------- Exporters ----------
+        function sanitizeFilename(name) {
+          return String(name || 'bridgemeet')
+            .replace(/[\\/:*?"<>|]+/g, '_')
+            .trim()
+            .slice(0, 40) || 'bridgemeet';
+        }
+
+        function buildTranscriptTxt() {
+          const m = state.meeting;
+          const durMs = state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs);
+          const lines = [
+            `會議名稱：${m.title}`,
+            `記錄時間：${new Date().toLocaleString('zh-TW')}`,
+            `會議時長：${fmtTime(durMs)}｜發言筆數：${m.segments.length}`,
+            '========================================',
+            '',
+          ];
+          m.segments.forEach((s) => {
+            lines.push(`[${fmtTime(s.timestampMs)}] ${s.label}`);
+            lines.push(`原文：${s.original}`);
+            if (s.translation) lines.push(`譯文：${s.translation}`);
+            lines.push('');
+          });
+          if (m.summary) {
+            lines.push('========================================');
+            lines.push('AI 會議重點摘要');
+            lines.push('');
+            (m.summary.executiveSummary || []).forEach((p) => lines.push(`- ${p}`));
+            if ((m.summary.keyDecisions || []).length) {
+              lines.push('', '【已達成決議】');
+              m.summary.keyDecisions.forEach((d) => lines.push(`- ${d}`));
+            }
+            if ((m.summary.actionItems || []).length) {
+              lines.push('', '【待辦事項】');
+              m.summary.actionItems.forEach((a) =>
+                lines.push(`- [${a.completed ? '已完成' : '待辦'}] ${a.owner}：${a.task}${a.due ? `（期限：${a.due}）` : ''}`)
+              );
+            }
+          }
+          return lines.join('\r\n').trim() + '\r\n';
+        }
+
+        function downloadTranscriptOneClick() {
+          if (!state.meeting.segments.length) {
+            showNotice('目前尚無逐字稿內容可下載，請先開始錄音或上傳音檔。', true);
+            return;
+          }
+          const txt = buildTranscriptTxt();
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+          const filename = `${sanitizeFilename(state.meeting.title)}-逐字稿-${stamp}.txt`;
+          downloadFile('\uFEFF' + txt, filename, 'text/plain;charset=utf-8');
+          showNotice(`已一鍵下載逐字稿「${filename}」（共 ${state.meeting.segments.length} 則發言）！`);
+        }
+
         function buildMarkdown() {
           const m = state.meeting;
-          const lines = [`# ${m.title}`, '', `- 時長：${fmtTime(m.durationMs)}`, `- 發言筆數：${m.segments.length}`, ''];
+          const durMs = state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs);
+          const lines = [`# ${m.title}`, '', `- 時長：${fmtTime(durMs)}`, `- 發言筆數：${m.segments.length}`, ''];
           if (m.summary) {
             lines.push('## AI 會議重點摘要', '');
             m.summary.executiveSummary.forEach((p) => lines.push(`- ${p}`));
@@ -2258,17 +2912,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               lines.push('');
             }
             if (m.summary.actionItems.length) {
-              lines.push('### 待辦事項 (Action Items)', '');
+              lines.push('### 待辦事項', '');
               m.summary.actionItems.forEach((a) =>
                 lines.push(`- [${a.completed ? 'x' : ' '}] **${a.owner}**：${a.task}${a.due ? `（${a.due}）` : ''}`)
               );
               lines.push('');
             }
           }
-          lines.push('## 雙語逐字稿', '');
+          lines.push('## 會議逐字稿', '');
           m.segments.forEach((s) => {
             lines.push(`### [${fmtTime(s.timestampMs)}] ${s.label}`);
-            lines.push(`> ${s.original}`, '', s.translation || '', '');
+            lines.push(`> ${s.original}`);
+            if (s.translation) lines.push('', s.translation);
+            lines.push('');
           });
           return lines.join('\n').trim() + '\n';
         }
@@ -2280,18 +2936,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             (s) => `[${fmtTime(s.timestampMs)}] ${s.label}\n原文：${s.original}${s.translation ? `\n譯文：${s.translation}` : ''}`
           );
           return [
-            `請扮演資深跨國商務幕僚，深度分析這場歐美客戶會議：「${m.title}」。`,
+            `請扮演資深跨國商務與製藥產業幕僚，深度分析這場會議：「${m.title}」。`,
             '',
-            '請用繁體中文（台灣商務用語）提供：',
-            '1. 關鍵結論與歐美客戶弦外之音（風險與真實顧慮）',
-            '2. 待辦事項 Action Items（區分我方／客戶與期限）',
-            '3. 下一步談判與推進建議',
-            '4. 專業道地的英文會後跟進信（Follow-up Email）草稿',
+            '請全程嚴格使用「台灣繁體中文」（嚴禁任何簡體字）提供：',
+            '1. 關鍵結論與客戶／跨部門潛台詞（風險與真實顧慮）',
+            '2. 待辦事項（區分我方／對方負責人與期限）',
+            '3. 下一步推進與風險控管建議',
+            '4. 專業道地的繁體中文會後跟進信草稿',
             '',
             '### 專業術語表',
             ...gLines,
             '',
-            '### 雙語逐字稿',
+            '### 會議逐字稿',
             ...tLines,
           ].join('\n');
         }
@@ -2434,10 +3090,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             .map((seg) => {
               const isMe = seg.role === 'me';
               const accent = isMe ? 'var(--success)' : 'var(--chart-1)';
-              const origBlock = `<p class="text-xs sm:text-sm text-[var(--muted-foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
+              const hasTrans = Boolean(seg.translation && seg.translation.trim());
+              const origBlock = `<p class="${hasTrans || seg.translating ? 'text-xs sm:text-sm text-[var(--muted-foreground)]' : 'text-sm sm:text-base font-medium text-[var(--foreground)]'} m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
               const transBlock = seg.translating
                 ? `<p class="text-xs text-[var(--muted-foreground)] m-0">即時翻譯中...</p>`
-                : `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation || '')}</p>`;
+                : hasTrans
+                  ? `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation)}</p>`
+                  : '';
 
               return `
                 <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
@@ -2461,7 +3120,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const seg = state.meeting.segments.find((s) => s.id === btn.dataset.toggleRole);
               if (!seg) return;
               seg.role = seg.role === 'client' ? 'me' : 'client';
-              seg.label = seg.role === 'client' ? '客戶 (Client)' : '我方 (You)';
+              seg.label = seg.role === 'client' ? '客戶' : '我方';
               renderTranscript();
             });
           });
@@ -2478,7 +3137,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const box = $('summary-container');
           const sum = state.meeting.summary;
           if (!sum) {
-            box.innerHTML = `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 text-xs text-[var(--muted-foreground)] leading-relaxed">產生逐字稿後，點擊「生成重點摘要」，系統會以繁體中文自動提煉核心重點、已達成決議、負責人 Action Items 與歐美客戶潛台詞風險。</div>`;
+            box.innerHTML = `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 text-xs text-[var(--muted-foreground)] leading-relaxed">產生逐字稿後，點擊「生成重點摘要」，系統會以繁體中文自動提煉核心重點、已達成決議、負責人待辦事項與潛在風險。</div>`;
             return;
           }
 
@@ -2502,7 +3161,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               sum.actionItems.length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">待辦事項 (Action Items)</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">待辦事項</div>
                     <div class="space-y-2">
                       ${sum.actionItems
                         .map(
@@ -2549,21 +3208,98 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         function renderGlossary() {
           $('glossary-count').textContent = state.glossary.length;
-          $('glossary-list').innerHTML = state.glossary
-            .map(
-              (g) => `
-              <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-bold">${escHtml(g.term)}</div>
-                  <div class="text-xs text-[var(--foreground)] mt-0.5">${escHtml(g.translation)}</div>
-                  ${g.note ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escHtml(g.note)}</div>` : ''}
-                </div>
-                <button type="button" data-del-term="${g.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">刪除</button>
-              </div>`
-            )
+          if ($('glossary-panel-count')) $('glossary-panel-count').textContent = state.glossary.length;
+
+          const q = (state.glossarySearch || '').trim().toLowerCase();
+          const isPanelOpen = state.glossaryExpanded || Boolean(q);
+          const bodyEl = $('glossary-body');
+          const toggleLbl = $('glossary-toggle-label');
+          if (bodyEl) bodyEl.classList.toggle('hidden', !isPanelOpen);
+          if (toggleLbl) toggleLbl.textContent = isPanelOpen ? '收合清單 ▾' : '展開清單 ▸';
+
+          const listEl = $('glossary-list');
+          if (!listEl) return;
+          if (!isPanelOpen) {
+            listEl.innerHTML = '';
+            return;
+          }
+
+          const filtered = state.glossary.filter((g) => {
+            if (!q) return true;
+            return (
+              String(g.term || '').toLowerCase().includes(q) ||
+              String(g.translation || '').toLowerCase().includes(q) ||
+              String(g.note || '').toLowerCase().includes(q) ||
+              String(g.category || '').toLowerCase().includes(q)
+            );
+          });
+
+          const matchInfo = $('glossary-match-info');
+          if (matchInfo) {
+            matchInfo.textContent = q
+              ? `符合「${state.glossarySearch.trim()}」共 ${filtered.length} 筆`
+              : '點擊各分類可單獨展開或收合';
+          }
+
+          if (!filtered.length) {
+            listEl.innerHTML = `<div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">找不到符合的術語，可直接在上方新增。</div>`;
+            return;
+          }
+
+          // Group terms cleanly by category so long glossaries stay compact & easy to browse
+          const groups = new Map();
+          for (const g of filtered) {
+            const cat = (g.category || '').trim() || '自訂術語';
+            if (!groups.has(cat)) groups.set(cat, []);
+            groups.get(cat).push(g);
+          }
+
+          const catNames = [...groups.keys()];
+          const allCatsOpen = catNames.every((c) => Boolean(q) || Boolean(state.glossaryOpenCats[c]));
+          if ($('btn-toggle-all-cats')) {
+            $('btn-toggle-all-cats').textContent = allCatsOpen ? '全部收合' : '全部展開';
+          }
+
+          listEl.innerHTML = catNames
+            .map((cat) => {
+              const items = groups.get(cat);
+              const open = Boolean(q) || Boolean(state.glossaryOpenCats[cat]);
+              const rowsHtml = open
+                ? `<div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">${items
+                    .map(
+                      (g) => `
+                      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-2.5 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold">${escHtml(g.term)}</div>
+                          <div class="text-xs text-[var(--foreground)] mt-0.5">${escHtml(g.translation)}</div>
+                          ${g.note ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escHtml(g.note)}</div>` : ''}
+                        </div>
+                        <button type="button" data-del-term="${g.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">刪除</button>
+                      </div>`
+                    )
+                    .join('')}</div>`
+                : '';
+
+              return `
+                <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5 space-y-2">
+                  <button type="button" data-toggle-cat="${escHtml(cat)}" class="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[var(--foreground)] cursor-pointer">
+                    <span>${open ? '▾' : '▸'} ${escHtml(cat)}</span>
+                    <span class="font-mono text-xs text-[var(--muted-foreground)]">${items.length} 筆</span>
+                  </button>
+                  ${rowsHtml}
+                </div>`;
+            })
             .join('');
 
-          $('glossary-list').querySelectorAll('[data-del-term]').forEach((btn) => {
+          listEl.querySelectorAll('[data-toggle-cat]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const cat = btn.dataset.toggleCat;
+              state.glossaryOpenCats[cat] = !state.glossaryOpenCats[cat];
+              renderGlossary();
+            });
+          });
+
+          listEl.querySelectorAll('[data-del-term]').forEach((btn) => {
             btn.addEventListener('click', () => {
               state.glossary = state.glossary.filter((g) => g.id !== btn.dataset.delTerm);
               saveState();
@@ -2582,7 +3318,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 下載會議錄音檔 (${(state.audioBlob.size / 1024 / 1024).toFixed(2)} MB)
               </button>`;
             $('btn-dl-audio').addEventListener('click', () => {
-              downloadFile(state.audioBlob, `${state.meeting.title.slice(0, 30) || 'bridgemeet'}.webm`);
+              downloadFile(state.audioBlob, `${sanitizeFilename(state.meeting.title)}.webm`);
             });
           } else {
             box.textContent = '使用「麥克風收音」或「雙軌」結束錄音後，完整音檔會顯示於此供回放與下載。';
@@ -2702,14 +3438,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('cfg-gemini-model').value = state.cfg.geminiModel;
           $('cfg-claude-key').value = state.cfg.claudeApiKey;
           $('cfg-claude-model').value = state.cfg.claudeModel;
-          $('cfg-stt-mode').value = state.cfg.sttMode || 'gemini-live';
-          $('cfg-direction').value = state.cfg.direction;
+          $('cfg-stt-mode').value = state.cfg.sttMode || 'gemini-transcribe-live';
+          $('cfg-direction').value = state.cfg.direction || 'en-to-zh';
           $('cfg-enhance').value = state.cfg.voiceEnhance || 'laptop';
-          $('cfg-gain-db').value = state.cfg.extraGainDb ?? 4;
-          $('cfg-gain-label').textContent = `+${state.cfg.extraGainDb ?? 4} dB`;
+          $('cfg-gain-db').value = state.cfg.extraGainDb ?? 0;
+          $('cfg-gain-label').textContent = `+${state.cfg.extraGainDb ?? 0} dB`;
           $('cfg-live-audio').checked = Boolean(state.cfg.liveAudioOutput);
-          $('cfg-chunk-sec').value = state.cfg.chunkSec;
-          $('cfg-chunk-label').textContent = state.cfg.chunkSec + ' 秒';
+          const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+          if ($('cfg-pause-ms')) $('cfg-pause-ms').value = pauseMs;
+          if ($('cfg-pause-label')) $('cfg-pause-label').textContent = (pauseMs / 1000).toFixed(1) + ' 秒';
+          const chunkSec = Math.max(8, Math.min(25, Number(state.cfg.chunkSec) || 15));
+          $('cfg-chunk-sec').value = chunkSec;
+          $('cfg-chunk-label').textContent = chunkSec + ' 秒';
+          if ($('cfg-webspeech-lang')) $('cfg-webspeech-lang').value = state.cfg.webSpeechLang || 'zh-TW';
           $('gemini-test-msg').classList.add('hidden');
           $('claude-test-msg').classList.add('hidden');
           $('settings-modal').classList.remove('hidden');
@@ -2796,6 +3537,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           renderTranscript();
         });
 
+        $('btn-quick-download-transcript')?.addEventListener('click', downloadTranscriptOneClick);
+
         $('btn-start').addEventListener('click', () => startSession());
         $('btn-pause').addEventListener('click', togglePause);
         $('btn-stop').addEventListener('click', stopSession);
@@ -2804,6 +3547,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('btn-settings').addEventListener('click', openSettings);
         $('btn-close-settings').addEventListener('click', closeSettings);
         $('btn-cancel-settings').addEventListener('click', closeSettings);
+
+        $('cfg-pause-ms')?.addEventListener('input', (e) => {
+          const ms = Number(e.target.value) || 1800;
+          if ($('cfg-pause-label')) $('cfg-pause-label').textContent = (ms / 1000).toFixed(1) + ' 秒';
+        });
 
         $('cfg-chunk-sec').addEventListener('input', (e) => {
           $('cfg-chunk-label').textContent = e.target.value + ' 秒';
@@ -2918,12 +3666,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.claudeApiKey = $('cfg-claude-key').value.replace(/\s+/g, '');
           state.cfg.claudeModel = $('cfg-claude-model').value;
           state.cfg.sttMode = $('cfg-stt-mode').value;
-          state.cfg.direction = $('cfg-direction').value;
+          state.cfg.direction = $('cfg-direction').value || 'en-to-zh';
           state.cfg.voiceEnhance = $('cfg-enhance').value || 'laptop';
           state.cfg.extraGainDb = Number($('cfg-gain-db').value) || 0;
           state.cfg.micDeviceId = $('cfg-mic-device').value || '';
           state.cfg.liveAudioOutput = Boolean($('cfg-live-audio').checked);
-          state.cfg.chunkSec = Number($('cfg-chunk-sec').value) || 5;
+          state.cfg.pauseMs = Math.max(1000, Math.min(3500, Number($('cfg-pause-ms')?.value) || 1800));
+          state.cfg.chunkSec = Math.max(8, Math.min(25, Number($('cfg-chunk-sec').value) || 15));
+          state.cfg.webSpeechLang = $('cfg-webspeech-lang')?.value || 'zh-TW';
+          state.cfg.cfgVersion = 2;
           saveState();
           renderEnhanceButtons();
           if (micEnhancer) {
@@ -2976,7 +3727,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             showNotice('請先產生逐字稿內容再複製。');
             return;
           }
-          copyText(buildClaudePrompt(), '已複製 Claude 深度分析＋英文跟進信 Prompt！請直接貼上到 Claude.ai。');
+          copyText(buildClaudePrompt(), '已複製 Claude 深度分析＋繁體中文跟進信 Prompt！請直接貼上到 Claude.ai。');
         });
 
         function submitNewGlossaryTerm() {
@@ -2987,7 +3738,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             showNotice('請填入「原文詞彙」與「指定譯名」。');
             return;
           }
-          state.glossary.unshift({ id: 'g-' + Date.now(), term, translation, note });
+          state.glossary.unshift({ id: 'g-' + Date.now(), category: '自訂術語', term, translation, note });
+          state.glossaryExpanded = true;
+          state.glossaryOpenCats['自訂術語'] = true;
           $('g-term').value = '';
           $('g-trans').value = '';
           $('g-note').value = '';
@@ -3007,31 +3760,67 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         });
 
-        $('btn-reset-glossary').addEventListener('click', () => {
-          state.glossary = structuredClone(DEFAULT_GLOSSARY);
+        $('btn-toggle-glossary-list')?.addEventListener('click', () => {
+          state.glossaryExpanded = !state.glossaryExpanded;
+          if (!state.glossaryExpanded) {
+            state.glossarySearch = '';
+            if ($('glossary-search')) $('glossary-search').value = '';
+          }
+          renderGlossary();
+        });
+
+        $('glossary-search')?.addEventListener('input', (e) => {
+          state.glossarySearch = e.target.value;
+          if (state.glossarySearch.trim()) state.glossaryExpanded = true;
+          renderGlossary();
+        });
+
+        $('btn-toggle-all-cats')?.addEventListener('click', () => {
+          const cats = [...new Set(state.glossary.map((g) => (g.category || '').trim() || '自訂術語'))];
+          const allOpen = cats.every((c) => Boolean(state.glossaryOpenCats[c]));
+          cats.forEach((c) => { state.glossaryOpenCats[c] = !allOpen; });
+          renderGlossary();
+        });
+
+        $('btn-load-pharma-glossary')?.addEventListener('click', () => {
+          const { merged, added } = mergeGlossaryEntries(state.glossary, PHARMA_FACTORY_GLOSSARY);
+          state.glossary = merged;
+          state.cfg.pharmaGlossaryMergedV1 = true;
           saveState();
           renderGlossary();
           renderTranscript();
+          showNotice(
+            added > 0
+              ? `已補充匯入 ${added} 筆藥廠工廠 PIC/S GMP 常用術語（目前共 ${state.glossary.length} 筆）！`
+              : `所有藥廠工廠常用術語皆已在清單中（共 ${state.glossary.length} 筆）。`
+          );
+        });
+
+        $('btn-reset-glossary').addEventListener('click', () => {
+          state.glossary = structuredClone(DEFAULT_GLOSSARY);
+          state.glossaryOpenCats = {};
+          saveState();
+          renderGlossary();
+          renderTranscript();
+          showNotice(`已重設為預設術語表（含藥廠工廠術語共 ${state.glossary.length} 筆）。`);
         });
 
         $('btn-export-md').addEventListener('click', async () => {
           if (!state.meeting.segments.length) return showNotice('尚無逐字稿可匯出。');
           const md = buildMarkdown();
           try {
-            downloadFile(md, `${state.meeting.title.slice(0, 32) || 'bridgemeet'}.md`, 'text/markdown;charset=utf-8');
+            downloadFile('\uFEFF' + md, `${sanitizeFilename(state.meeting.title)}.md`, 'text/markdown;charset=utf-8');
           } catch {}
-          await copyText(md, '已複製完整 Markdown 會議紀錄至剪貼簿（若為正式網址亦會同步下載 .md 檔）。');
+          await copyText(md, '已下載並複製完整 Markdown 會議紀錄至剪貼簿！');
         });
 
         $('btn-export-txt').addEventListener('click', async () => {
           if (!state.meeting.segments.length) return showNotice('尚無逐字稿可匯出。');
-          const txt = state.meeting.segments
-            .map((s) => `[${fmtTime(s.timestampMs)}] ${s.label}\n原文：${s.original}\n譯文：${s.translation || ''}`)
-            .join('\n\n');
+          const txt = buildTranscriptTxt();
           try {
-            downloadFile(txt, `${state.meeting.title.slice(0, 32) || 'bridgemeet'}.txt`, 'text/plain;charset=utf-8');
+            downloadFile('\uFEFF' + txt, `${sanitizeFilename(state.meeting.title)}-逐字稿.txt`, 'text/plain;charset=utf-8');
           } catch {}
-          await copyText(txt, '已複製純文字逐字稿至剪貼簿（若為正式網址亦會同步下載 .txt 檔）。');
+          await copyText(txt, '已下載並複製純文字逐字稿至剪貼簿！');
         });
 
         let uploadAborted = false;
@@ -3244,7 +4033,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             .join('\n');
 
           const systemPrompt = [
-            '你是專業的跨國商務會議速記員與同步口譯專家。',
+            '你是專業的跨國商務與製藥工廠會議速記員及同步口譯專家。所有中文內容（包含原文轉錄、譯文與講者名稱）一律必須使用台灣「繁體中文」，嚴禁出現簡體字。',
             directionRule(),
             glossaryPromptBlock(),
             ctxLines ? `上一段結尾脈絡（僅供保持講者與術語一致，請勿重複轉錄）：\n${ctxLines}` : '',
@@ -3252,7 +4041,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               ? `範圍指令：音檔總長 ${fmtTime(totalSec * 1000)}。請「只轉錄並翻譯時間軸 ${startLabel} 到 ${endLabel} 之間」的對話，依說話段落切分，絕不要轉錄此區間以外的內容。`
               : '請按時間順序完整轉錄並翻譯這份會議錄音。',
             '輸出格式（極重要）：請使用 NDJSON（每行一個獨立的 JSON 物件，不要輸出外層陣列 [ ]，不要輸出 ``` 標記，每寫完一句就換行）：',
-            '{"time":"MM:SS","speakerHint":"講者名稱或角色","original":"原文","translation":"繁體中文商務譯文"}',
+            '{"time":"MM:SS","speakerHint":"繁體中文講者角色","original":"原文（中文務必以繁體中文書寫）","translation":"台灣繁體中文譯文（若為一律繁中模式且原文已為中文則填空字串）"}',
             '若該區間內無人聲，請輸出空內容即可。',
           ].filter(Boolean).join('\n\n');
 
@@ -3564,7 +4353,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           // Sanitize transient UI & private session data so nothing leaks to a public GitHub repo
           const sanitizeTree = (root) => {
-            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator'].forEach((id) =>
+            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'glossary-body'].forEach((id) =>
               root.querySelector('#' + id)?.classList.add('hidden')
             );
             ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list'].forEach((id) => {
@@ -3572,7 +4361,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               if (el) el.textContent = '';
             });
             root.querySelector('#empty-state')?.classList.remove('hidden');
-            ['cfg-gemini-key', 'cfg-claude-key'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
+            ['cfg-gemini-key', 'cfg-claude-key', 'glossary-search'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
             const histList = root.querySelector('#history-list');
             if (histList) histList.textContent = '尚無歷史紀錄';
             const histCount = root.querySelector('#history-count');
