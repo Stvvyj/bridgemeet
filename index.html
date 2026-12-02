@@ -107,6 +107,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 結束
               </button>
 
+              <button id="btn-header-new-meeting" type="button" title="儲存目前紀錄並重置為一場全新會議（保留 API Key 與術語表）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
+                <span>＋ 新會議</span>
+              </button>
+
               <button id="btn-settings" type="button" aria-label="開啟設定" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -389,12 +393,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button id="btn-toggle-keys" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium cursor-pointer shrink-0">顯示</button>
               <button id="btn-test-gemini" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
             </div>
-            <select id="cfg-gemini-model" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-              <option value="gemini-3.6-flash">gemini-3.6-flash（推薦：英文單字辨識更精準、多模態主力）</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash（旗艦 Flash：重口音／複雜技術商務最高準確率）</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（極速省額度：輕量版，單字精度略低）</option>
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen（Gemini 4 快速模型）</option>
-            </select>
+            <div class="flex gap-2">
+              <select id="cfg-gemini-model" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推薦：免費額度高、翻譯極速穩定）</option>
+                <option value="gemini-3.6-flash">gemini-3.6-flash（標準 Flash：需帳號支援該模型額度）</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash（旗艦 Flash：需帳號支援該模型額度）</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen（Gemini 4 快速模型）</option>
+              </select>
+              <button id="btn-list-gemini-models" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">偵測可用模型</button>
+            </div>
             <div id="gemini-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
           </div>
 
@@ -423,8 +430,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <div class="space-y-1">
               <label for="cfg-stt-mode" class="font-semibold block">即時語音引擎模式</label>
               <select id="cfg-stt-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="gemini-audio">Gemini 智慧斷句（16kHz 無損 WAV・最高準確率推薦）</option>
-                <option value="gemini-live">Gemini Live 毫秒級同步口譯（超低延遲串流）</option>
+                <option value="gemini-transcribe-live">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯（單字最準・推薦）</option>
+                <option value="gemini-audio">Gemini 智慧斷句（16kHz 無損 WAV・穩定備援）</option>
+                <option value="gemini-live">Gemini Live 同步口譯（超低延遲串流）</option>
                 <option value="webspeech-claude">Web Speech + Claude</option>
                 <option value="webspeech-gemini">Web Speech + Gemini</option>
               </select>
@@ -475,10 +483,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           <div class="space-y-1">
             <label for="cfg-chunk-sec" class="font-semibold flex justify-between">
-              <span>智慧斷句最長等待時間（偵測到停頓會提前送出整句）</span>
+              <span>智慧斷句最長等待時間（建議 8 秒以上避免免費額度每分鐘上限）</span>
               <span id="cfg-chunk-label" class="font-mono">6 秒</span>
             </label>
-            <input id="cfg-chunk-sec" type="range" min="4" max="10" value="6" class="w-full accent-[var(--primary)]">
+            <input id="cfg-chunk-sec" type="range" min="5" max="12" value="8" class="w-full accent-[var(--primary)]">
           </div>
 
           <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
@@ -585,10 +593,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         const state = {
           cfg: loadJson(STORAGE_CFG, {
             geminiApiKey: '',
-            geminiModel: 'gemini-3.6-flash',
+            geminiModel: 'gemini-3.5-flash-lite',
             claudeApiKey: '',
             claudeModel: 'claude-sonnet-5-5',
-            sttMode: 'gemini-audio',
+            sttMode: 'gemini-transcribe-live',
             summaryProvider: 'gemini',
             direction: 'auto-bilingual',
             chunkSec: 6,
@@ -850,19 +858,24 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         // ---------- Direct Browser AI Calls (Gemini & Claude) ----------
-        async function callGeminiApi({ systemPrompt, userParts, temperature = 0.15, jsonMode = true, fastThinking = false, apiKey, model }) {
+        let geminiCooldownUntil = 0;
+
+        async function callGeminiApi({ systemPrompt, userParts, jsonMode = true, fastThinking = false, apiKey, model }) {
           const key = String(apiKey ?? state.cfg.geminiApiKey).replace(/\s+/g, '');
-          const mdl = model || state.cfg.geminiModel || 'gemini-3.6-flash';
+          const mdl = model || state.cfg.geminiModel || 'gemini-3.5-flash-lite';
           if (!key) throw new Error('請先於設定填入 Gemini API Key。');
 
           const genCfg = {
-            temperature,
             ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
           };
-          if (fastThinking && mdl.startsWith('gemini-3.')) {
-            genCfg.thinkingConfig = {
-              thinkingLevel: mdl.includes('3.8') ? 'LOW' : 'MINIMAL',
-            };
+          // Gemini 3.5+ / 3.6 / 3.8 / 4 deprecated temperature/topP/topK — omit them cleanly!
+          if (fastThinking) {
+            if (mdl === 'gemini-3.5-flash-lite') {
+              genCfg.thinkingConfig = { thinkingLevel: 'MINIMAL' };
+            } else if (mdl.includes('3.8') || mdl.startsWith('gemini-4')) {
+              genCfg.thinkingConfig = { thinkingLevel: 'LOW' };
+            }
+            // Note: gemini-3.6-flash supports medium/high (not minimal), so omit thinkingConfig for safe default
           }
 
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`;
@@ -875,11 +888,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: 'user', parts: userParts }],
-              generationConfig: genCfg,
+              ...(Object.keys(genCfg).length ? { generationConfig: genCfg } : {}),
             }),
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `Gemini API 錯誤 (${res.status})`);
+          if (!res.ok) {
+            const errMsg = data?.error?.message || `Gemini API 錯誤 (${res.status})`;
+            if (res.status === 429 || errMsg.toLowerCase().includes('quota')) {
+              const retryM = errMsg.match(/retry in\s+([\d.]+)s/i);
+              const waitSec = retryM ? Math.ceil(Number(retryM[1])) : 35;
+              geminiCooldownUntil = Date.now() + waitSec * 1000;
+              throw new Error(`已達免費額度上限（${mdl} 每分鐘請求次數過多），系統將自動冷卻 ${waitSec} 秒後繼續。建議使用「Gemini 3.5 Transcribe Live」或將智慧斷句間隔調至 8–10 秒。`);
+            }
+            throw new Error(errMsg);
+          }
           const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
           if (!text) throw new Error('Gemini 回傳內容為空');
           return text;
@@ -1156,6 +1178,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         async function handleAudioChunk(blob, role) {
+          if (Date.now() < geminiCooldownUntil) {
+            return;
+          }
           state.pendingJobs += 1;
           updateProcessingUI();
           try {
@@ -1363,11 +1388,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let speechMs = 0;
           let silenceMs = 0;
           const SPEECH_RMS = 0.011;
-          const PAUSE_FLUSH_MS = 550;
-          const MIN_UTTERANCE_MS = 1400;
+          const PAUSE_FLUSH_MS = 700;
+          // Keep >= 4.5s per chunk so continuous meetings stay ~7-10 RPM (safely below Gemini Free Tier 15 RPM cap)
+          const MIN_UTTERANCE_MS = 4500;
 
           const flushSpeech = () => {
-            if (!speechFrames.length || speechMs < 650) {
+            if (!speechFrames.length || speechMs < 900) {
               speechFrames = [];
               speechMs = 0;
               silenceMs = 0;
@@ -1429,7 +1455,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             const naturalPause = speechMs >= MIN_UTTERANCE_MS && silenceMs >= PAUSE_FLUSH_MS;
             const softCap = speechMs >= maxChunkMs && rmsVal < 0.025;
-            const hardCap = speechMs >= maxChunkMs + 2500;
+            const hardCap = speechMs >= maxChunkMs + 3000;
             if (naturalPause || softCap || hardCap) {
               flushSpeech();
             }
@@ -1447,6 +1473,203 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               try { sourceNode.disconnect(proc); } catch {}
               try { proc.disconnect(); } catch {}
               try { mute.disconnect(); } catch {}
+            },
+          };
+        }
+
+        // ---------- Dedicated Gemini 3.5 Transcribe Live WebSocket (Highest Word Accuracy + Custom Vocabulary) ----------
+        function createGeminiTranscribeLiveClient(apiKey) {
+          let ws = null;
+          let setupDone = false;
+          let running = true;
+          let paused = false;
+          let reconnectTimer = null;
+          let refreshTimer = null;
+          let transBatchTimer = null;
+          let pcmQueue = [];
+          let pcmCount = 0;
+          let pendingSegIds = [];
+          let lastTransAt = 0;
+
+          const clearTimers = () => {
+            clearTimeout(reconnectTimer);
+            clearTimeout(refreshTimer);
+            clearTimeout(transBatchTimer);
+          };
+
+          // Pace translation calls >= 4.5s apart so Gemini Free Tier (15 RPM) is never exceeded
+          const scheduleTranslationFlush = () => {
+            if (!pendingSegIds.length || transBatchTimer) return;
+            const now = Date.now();
+            const cooldownWait = Math.max(0, geminiCooldownUntil - now);
+            const paceWait = Math.max(0, lastTransAt + 4600 - now);
+            const delay = Math.max(400, cooldownWait, paceWait);
+            transBatchTimer = setTimeout(async () => {
+              transBatchTimer = null;
+              if (!pendingSegIds.length) return;
+              const batchIds = pendingSegIds.splice(0, 6);
+              const targets = batchIds
+                .map((id) => state.meeting.segments.find((s) => s.id === id))
+                .filter(Boolean);
+              if (!targets.length) return;
+              lastTransAt = Date.now();
+              state.pendingJobs += 1;
+              updateProcessingUI();
+              try {
+                if (targets.length === 1) {
+                  const t = await translateLine(targets[0].original);
+                  targets[0].translation = t;
+                } else {
+                  const joined = targets.map((s, idx) => `${idx + 1}. ${s.original}`).join('\n');
+                  const raw = await callGeminiApi({
+                    systemPrompt: [
+                      '你是跨國商務會議專業口譯員。請逐條翻譯以下編號發言，嚴格回傳純 JSON：{"translations":["第1條譯文","第2條譯文",...]}，陣列長度必須與輸入條數完全一致。',
+                      directionRule(),
+                      glossaryPromptBlock(),
+                    ].filter(Boolean).join('\n\n'),
+                    userParts: [{ text: joined }],
+                    jsonMode: true,
+                    fastThinking: true,
+                  });
+                  const parsed = parseJsonSafe(raw);
+                  const arr = Array.isArray(parsed?.translations) ? parsed.translations : [];
+                  targets.forEach((seg, idx) => {
+                    seg.translation = String(arr[idx] || '').trim() || seg.translation;
+                  });
+                }
+                renderTranscript();
+              } catch (err) {
+                showNotice('即時翻譯提示：' + (err.message || err), true);
+              } finally {
+                state.pendingJobs = Math.max(0, state.pendingJobs - 1);
+                updateProcessingUI();
+                if (pendingSegIds.length) scheduleTranslationFlush();
+              }
+            }, delay);
+          };
+
+          const commitExactSentence = (text) => {
+            const clean = String(text || '').trim();
+            if (clean.length < 2) return;
+            $('interim-card').classList.add('hidden');
+            const seg = {
+              id: 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              role: 'client',
+              label: '現場發言 (Transcribe)',
+              original: clean,
+              translation: '翻譯中...',
+              timestampMs: getCurrentElapsed(),
+            };
+            state.meeting.segments.push(seg);
+            renderTranscript();
+            pendingSegIds.push(seg.id);
+            scheduleTranslationFlush();
+          };
+
+          const connect = () => {
+            if (!running) return;
+            clearTimers();
+            setupDone = false;
+            const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+              const vocab = state.glossary
+                .map((g) => String(g.term || '').trim())
+                .filter(Boolean)
+                .slice(0, 100);
+              const transcriptionCfg = vocab.length ? { customVocabulary: vocab } : {};
+              ws.send(JSON.stringify({
+                setup: {
+                  model: 'models/gemini-3.5-transcribe-live',
+                  generationConfig: {
+                    responseModalities: ['TEXT'],
+                  },
+                  inputAudioTranscription: transcriptionCfg,
+                },
+              }));
+            };
+
+            ws.onmessage = async (ev) => {
+              try {
+                const rawText = typeof ev.data === 'string' ? ev.data : ev.data instanceof Blob ? await ev.data.text() : '';
+                if (!rawText) return;
+                const msg = JSON.parse(rawText);
+                if (msg.setupComplete) {
+                  setupDone = true;
+                  showNotice('Gemini 3.5 Transcribe Live 專用聽寫已連線（已載入術語表詞彙強化＋9 分鐘自動續連）！');
+                  refreshTimer = setTimeout(() => {
+                    if (running && ws) ws.close(1000, 'refresh');
+                  }, 9 * 60 * 1000);
+                  return;
+                }
+                if (msg.goAway && running) {
+                  ws.close(1000, 'goAway');
+                  return;
+                }
+                const sc = msg.serverContent;
+                if (!sc) return;
+                const interim = sc.interimInputTranscription?.text;
+                if (interim && interim.trim()) {
+                  $('interim-card').classList.remove('hidden');
+                  $('interim-badge').textContent = 'Gemini 3.5 Transcribe 即時聽寫中...';
+                  $('interim-text').textContent = interim.trim();
+                  $('interim-trans').classList.add('hidden');
+                }
+                const finalTxt = sc.inputTranscription?.text;
+                if (finalTxt && finalTxt.trim()) {
+                  commitExactSentence(finalTxt);
+                }
+              } catch {}
+            };
+
+            ws.onerror = () => {
+              showNotice('Gemini Transcribe Live 連線波動，將自動重連...', true);
+            };
+
+            ws.onclose = (ev) => {
+              setupDone = false;
+              if (!running) return;
+              if (ev.code === 1007 || ev.code === 1008) {
+                running = false;
+                showNotice(
+                  `Gemini 3.5 Transcribe Live 拒絕連線 (${ev.code}${ev.reason ? '：' + ev.reason : ''})，請於設定切換為「Gemini 智慧斷句（16kHz 無損 WAV）」模式即可使用。`,
+                  true
+                );
+                return;
+              }
+              reconnectTimer = setTimeout(() => { if (running) connect(); }, 1200);
+            };
+          };
+
+          connect();
+
+          return {
+            pushAudio: (float32, rate) => {
+              if (!running || paused || !setupDone || !ws || ws.readyState !== WebSocket.OPEN) return;
+              const pcm16 = downsampleTo16kInt16(float32, rate);
+              pcmQueue.push(pcm16);
+              pcmCount += pcm16.length;
+              if (pcmCount >= 1600) {
+                const merged = new Int16Array(pcmCount);
+                let off = 0;
+                for (const c of pcmQueue) { merged.set(c, off); off += c.length; }
+                pcmQueue = [];
+                pcmCount = 0;
+                try {
+                  ws.send(JSON.stringify({
+                    realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: int16ToBase64(merged) } },
+                  }));
+                } catch {}
+              }
+            },
+            setPaused: (p) => { paused = p; },
+            stop: () => {
+              running = false;
+              setupDone = false;
+              clearTimers();
+              $('interim-card').classList.add('hidden');
+              if (ws) { try { ws.close(1000, 'stop'); } catch {} ws = null; }
             },
           };
         }
@@ -1696,7 +1919,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           renderSourceButtons();
           saveState();
 
-          if (src !== 'demo' && (state.cfg.sttMode === 'gemini-audio' || state.cfg.sttMode === 'gemini-live') && !state.cfg.geminiApiKey.trim()) {
+          if (
+            src !== 'demo' &&
+            (state.cfg.sttMode === 'gemini-audio' || state.cfg.sttMode === 'gemini-live' || state.cfg.sttMode === 'gemini-transcribe-live') &&
+            !state.cfg.geminiApiKey.trim()
+          ) {
             showNotice('使用即時錄音＋Gemini 口譯前，請先填入你的 Gemini API Key（或切換「模擬會議」免 Key 試用）。', true);
             openSettings();
             return;
@@ -1725,7 +1952,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           // Real Microphone / Dual-Track Capture with 4-Stage Voice Enhancement + Anti-Clipping Limiter
           try {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-              throw new Error('目前預覽視窗未開放麥克風權限，請先到「錄音匯出」下載獨立版 index.html 在 Chrome 打開或部署至 HTTPS 網址。');
+              throw new Error('目前預覽視窗未開放麥克風權限，請先到「錄音匯出」複製正式版 index.html 部署至 HTTPS 網址。');
             }
             const isEnhanceOn = (state.cfg.voiceEnhance || 'laptop') !== 'off';
             const audioConstraints = {
@@ -1782,9 +2009,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             mixedRecorder.start(1000);
 
             chunkTrackers = [];
-            if (state.cfg.sttMode === 'gemini-live') {
-              liveClient = createGeminiLiveClient(state.cfg.geminiApiKey.replace(/\s+/g, ''));
-              // Tap enhanced audio mix into 16kHz PCM frames for Gemini Live WebSocket
+            if (state.cfg.sttMode === 'gemini-transcribe-live' || state.cfg.sttMode === 'gemini-live') {
+              const cleanKey = state.cfg.geminiApiKey.replace(/\s+/g, '');
+              liveClient =
+                state.cfg.sttMode === 'gemini-transcribe-live'
+                  ? createGeminiTranscribeLiveClient(cleanKey)
+                  : createGeminiLiveClient(cleanKey);
               livePcmProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
               liveMuteGain = audioCtx.createGain();
               liveMuteGain.gain.value = 0;
@@ -1797,8 +2027,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               livePcmProcessor.connect(liveMuteGain);
               liveMuteGain.connect(audioCtx.destination);
             } else if (state.cfg.sttMode === 'gemini-audio') {
-              const maxChunkMs = Math.max(4000, Math.min(10000, (state.cfg.chunkSec || 6) * 1000));
-              // Continuous 16kHz lossless WAV + silence-aware VAD endpointing (zero dropped syllables!)
+              const maxChunkMs = Math.max(5000, Math.min(12000, (state.cfg.chunkSec || 8) * 1000));
+              // Continuous 16kHz lossless WAV + Free-Tier-safe silence-aware VAD endpointing
               chunkTrackers.push(createSmartWavTracker(audioCtx, micEnhancer.output, hasTab ? 'me' : 'client', maxChunkMs));
               if (tabSrc) {
                 chunkTrackers.push(createSmartWavTracker(audioCtx, tabSrc, 'client', maxChunkMs));
@@ -1814,11 +2044,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             updateHeaderState();
             const enhTag = state.cfg.voiceEnhance === 'farfield' ? '遠距強效收音' : state.cfg.voiceEnhance === 'laptop' ? '筆電人聲增強' : '原音純淨';
             const modeTag =
-              state.cfg.sttMode === 'gemini-live'
-                ? 'Gemini Live 同步串流'
-                : state.cfg.sttMode === 'gemini-audio'
-                  ? `智慧停頓斷句 16kHz WAV (${state.cfg.geminiModel})`
-                  : 'Web Speech';
+              state.cfg.sttMode === 'gemini-transcribe-live'
+                ? 'Gemini 3.5 Transcribe Live 專用聽寫'
+                : state.cfg.sttMode === 'gemini-live'
+                  ? 'Gemini Live 同步串流'
+                  : state.cfg.sttMode === 'gemini-audio'
+                    ? `智慧斷句 16kHz WAV (${state.cfg.geminiModel})`
+                    : 'Web Speech';
             showNotice(`已啟動即時錄音與口譯｜引擎：${modeTag}｜收音：${enhTag}`);
           } catch (err) {
             await stopStreams();
@@ -2596,7 +2828,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               model: mdl,
               systemPrompt: 'Reply strictly JSON: {"ok":true}',
               userParts: [{ text: 'ping' }],
-              temperature: 0,
+              fastThinking: true,
             });
             // Auto-save verified key immediately so it works even if modal is closed directly
             state.cfg.geminiApiKey = cleanKey;
@@ -2607,6 +2839,48 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             msg.style.background = 'color-mix(in srgb, var(--success) 18%, var(--content))';
           } catch (err) {
             msg.textContent = '連線失敗：' + (err.message || err);
+            msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
+          }
+        });
+
+        $('btn-list-gemini-models')?.addEventListener('click', async () => {
+          const msg = $('gemini-test-msg');
+          msg.classList.remove('hidden');
+          const cleanKey = $('cfg-gemini-key').value.replace(/\s+/g, '');
+          if (!cleanKey) {
+            msg.textContent = '請先貼上 Gemini API Key 再偵測可用模型。';
+            msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
+            return;
+          }
+          msg.textContent = '正在向 Google 查詢此金鑰可用的模型清單...';
+          try {
+            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+              headers: { 'x-goog-api-key': cleanKey },
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+            const names = (data.models || [])
+              .filter((m) => Array.isArray(m.supportedGenerationMethods) && (m.supportedGenerationMethods.includes('generateContent') || m.supportedGenerationMethods.includes('bidiGenerateContent')))
+              .map((m) => String(m.name || '').replace(/^models\//, ''))
+              .filter((n) => /^gemini-(3|4|2\.5)/.test(n) && !n.includes('tts') && !n.includes('image') && !n.includes('embedding'));
+            if (!names.length) {
+              msg.textContent = '已連線，但清單中無符合的 Gemini 文字/音訊模型。';
+            } else {
+              const sel = $('cfg-gemini-model');
+              const existing = new Set([...sel.options].map((o) => o.value));
+              names.forEach((n) => {
+                if (!existing.has(n) && !n.includes('live') && !n.includes('transcribe')) {
+                  const opt = document.createElement('option');
+                  opt.value = n;
+                  opt.textContent = n + '（自動偵測可用）';
+                  sel.appendChild(opt);
+                }
+              });
+              msg.textContent = '你的金鑰可用模型：' + names.slice(0, 12).join('、');
+              msg.style.background = 'color-mix(in srgb, var(--success) 18%, var(--content))';
+            }
+          } catch (err) {
+            msg.textContent = '偵測失敗：' + (err.message || err);
             msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
           }
         });
@@ -3507,20 +3781,40 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         });
 
-        $('btn-new-meeting').addEventListener('click', () => {
-          if (state.isRecording) return;
+        async function resetToNewMeeting() {
+          if (state.isRecording) {
+            await stopSession();
+          }
+          if (state.meeting.segments.length > 0) {
+            state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, 10);
+            saveState();
+          }
+          try { localStorage.removeItem('lingospan.autosave.v1'); } catch {}
+          void saveIdbKey('lingospan.autosave.v1', null);
+          geminiCooldownUntil = 0;
+
           state.meeting = createMeeting('歐美客戶跨國會議');
           $('meeting-title').value = state.meeting.title;
           state.elapsedMs = 0;
           accumulatedMs = 0;
           $('timer-text').textContent = '00:00';
           state.audioBlob = null;
+          if (state.audioUrl) {
+            try { URL.revokeObjectURL(state.audioUrl); } catch {}
+          }
           state.audioUrl = null;
+          state.search = '';
+          $('search-input').value = '';
+          $('interim-card').classList.add('hidden');
           renderTranscript();
           renderSummary();
           renderExportPanel();
           setActiveTab('transcript');
-        });
+          showNotice('已開啟全新會議（前一場紀錄已自動保存至「錄音匯出 → 本機歷史紀錄」，API Key 與術語表不受影響）。');
+        }
+
+        $('btn-new-meeting').addEventListener('click', () => { void resetToNewMeeting(); });
+        $('btn-header-new-meeting')?.addEventListener('click', () => { void resetToNewMeeting(); });
 
         window.addEventListener('resize', () => setActiveTab(state.mobileTab));
 
