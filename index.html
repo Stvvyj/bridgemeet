@@ -270,6 +270,24 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
             </div>
 
+            <!-- Passphrase Unlock Card (Shown ONLY when user chose passphrase-encrypted vault) -->
+            <div id="gemini-unlock-card" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--primary)] p-4 sm:p-5 space-y-3" style="box-shadow: 0 0 0 1px rgba(43,139,230,0.18);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="text-sm font-bold text-[var(--foreground)]">🔒 你的 Gemini API Key 已加密鎖定</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">請輸入你設定的解鎖密碼以解密本機 AES-256-GCM 密文（密碼不會儲存在裝置中）。</div>
+                </div>
+                <button id="btn-clear-locked-vault" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">忘記密碼？清除重設</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input id="unlock-passphrase" type="password" placeholder="輸入解鎖密碼..." class="flex-1 min-w-[160px] px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+                <button id="btn-unlock-vault" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
+                  解鎖並啟用
+                </button>
+              </div>
+              <div id="unlock-vault-msg" class="hidden p-2 rounded-lg text-xs"></div>
+            </div>
+
             <!-- Step-by-Step Gemini API Onboarding (Automatically hidden once API Key is saved) -->
             <div id="gemini-setup-guide" class="rounded-2xl bg-[var(--card)] border border-[var(--primary)] p-4 sm:p-5 space-y-3" style="box-shadow: 0 0 0 1px rgba(43,139,230,0.18);">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -277,7 +295,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   <div class="text-sm font-bold text-[var(--foreground)]">首次使用：1 分鐘免費加入 Gemini API Key</div>
                   <div class="text-xs text-[var(--muted-foreground)]">完成驗證後本引導會自動隱藏，下次開啟免重複設定。</div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">🔒 金鑰僅存於你的本機瀏覽器</span>
+                <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">🔒 AES-256 加密存於本機・不經第三方伺服器</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
@@ -303,19 +321,32 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
                   <div class="flex items-center gap-2">
                     <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold">3</span>
-                    <span class="font-semibold text-[var(--foreground)]">貼上立即啟用</span>
+                    <span class="font-semibold text-[var(--foreground)]">選擇保護方式並啟用</span>
                   </div>
-                  <p class="text-[var(--muted-foreground)] leading-relaxed m-0">貼到下方欄位點「驗證並啟用」，立刻開始即時聽寫與翻譯！</p>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed m-0">預設以 AES-256-GCM 加密存於本機；若為共用電腦可選「僅本次分頁暫存」。</p>
                 </div>
               </div>
 
-              <div class="flex flex-wrap gap-2 pt-1">
-                <input id="home-gemini-key" type="password" placeholder="在此貼上你的 Gemini API Key（AIzaSy...）" class="flex-1 min-w-[160px] px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
-                <button id="btn-home-save-key" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
-                  驗證並啟用
-                </button>
+              <div class="space-y-2 pt-1">
+                <div class="flex flex-wrap gap-2">
+                  <input id="home-gemini-key" type="password" placeholder="在此貼上你的 Gemini API Key（AIzaSy...）" class="flex-1 min-w-[160px] px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+                  <button id="btn-home-save-key" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
+                    驗證並啟用
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="home-key-mode" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                    <option value="device">🔒 本機 AES-256 加密儲存（推薦・個人裝置免重輸）</option>
+                    <option value="passphrase">🔑 自訂密碼加密（高安全・重開網頁需輸密碼解鎖）</option>
+                    <option value="session">⏱ 僅本次分頁暫存（不寫入硬碟・關閉分頁自動清除）</option>
+                  </select>
+                  <input id="home-key-passphrase" type="password" placeholder="設定個人解鎖密碼（至少 4 碼）" class="hidden flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--primary)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none">
+                </div>
               </div>
               <div id="home-gemini-msg" class="hidden p-2 rounded-lg text-xs"></div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0">
+                🛡 進階安全建議：可在 Google AI Studio / Cloud Console 為此 API Key 設定「HTTP Referrer 網址限制」，限定僅能在這個網址使用。
+              </p>
             </div>
 
             <!-- 4 Crisp Feature Highlights -->
@@ -461,8 +492,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         <div id="settings-form" class="p-4 space-y-4 text-xs">
           <!-- Gemini Key -->
-          <div class="space-y-1.5">
-            <label for="cfg-gemini-key" class="font-semibold block">Google Gemini API Key（即時多模態音訊主力）</label>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="cfg-gemini-key" class="font-semibold block">Google Gemini API Key（即時多模態音訊主力）</label>
+              <button id="btn-clear-api-key" type="button" class="text-xs text-[var(--error)] hover:opacity-90 cursor-pointer shrink-0">🗑 清除本機金鑰</button>
+            </div>
             <div class="flex gap-2">
               <input id="cfg-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
               <button id="btn-toggle-keys" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium cursor-pointer shrink-0">顯示</button>
@@ -477,9 +511,22 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </select>
               <button id="btn-list-gemini-models" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">偵測可用模型</button>
             </div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
-              金鑰僅存於此裝置瀏覽器 localStorage，絕不傳送至任何第三方伺服器。
-            </p>
+
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <label for="cfg-key-mode" class="font-semibold block text-xs">API Key 本機加密與保存模式</label>
+              <select id="cfg-key-mode" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="device">🔒 本機 AES-256-GCM 加密儲存（推薦・個人裝置免重輸）</option>
+                <option value="passphrase">🔑 自訂密碼 PBKDF2 + AES-256-GCM 加密（高安全・重開需輸密碼）</option>
+                <option value="session">⏱ 僅本次分頁暫存（不寫入硬碟・關閉分頁即自動清除）</option>
+              </select>
+              <div id="cfg-key-passphrase-wrap" class="hidden space-y-1">
+                <input id="cfg-key-passphrase" type="password" placeholder="輸入自訂解鎖密碼（至少 4 碼，更改模式或重設密碼時填入）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none">
+                <p class="text-[var(--muted-foreground)] leading-relaxed m-0">密碼不會存於本機；忘記密碼時可點擊上方「清除本機金鑰」重新輸入 API Key。</p>
+              </div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
+                絕不以明文寫入 localStorage／window.name，且不經過任何第三方伺服器。建議同時在 Google AI Studio 設定 HTTP Referrer 網址白名單。
+              </p>
+            </div>
             <div id="gemini-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
           </div>
 
@@ -739,28 +786,73 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         const DEFAULT_GLOSSARY = [...PHARMA_FACTORY_GLOSSARY, ...BUSINESS_GLOSSARY];
 
-        // ---------- State ----------
+        // ---------- State & Encrypted API Key Vault (Web Crypto AES-256-GCM) ----------
         const STORAGE_CFG = 'lingospan.standalone.cfg.v1';
         const STORAGE_GLOSSARY = 'lingospan.standalone.glossary.v1';
         const STORAGE_HISTORY = 'lingospan.standalone.history.v1';
+        const STORAGE_KEY_VAULT = 'lingospan.keyvault.v1';
+        const SESSION_KEY_SLOT = 'lingospan.session.apikey.v1';
+        const IDB_DEVICE_CRYPTO_KEY = 'lingospan.devicekey.v1';
+
+        // Security hygiene: immediately wipe any legacy window.name payload so secrets can never leak across navigations
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith('LINGOSPAN_STATE_V1::')) {
+            window.name = '';
+          }
+        } catch {}
+
+        function readStoredVaultSync() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY_VAULT);
+            if (raw) {
+              const v = JSON.parse(raw);
+              if (v && v.ct && v.iv && (v.mode === 'device' || v.mode === 'passphrase')) return v;
+            }
+          } catch {}
+          return null;
+        }
+
+        function readSessionApiKey() {
+          try {
+            return String(sessionStorage.getItem(SESSION_KEY_SLOT) || '').replace(/\s+/g, '');
+          } catch {
+            return '';
+          }
+        }
+
+        const initialCfgLoaded = loadJson(STORAGE_CFG, {
+          geminiApiKey: '',
+          geminiModel: 'gemini-3.5-flash-lite',
+          keyStorageMode: 'device',
+          sttMode: 'gemini-transcribe-live',
+          direction: 'en-to-zh',
+          pauseMs: 1800,
+          chunkSec: 15,
+          webSpeechLang: 'zh-TW',
+          captureSource: 'mic',
+          voiceEnhance: 'laptop',
+          extraGainDb: 0,
+          micDeviceId: '',
+          liveAudioOutput: false,
+          cfgVersion: 2,
+          pharmaGlossaryMergedV1: true,
+        });
+
+        // Capture any legacy plaintext key once for silent migration to AES-256-GCM vault, then strip from cfg
+        let pendingLegacyPlainKey = String(initialCfgLoaded.geminiApiKey || '').replace(/\s+/g, '');
+        initialCfgLoaded.geminiApiKey = '';
+
+        const initialSessionKey = readSessionApiKey();
+        const initialVault = readStoredVaultSync();
+        if (initialSessionKey) {
+          initialCfgLoaded.geminiApiKey = initialSessionKey;
+        } else if (pendingLegacyPlainKey) {
+          initialCfgLoaded.geminiApiKey = pendingLegacyPlainKey;
+        }
 
         const state = {
-          cfg: loadJson(STORAGE_CFG, {
-            geminiApiKey: '',
-            geminiModel: 'gemini-3.5-flash-lite',
-            sttMode: 'gemini-transcribe-live',
-            direction: 'en-to-zh',
-            pauseMs: 1800,
-            chunkSec: 15,
-            webSpeechLang: 'zh-TW',
-            captureSource: 'mic',
-            voiceEnhance: 'laptop',
-            extraGainDb: 0,
-            micDeviceId: '',
-            liveAudioOutput: false,
-            cfgVersion: 2,
-            pharmaGlossaryMergedV1: true,
-          }),
+          cfg: initialCfgLoaded,
+          vaultLocked: Boolean(!initialCfgLoaded.geminiApiKey && initialVault && initialVault.mode === 'passphrase'),
           glossary: loadJson(STORAGE_GLOSSARY, DEFAULT_GLOSSARY),
           history: loadJson(STORAGE_HISTORY, []),
           meeting: createMeeting('跨國會議紀錄'),
@@ -781,6 +873,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           pendingJobs: 0,
         };
 
+        function stripSecretFromCfg(cfg) {
+          const clean = { ...(cfg || {}) };
+          clean.geminiApiKey = '';
+          return clean;
+        }
+
         function mergeGlossaryEntries(existingList, incomingList) {
           const seen = new Set(existingList.map((g) => String(g.term || '').trim().toLowerCase()).filter(Boolean));
           const merged = [...existingList];
@@ -796,9 +894,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         // Auto-migrate retired Gemini 2.5 models & legacy defaults saved in localStorage
-        let cfgNeedsSave = false;
+        let cfgNeedsSave = Boolean(pendingLegacyPlainKey);
         if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
           state.cfg.geminiModel = 'gemini-3.5-flash-lite';
+          cfgNeedsSave = true;
+        }
+        if (!['device', 'passphrase', 'session'].includes(state.cfg.keyStorageMode)) {
+          state.cfg.keyStorageMode = initialVault?.mode || (initialSessionKey ? 'session' : 'device');
           cfgNeedsSave = true;
         }
         if (state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual') {
@@ -825,7 +927,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
         if (cfgNeedsSave) {
           try {
-            localStorage.setItem(STORAGE_CFG, JSON.stringify(state.cfg));
+            localStorage.setItem(STORAGE_CFG, JSON.stringify(stripSecretFromCfg(state.cfg)));
             localStorage.setItem(STORAGE_GLOSSARY, JSON.stringify(state.glossary));
           } catch {}
         }
@@ -854,22 +956,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         let speakerTabMute = null;
         let editingSpeakerSegId = null;
 
-        function readWindowNameStore() {
-          const prefix = 'LINGOSPAN_STATE_V1::';
-          try {
-            if (typeof window.name === 'string' && window.name.startsWith(prefix)) {
-              return JSON.parse(window.name.slice(prefix.length)) || {};
-            }
-          } catch {}
-          return {};
-        }
-
-        function writeWindowNameStore(payload) {
-          try {
-            window.name = 'LINGOSPAN_STATE_V1::' + JSON.stringify(payload);
-          } catch {}
-        }
-
         function openKvDb() {
           return new Promise((resolve, reject) => {
             if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
@@ -884,17 +970,198 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         }
 
+        async function getIdbKey(k) {
+          try {
+            const db = await openKvDb();
+            const row = await new Promise((resolve, reject) => {
+              const tx = db.transaction('kv', 'readonly');
+              const req = tx.objectStore('kv').get(k);
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = () => reject(req.error);
+            });
+            db.close();
+            return row ? row.v : null;
+          } catch {
+            return null;
+          }
+        }
+
         async function saveIdbKey(k, v) {
           try {
             const db = await openKvDb();
             await new Promise((resolve, reject) => {
               const tx = db.transaction('kv', 'readwrite');
-              tx.objectStore('kv').put({ k, v });
+              if (v === null || v === undefined) tx.objectStore('kv').delete(k);
+              else tx.objectStore('kv').put({ k, v });
               tx.oncomplete = () => resolve();
               tx.onerror = () => reject(tx.error);
             });
             db.close();
           } catch {}
+        }
+
+        function bytesToB64(bytes) {
+          let bin = '';
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin);
+        }
+
+        function b64ToBytes(b64) {
+          const bin = atob(String(b64 || ''));
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out;
+        }
+
+        async function getOrCreateDeviceAesKey() {
+          const existing = await getIdbKey(IDB_DEVICE_CRYPTO_KEY);
+          if (existing && typeof CryptoKey !== 'undefined' && existing instanceof CryptoKey) {
+            return existing;
+          }
+          const key = await crypto.subtle.generateKey(
+            { name: 'AES-GCM', length: 256 },
+            false, // non-extractable hardware/browser-bound key
+            ['encrypt', 'decrypt']
+          );
+          await saveIdbKey(IDB_DEVICE_CRYPTO_KEY, key);
+          return key;
+        }
+
+        async function derivePassphraseAesKey(passphrase, saltBytes, iterations = 150000) {
+          const enc = new TextEncoder();
+          const baseKey = await crypto.subtle.importKey(
+            'raw',
+            enc.encode(String(passphrase || '')),
+            { name: 'PBKDF2' },
+            false,
+            ['deriveKey']
+          );
+          return crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+            baseKey,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['encrypt', 'decrypt']
+          );
+        }
+
+        async function aesGcmEncryptText(plainText, cryptoKey) {
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const encoded = new TextEncoder().encode(String(plainText || ''));
+          const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, encoded);
+          return { iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(cipherBuf)) };
+        }
+
+        async function aesGcmDecryptText(ivB64, ctB64, cryptoKey) {
+          const iv = b64ToBytes(ivB64);
+          const ct = b64ToBytes(ctB64);
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, ct);
+          return new TextDecoder().decode(plainBuf);
+        }
+
+        async function clearStoredApiKey({ silent = false } = {}) {
+          state.cfg.geminiApiKey = '';
+          state.vaultLocked = false;
+          pendingLegacyPlainKey = '';
+          try { sessionStorage.removeItem(SESSION_KEY_SLOT); } catch {}
+          try { localStorage.removeItem(STORAGE_KEY_VAULT); } catch {}
+          try {
+            if (typeof window.name === 'string' && window.name.startsWith('LINGOSPAN_STATE_V1::')) {
+              window.name = '';
+            }
+          } catch {}
+          await saveIdbKey(STORAGE_KEY_VAULT, null);
+          saveState();
+          if ($('cfg-gemini-key')) $('cfg-gemini-key').value = '';
+          if ($('cfg-key-passphrase')) $('cfg-key-passphrase').value = '';
+          if ($('home-gemini-key')) $('home-gemini-key').value = '';
+          if ($('home-key-passphrase')) $('home-key-passphrase').value = '';
+          if ($('unlock-passphrase')) $('unlock-passphrase').value = '';
+          updateHeaderState();
+          if (!silent) showNotice('已徹底清除本機所有儲存的 Gemini API Key 與加密密文。');
+        }
+
+        async function persistApiKeySecurely(rawKey, mode = 'device', passphrase = '') {
+          const cleanKey = String(rawKey || '').replace(/\s+/g, '');
+          if (!cleanKey) {
+            await clearStoredApiKey({ silent: true });
+            return { mode: state.cfg.keyStorageMode, persisted: false };
+          }
+
+          let targetMode = ['device', 'passphrase', 'session'].includes(mode) ? mode : 'device';
+          const hasWebCrypto = Boolean(typeof crypto !== 'undefined' && crypto.subtle);
+          if (!hasWebCrypto && targetMode !== 'session') {
+            targetMode = 'session';
+          }
+
+          if (targetMode === 'session') {
+            try { localStorage.removeItem(STORAGE_KEY_VAULT); } catch {}
+            await saveIdbKey(STORAGE_KEY_VAULT, null);
+            try { sessionStorage.setItem(SESSION_KEY_SLOT, cleanKey); } catch {}
+            state.cfg.geminiApiKey = cleanKey;
+            state.cfg.keyStorageMode = 'session';
+            state.vaultLocked = false;
+            saveState();
+            updateHeaderState();
+            return { mode: 'session', persisted: true };
+          }
+
+          if (targetMode === 'passphrase') {
+            const pass = String(passphrase || '');
+            if (pass.length < 4) {
+              throw new Error('選擇「自訂密碼加密」時，請輸入至少 4 碼的解鎖密碼。');
+            }
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iter = 150000;
+            const aesKey = await derivePassphraseAesKey(pass, salt, iter);
+            const { iv, ct } = await aesGcmEncryptText(cleanKey, aesKey);
+            const vault = { v: 1, mode: 'passphrase', iter, salt: bytesToB64(salt), iv, ct };
+            try { sessionStorage.removeItem(SESSION_KEY_SLOT); } catch {}
+            try { localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(vault)); } catch {}
+            await saveIdbKey(STORAGE_KEY_VAULT, vault);
+            state.cfg.geminiApiKey = cleanKey;
+            state.cfg.keyStorageMode = 'passphrase';
+            state.vaultLocked = false;
+            saveState();
+            updateHeaderState();
+            return { mode: 'passphrase', persisted: true };
+          }
+
+          // Default: 'device' AES-256-GCM with non-extractable CryptoKey in IndexedDB
+          const deviceKey = await getOrCreateDeviceAesKey();
+          const { iv, ct } = await aesGcmEncryptText(cleanKey, deviceKey);
+          const vault = { v: 1, mode: 'device', iv, ct };
+          try { sessionStorage.removeItem(SESSION_KEY_SLOT); } catch {}
+          try { localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(vault)); } catch {}
+          await saveIdbKey(STORAGE_KEY_VAULT, vault);
+          state.cfg.geminiApiKey = cleanKey;
+          state.cfg.keyStorageMode = 'device';
+          state.vaultLocked = false;
+          saveState();
+          updateHeaderState();
+          return { mode: 'device', persisted: true };
+        }
+
+        async function unlockPassphraseVault(passphrase) {
+          const pass = String(passphrase || '');
+          if (!pass) throw new Error('請輸入解鎖密碼。');
+          const vault = readStoredVaultSync() || (await getIdbKey(STORAGE_KEY_VAULT));
+          if (!vault || vault.mode !== 'passphrase' || !vault.salt || !vault.iv || !vault.ct) {
+            throw new Error('找不到已鎖定的加密金鑰，請重新輸入 API Key。');
+          }
+          try {
+            const aesKey = await derivePassphraseAesKey(pass, b64ToBytes(vault.salt), vault.iter || 150000);
+            const decrypted = await aesGcmDecryptText(vault.iv, vault.ct, aesKey);
+            const clean = decrypted.replace(/\s+/g, '');
+            if (!clean) throw new Error('empty');
+            state.cfg.geminiApiKey = clean;
+            state.cfg.keyStorageMode = 'passphrase';
+            state.vaultLocked = false;
+            updateHeaderState();
+            return clean;
+          } catch {
+            throw new Error('解鎖密碼不正確，請重新輸入（或點右上角「忘記密碼？清除重設」）。');
+          }
         }
 
         async function hydrateFromIdbIfNeeded() {
@@ -908,27 +1175,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             });
             db.close();
             let changed = false;
+            let idbVault = null;
             for (const row of entries) {
-              if (row.k === STORAGE_CFG && row.v && typeof row.v === 'object') {
-                if (!state.cfg.geminiApiKey && row.v.geminiApiKey) {
-                  state.cfg = { ...state.cfg, ...row.v };
-                  if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
-                    state.cfg.geminiModel = 'gemini-3.5-flash-lite';
-                  }
-                  if (state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual') {
-                    state.cfg.captureSource = 'mic';
-                  }
-                  if (state.cfg.sttMode === 'webspeech-claude') {
-                    state.cfg.sttMode = 'webspeech-gemini';
-                  }
-                  if ((state.cfg.cfgVersion || 1) < 2) {
-                    state.cfg.direction = 'en-to-zh';
-                    if (!state.cfg.pauseMs || state.cfg.pauseMs < 1200) state.cfg.pauseMs = 1800;
-                    if (!state.cfg.chunkSec || state.cfg.chunkSec < 10) state.cfg.chunkSec = 15;
-                    if (!state.cfg.webSpeechLang) state.cfg.webSpeechLang = 'zh-TW';
-                    state.cfg.cfgVersion = 2;
-                  }
+              if (row.k === STORAGE_KEY_VAULT && row.v && row.v.ct && row.v.iv) {
+                idbVault = row.v;
+              } else if (row.k === STORAGE_CFG && row.v && typeof row.v === 'object') {
+                // Capture & immediately migrate any legacy plaintext key left in IndexedDB
+                if (!pendingLegacyPlainKey && row.v.geminiApiKey) {
+                  pendingLegacyPlainKey = String(row.v.geminiApiKey).replace(/\s+/g, '');
                   changed = true;
+                }
+                const sanitized = stripSecretFromCfg(row.v);
+                if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
+                  state.cfg.geminiModel = sanitized.geminiModel && !sanitized.geminiModel.startsWith('gemini-2.5')
+                    ? sanitized.geminiModel
+                    : 'gemini-3.5-flash-lite';
                 }
               } else if (row.k === STORAGE_GLOSSARY && Array.isArray(row.v) && row.v.length) {
                 const { merged, added } = mergeGlossaryEntries(state.glossary, row.v);
@@ -938,13 +1199,53 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 }
               }
             }
+
+            // 1. Auto-migrate legacy plaintext API key to encrypted AES-256-GCM vault & scrub plaintext everywhere
+            if (pendingLegacyPlainKey) {
+              const keyToMigrate = pendingLegacyPlainKey;
+              pendingLegacyPlainKey = '';
+              try {
+                await persistApiKeySecurely(keyToMigrate, 'device');
+              } catch {
+                await persistApiKeySecurely(keyToMigrate, 'session');
+              }
+              changed = true;
+            } else if (!state.cfg.geminiApiKey) {
+              // 2. Load encrypted vault (prefer localStorage, fallback to IDB)
+              const vault = readStoredVaultSync() || idbVault;
+              if (vault && vault.mode === 'device' && typeof crypto !== 'undefined' && crypto.subtle) {
+                try {
+                  const devKey = await getOrCreateDeviceAesKey();
+                  const decrypted = await aesGcmDecryptText(vault.iv, vault.ct, devKey);
+                  if (decrypted && decrypted.trim()) {
+                    state.cfg.geminiApiKey = decrypted.trim();
+                    state.cfg.keyStorageMode = 'device';
+                    state.vaultLocked = false;
+                    changed = true;
+                  }
+                } catch {
+                  // Device key mismatch/reset — clear unreadable vault cleanly
+                  try { localStorage.removeItem(STORAGE_KEY_VAULT); } catch {}
+                  await saveIdbKey(STORAGE_KEY_VAULT, null);
+                }
+              } else if (vault && vault.mode === 'passphrase') {
+                state.cfg.keyStorageMode = 'passphrase';
+                state.vaultLocked = true;
+                changed = true;
+              }
+            }
+
             if (changed) {
               saveState();
               renderSourceButtons();
               renderGlossary();
               renderSummary();
+            } else {
+              updateHeaderState();
             }
-          } catch {}
+          } catch {
+            updateHeaderState();
+          }
         }
 
         function loadJson(key, fallback) {
@@ -957,21 +1258,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 : { ...fallback, ...parsed };
             }
           } catch {}
-          // Fallback to window.name cache if localStorage was reset/blocked
-          const winStore = readWindowNameStore();
-          if (winStore && winStore[key] !== undefined) {
-            const parsed = winStore[key];
-            return Array.isArray(fallback)
-              ? (Array.isArray(parsed) ? parsed : structuredClone(fallback))
-              : { ...fallback, ...parsed };
-          }
           return structuredClone(fallback);
         }
 
         function saveState() {
           const compactHistory = state.history.slice(0, 12);
+          const safeCfg = stripSecretFromCfg(state.cfg);
           try {
-            localStorage.setItem(STORAGE_CFG, JSON.stringify(state.cfg));
+            localStorage.setItem(STORAGE_CFG, JSON.stringify(safeCfg));
             localStorage.setItem(STORAGE_GLOSSARY, JSON.stringify(state.glossary));
             try {
               localStorage.setItem(STORAGE_HISTORY, JSON.stringify(compactHistory));
@@ -979,11 +1273,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               localStorage.setItem(STORAGE_HISTORY, JSON.stringify(compactHistory.slice(0, 3)));
             }
           } catch {}
-          writeWindowNameStore({
-            [STORAGE_CFG]: state.cfg,
-            [STORAGE_GLOSSARY]: state.glossary,
-          });
-          void saveIdbKey(STORAGE_CFG, state.cfg);
+          void saveIdbKey(STORAGE_CFG, safeCfg);
           void saveIdbKey(STORAGE_GLOSSARY, state.glossary);
         }
 
@@ -2747,7 +3037,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             (state.cfg.sttMode === 'gemini-audio' || state.cfg.sttMode === 'gemini-live' || state.cfg.sttMode === 'gemini-transcribe-live') &&
             !state.cfg.geminiApiKey.trim()
           ) {
-            showNotice('使用即時錄音＋Gemini 口譯前，請先於右上角「設定」填入你的 Gemini API Key。', true);
+            if (state.vaultLocked) {
+              showNotice('你的 Gemini API Key 已加密鎖定，請先輸入解鎖密碼。', true);
+              $('unlock-passphrase')?.focus();
+              return;
+            }
+            showNotice('使用即時錄音＋Gemini 口譯前，請先填入你的 Gemini API Key。', true);
             openSettings();
             return;
           }
@@ -3277,15 +3572,28 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         function updateHeaderState() {
           const hasG = Boolean((state.cfg.geminiApiKey || '').trim());
-          $('engine-badge').textContent = hasG ? 'Gemini 音訊已就緒' : '尚未填入 API Key';
+          const isLocked = Boolean(!hasG && state.vaultLocked);
+          const modeTag =
+            state.cfg.keyStorageMode === 'session'
+              ? '⏱ Gemini 已就緒（僅本次分頁）'
+              : state.cfg.keyStorageMode === 'passphrase'
+                ? '🔑 Gemini 已解鎖（密碼加密）'
+                : '🔒 Gemini 已就緒（AES-256 加密）';
+          $('engine-badge').textContent = hasG
+            ? modeTag
+            : isLocked
+              ? '🔒 金鑰已鎖定（請輸入密碼）'
+              : '尚未填入 API Key';
 
-          // Automatically hide the onboarding Gemini API setup guide once a key is saved
+          // Automatically hide onboarding once API Key is configured OR locked in passphrase vault
           const guideEl = $('gemini-setup-guide');
-          if (guideEl) guideEl.classList.toggle('hidden', hasG);
+          if (guideEl) guideEl.classList.toggle('hidden', hasG || isLocked);
+          const unlockEl = $('gemini-unlock-card');
+          if (unlockEl) unlockEl.classList.toggle('hidden', !isLocked);
           const readyPill = $('empty-ready-pill');
           if (readyPill) readyPill.classList.toggle('hidden', !hasG);
           const emptySetBtn = $('btn-empty-settings');
-          if (emptySetBtn) emptySetBtn.textContent = hasG ? '調整語音與模型設定' : '開啟完整設定';
+          if (emptySetBtn) emptySetBtn.textContent = hasG ? '調整語音與加密設定' : '開啟完整設定';
 
           $('btn-start').classList.toggle('hidden', state.isRecording);
           $('btn-pause').classList.toggle('hidden', !state.isRecording);
@@ -4058,6 +4366,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function openSettings() {
           $('cfg-gemini-key').value = state.cfg.geminiApiKey;
           $('cfg-gemini-model').value = state.cfg.geminiModel;
+          const kMode = ['device', 'passphrase', 'session'].includes(state.cfg.keyStorageMode) ? state.cfg.keyStorageMode : 'device';
+          if ($('cfg-key-mode')) $('cfg-key-mode').value = kMode;
+          if ($('cfg-key-passphrase')) $('cfg-key-passphrase').value = '';
+          if ($('cfg-key-passphrase-wrap')) $('cfg-key-passphrase-wrap').classList.toggle('hidden', kMode !== 'passphrase');
           $('cfg-stt-mode').value = state.cfg.sttMode || 'gemini-transcribe-live';
           $('cfg-direction').value = state.cfg.direction || 'en-to-zh';
           $('cfg-enhance').value = state.cfg.voiceEnhance || 'laptop';
@@ -4180,11 +4492,22 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('btn-empty-upload')?.addEventListener('click', () => $('btn-upload-audio').click());
         $('btn-empty-settings').addEventListener('click', openSettings);
 
+        $('home-key-mode')?.addEventListener('change', () => {
+          const isPass = $('home-key-mode').value === 'passphrase';
+          $('home-key-passphrase')?.classList.toggle('hidden', !isPass);
+          if (isPass) $('home-key-passphrase')?.focus();
+        });
+
         async function saveHomeGeminiKey() {
           const inp = $('home-gemini-key');
+          const modeSel = $('home-key-mode');
+          const passInp = $('home-key-passphrase');
           const msg = $('home-gemini-msg');
           const btn = $('btn-home-save-key');
           const cleanKey = (inp?.value || '').replace(/\s+/g, '');
+          const mode = modeSel?.value || 'device';
+          const pass = passInp?.value || '';
+
           if (!cleanKey) {
             if (msg) {
               msg.classList.remove('hidden');
@@ -4194,10 +4517,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             inp?.focus();
             return;
           }
-          if (btn) { btn.disabled = true; btn.textContent = '驗證中...'; }
+          if (mode === 'passphrase' && pass.length < 4) {
+            if (msg) {
+              msg.classList.remove('hidden');
+              msg.textContent = '選擇「自訂密碼加密」時，請設定至少 4 碼的個人解鎖密碼。';
+              msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
+            }
+            passInp?.focus();
+            return;
+          }
+          if (btn) { btn.disabled = true; btn.textContent = '驗證並加密中...'; }
           if (msg) {
             msg.classList.remove('hidden');
-            msg.textContent = '正在驗證 Gemini API Key 連線...';
+            msg.textContent = '正在驗證 Gemini API Key 連線並加密保存...';
             msg.style.background = 'var(--content)';
           }
           try {
@@ -4209,12 +4541,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               userParts: [{ text: 'ping' }],
               fastThinking: true,
             });
-            state.cfg.geminiApiKey = cleanKey;
-            saveState();
+            const res = await persistApiKeySecurely(cleanKey, mode, pass);
             if (inp) inp.value = '';
+            if (passInp) passInp.value = '';
             if (msg) msg.classList.add('hidden');
-            updateHeaderState();
-            showNotice(`Gemini API Key 驗證成功並已儲存（${mdl}）！現在可直接點擊「立即開始錄音」或上傳音檔。`);
+            const modeDesc =
+              res.mode === 'session'
+                ? '僅存於本次分頁記憶體（關閉分頁自動清除）'
+                : res.mode === 'passphrase'
+                  ? '已以個人密碼 PBKDF2 + AES-256-GCM 加密儲存'
+                  : '已以本機 AES-256-GCM 加密儲存';
+            showNotice(`Gemini API Key 驗證成功（${modeDesc}）！現在可直接點擊「立即開始錄音」或上傳音檔。`);
           } catch (err) {
             if (msg) {
               msg.classList.remove('hidden');
@@ -4227,11 +4564,51 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         $('btn-home-save-key')?.addEventListener('click', () => void saveHomeGeminiKey());
-        $('home-gemini-key')?.addEventListener('keydown', (e) => {
+        ['home-gemini-key', 'home-key-passphrase'].forEach((id) => {
+          $(id)?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.isComposing) {
+              e.preventDefault();
+              void saveHomeGeminiKey();
+            }
+          });
+        });
+
+        async function handleUnlockVault() {
+          const inp = $('unlock-passphrase');
+          const msg = $('unlock-vault-msg');
+          const btn = $('btn-unlock-vault');
+          if (btn) { btn.disabled = true; btn.textContent = '解密中...'; }
+          if (msg) msg.classList.add('hidden');
+          try {
+            await unlockPassphraseVault(inp?.value || '');
+            if (inp) inp.value = '';
+            showNotice('🔑 加密金鑰已解鎖！現在可以直接開始錄音或上傳音檔。');
+          } catch (err) {
+            if (msg) {
+              msg.classList.remove('hidden');
+              msg.textContent = err.message || '解鎖失敗';
+              msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
+            }
+            inp?.focus();
+            inp?.select();
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '解鎖並啟用'; }
+          }
+        }
+
+        $('btn-unlock-vault')?.addEventListener('click', () => void handleUnlockVault());
+        $('unlock-passphrase')?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && !e.isComposing) {
             e.preventDefault();
-            void saveHomeGeminiKey();
+            void handleUnlockVault();
           }
+        });
+        $('btn-clear-locked-vault')?.addEventListener('click', () => { void clearStoredApiKey(); });
+        $('btn-clear-api-key')?.addEventListener('click', () => { void clearStoredApiKey(); });
+        $('cfg-key-mode')?.addEventListener('change', () => {
+          const isPass = $('cfg-key-mode').value === 'passphrase';
+          $('cfg-key-passphrase-wrap')?.classList.toggle('hidden', !isPass);
+          if (isPass) $('cfg-key-passphrase')?.focus();
         });
 
         $('btn-settings').addEventListener('click', openSettings);
@@ -4260,6 +4637,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           try {
             const cleanKey = $('cfg-gemini-key').value.replace(/\s+/g, '');
             const mdl = $('cfg-gemini-model').value;
+            const mode = $('cfg-key-mode')?.value || 'device';
+            const pass = $('cfg-key-passphrase')?.value || '';
             await callGeminiApi({
               apiKey: cleanKey,
               model: mdl,
@@ -4267,12 +4646,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               userParts: [{ text: 'ping' }],
               fastThinking: true,
             });
-            // Auto-save verified key immediately so it works even if modal is closed directly
-            state.cfg.geminiApiKey = cleanKey;
             state.cfg.geminiModel = mdl;
-            saveState();
-            updateHeaderState();
-            msg.textContent = `連線成功並已自動保存！模型 ${mdl} 已就緒。`;
+            const saveMode = mode === 'passphrase' && pass.length < 4 ? 'session' : mode;
+            await persistApiKeySecurely(cleanKey, saveMode, pass);
+            msg.textContent =
+              mode === 'passphrase' && pass.length < 4
+                ? `連線成功！請於下方輸入至少 4 碼解鎖密碼並點「儲存設定」完成密碼加密（目前暫存本次分頁）。`
+                : `連線成功並已加密保存！模型 ${mdl} 已就緒。`;
             msg.style.background = 'color-mix(in srgb, var(--success) 18%, var(--content))';
           } catch (err) {
             msg.textContent = '連線失敗：' + (err.message || err);
@@ -4322,8 +4702,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         });
 
-        function saveSettingsFromModal() {
-          state.cfg.geminiApiKey = $('cfg-gemini-key').value.replace(/\s+/g, '');
+        async function saveSettingsFromModal() {
+          const cleanKey = $('cfg-gemini-key').value.replace(/\s+/g, '');
+          const mode = $('cfg-key-mode')?.value || 'device';
+          const pass = $('cfg-key-passphrase')?.value || '';
+          const existingVault = readStoredVaultSync();
+          const keepExistingPassVault =
+            mode === 'passphrase' &&
+            !pass &&
+            existingVault?.mode === 'passphrase' &&
+            cleanKey &&
+            cleanKey === state.cfg.geminiApiKey;
+
           state.cfg.geminiModel = $('cfg-gemini-model').value;
           state.cfg.sttMode = $('cfg-stt-mode').value;
           state.cfg.direction = $('cfg-direction').value || 'en-to-zh';
@@ -4335,17 +4725,42 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.chunkSec = Math.max(8, Math.min(25, Number($('cfg-chunk-sec').value) || 15));
           state.cfg.webSpeechLang = $('cfg-webspeech-lang')?.value || 'zh-TW';
           state.cfg.cfgVersion = 2;
-          saveState();
+
+          try {
+            if (!keepExistingPassVault) {
+              await persistApiKeySecurely(cleanKey, mode, pass);
+            } else {
+              saveState();
+            }
+          } catch (err) {
+            const msg = $('gemini-test-msg');
+            if (msg) {
+              msg.classList.remove('hidden');
+              msg.textContent = err.message || '加密保存失敗';
+              msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
+            }
+            return;
+          }
+
+          if ($('cfg-key-passphrase')) $('cfg-key-passphrase').value = '';
           renderEnhanceButtons();
           if (micEnhancer) {
             micEnhancer.apply(state.cfg.voiceEnhance, state.cfg.extraGainDb);
           }
           updateHeaderState();
           closeSettings();
-          showNotice('設定已儲存！');
+          showNotice(
+            cleanKey
+              ? mode === 'session'
+                ? '設定已儲存（API Key 僅暫存本次分頁，關閉分頁自動清除）！'
+                : mode === 'passphrase'
+                  ? '設定已儲存（API Key 已以個人密碼 AES-256-GCM 加密）！'
+                  : '設定已儲存（API Key 已以本機 AES-256-GCM 加密）！'
+              : '設定已儲存！'
+          );
         }
 
-        $('btn-save-settings').addEventListener('click', saveSettingsFromModal);
+        $('btn-save-settings').addEventListener('click', () => { void saveSettingsFromModal(); });
 
         $('manual-role-btn').addEventListener('click', () => {
           state.manualRole = state.manualRole === 'client' ? 'me' : 'client';
@@ -4815,7 +5230,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         $('btn-upload-audio').addEventListener('click', () => {
           if (!state.cfg.geminiApiKey.trim()) {
-            showNotice('上傳音檔轉譯需要 Gemini API Key，請先於右上角設定填入並測試連線。', true);
+            if (state.vaultLocked) {
+              showNotice('你的 Gemini API Key 已加密鎖定，請先於首頁輸入解鎖密碼。', true);
+              $('unlock-passphrase')?.focus();
+              return;
+            }
+            showNotice('上傳音檔轉譯需要 Gemini API Key，請先填入並驗證連線。', true);
             openSettings();
             return;
           }
@@ -4999,16 +5419,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           // Sanitize transient UI & private session data so nothing leaks to a public GitHub repo
           const sanitizeTree = (root) => {
-            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'interim-card', 'glossary-body', 'btn-rediarize-speakers', 'empty-ready-pill', 'home-gemini-msg'].forEach((id) =>
+            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'interim-card', 'glossary-body', 'btn-rediarize-speakers', 'empty-ready-pill', 'home-gemini-msg', 'gemini-unlock-card', 'unlock-vault-msg', 'home-key-passphrase', 'cfg-key-passphrase-wrap'].forEach((id) =>
               root.querySelector('#' + id)?.classList.add('hidden')
             );
-            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list', 'home-gemini-msg'].forEach((id) => {
+            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list', 'home-gemini-msg', 'unlock-vault-msg'].forEach((id) => {
               const el = root.querySelector('#' + id);
               if (el) el.textContent = '';
             });
             root.querySelector('#empty-state')?.classList.remove('hidden');
             root.querySelector('#gemini-setup-guide')?.classList.remove('hidden');
-            ['cfg-gemini-key', 'home-gemini-key', 'glossary-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
+            ['cfg-gemini-key', 'home-gemini-key', 'home-key-passphrase', 'unlock-passphrase', 'cfg-key-passphrase', 'glossary-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
             const histList = root.querySelector('#history-list');
             if (histList) histList.textContent = '尚無歷史紀錄';
             const histCount = root.querySelector('#history-count');
@@ -5196,8 +5616,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (!file) return;
           try {
             const parsed = JSON.parse(await file.text());
+            let importedKey = '';
             if (parsed.cfg && typeof parsed.cfg === 'object') {
-              state.cfg = { ...state.cfg, ...parsed.cfg };
+              importedKey = String(parsed.cfg.geminiApiKey || '').replace(/\s+/g, '');
+              state.cfg = { ...state.cfg, ...stripSecretFromCfg(parsed.cfg) };
               if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
                 state.cfg.geminiModel = 'gemini-3.5-flash-lite';
               }
@@ -5208,13 +5630,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (Array.isArray(parsed.glossary) && parsed.glossary.length > 0) {
               state.glossary = parsed.glossary;
             }
-            saveState();
+            if (importedKey) {
+              await persistApiKeySecurely(importedKey, state.cfg.keyStorageMode === 'session' ? 'session' : 'device');
+            } else {
+              saveState();
+            }
             $('cfg-gemini-key').value = state.cfg.geminiApiKey || '';
             $('cfg-gemini-model').value = state.cfg.geminiModel || 'gemini-3.5-flash-lite';
             renderSourceButtons();
             renderGlossary();
             renderSummary();
-            showNotice('已成功匯入設定檔，Gemini 金鑰與術語表皆已還原！');
+            showNotice('已成功匯入設定檔，Gemini 金鑰（已 AES-256 加密保存）與術語表皆已還原！');
           } catch {
             showNotice('設定檔格式無效，請確認為 lingospan-config.json。', true);
           }
