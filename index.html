@@ -123,9 +123,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Compact Capture Mode + Upload Audio + Level Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)] overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="收音模式">
-              <button type="button" data-source="demo" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-xs">模擬會議</button>
-              <button type="button" data-source="mic" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]">麥克風</button>
-              <button type="button" data-source="dual" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]">雙軌會議</button>
+              <button type="button" data-source="mic" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-xs" title="單純錄製麥克風收音（適合實體會議室、面對面開會或手機使用）">麥克風</button>
+              <button type="button" data-source="dual" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="同時分開錄製「我的麥克風（我方）」＋「瀏覽器分頁／系統音訊（遠端對方）」，戴耳機開 Teams／Google Meet／Zoom 也能清楚收錄雙方聲音並自動區分我方與對方">雙軌會議</button>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
@@ -265,8 +264,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button id="btn-empty-demo" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
-                立即啟動歐美客戶模擬會議
+              <button id="btn-empty-start" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+                立即開始錄音
               </button>
               <button id="btn-empty-settings" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
                 填入 Gemini / Claude API Key
@@ -446,7 +445,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <option value="claude-haiku-4-5">claude-haiku-4-5</option>
             </select>
             <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
-              金鑰僅存於此裝置瀏覽器 localStorage。若是 Claude Pro/Max 網頁版訂閱，免填 Key 也能用「一鍵複製給 Claude.ai」功能。
+              金鑰僅存於此裝置瀏覽器 localStorage。注意：Claude Pro／Max 訂閱僅供 claude.ai 使用，不含 API 額度（API 需於 console.anthropic.com 另行儲值）；若只有 Claude Pro 可直接留空，錄音、翻譯與摘要全交給 Gemini，會後再用「一鍵複製給 Claude.ai」貼到你的 Claude Pro 深度分析。
             </p>
             <div id="claude-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
           </div>
@@ -708,73 +707,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         const DEFAULT_GLOSSARY = [...PHARMA_FACTORY_GLOSSARY, ...BUSINESS_GLOSSARY];
 
-        const DEMO_SCRIPT = [
-          {
-            role: 'client',
-            speakerId: 'spk-1',
-            label: '發言者 1 · Marcus (工程副總)',
-            original: "Thanks for jumping on early today. Before we dive into the QBR numbers, I'd love to align on the timeline for our European POC.",
-            translation: '感謝你們今天提早上線。在深入看季度商業回顧 (QBR) 數據前，我想先對齊歐洲區概念驗證 (POC) 的時程。',
-            delay: 1300,
-          },
-          {
-            role: 'me',
-            speakerId: 'spk-me',
-            label: '我方',
-            original: 'Happy to walk through it, Marcus. Our engineering team wrapped up the Frankfurt staging cluster yesterday, so we can onboard your first 50 users next Monday.',
-            translation: '沒問題，Marcus。我們工程團隊昨天已完成法蘭克福測試叢集部署，下週一就能讓貴司首批 50 位使用者上線。',
-            delay: 3000,
-          },
-          {
-            role: 'client',
-            speakerId: 'spk-2',
-            label: '發言者 2 · Elena (資安合規)',
-            original: 'From legal and compliance, we still need the latest SOC 2 Type II report and confirmation that all audio logs stay inside EU regions for GDPR.',
-            translation: '法務與合規這邊，我們還需要最新的 SOC 2 資安合規認證 Type II 報告，並確認所有音訊紀錄都留在歐盟區以符合歐盟個資保護法 (GDPR)。',
-            delay: 3400,
-          },
-          {
-            role: 'me',
-            speakerId: 'spk-me',
-            label: '我方',
-            original: 'Both audio storage and inference routing are pinned to Frankfurt with zero data retention on third-party models. I will send the signed SOC 2 package right after this call.',
-            translation: '音訊儲存與推論路由都固定在法蘭克福節點，第三方模型不保留資料。會後我馬上寄出已簽署的 SOC 2 文件包。',
-            delay: 3200,
-          },
-          {
-            role: 'client',
-            speakerId: 'spk-1',
-            label: '發言者 1 · Marcus (工程副總)',
-            original: 'Awesome. If the POC hits our 99.9% uptime SLA over four weeks, procurement is ready to sign the annual MSA at 180K ARR.',
-            translation: '太好了。只要概念驗證 (POC) 在四週內達到 99.9% 的服務水準協議 (SLA)，採購部門就能簽下 18 萬美元年度經常性收入 (ARR) 的主服務合約 (MSA)。',
-            delay: 3600,
-          },
-          {
-            role: 'client',
-            speakerId: 'spk-2',
-            label: '發言者 2 · Elena (資安合規)',
-            original: 'One minor catch — is Okta SSO included in the base enterprise tier, or priced as an add-on?',
-            translation: '有個小細節要確認——Okta 單一登入 (SSO) 是包含在基礎企業方案中，還是需要另外加購？',
-            delay: 3000,
-          },
-          {
-            role: 'me',
-            speakerId: 'spk-me',
-            label: '我方',
-            original: 'Okta SSO is included in the enterprise tier at no extra cost. Our solutions architect will share the setup guide by Wednesday.',
-            translation: 'Okta SSO 已包含在企業方案中不另收費，我們架構師週三前會寄出設定指南。',
-            delay: 3200,
-          },
-          {
-            role: 'client',
-            speakerId: 'spk-1',
-            label: '發言者 1 · Marcus (工程副總)',
-            original: 'Perfect, that clears the last blocker. Let us lock in a checkpoint next Thursday at 3 PM London time.',
-            translation: '太棒了，這解除了最後一個阻礙。我們約下週四倫敦時間下午 3 點開同步檢視會吧。',
-            delay: 3000,
-          },
-        ];
-
         // ---------- State ----------
         const STORAGE_CFG = 'lingospan.standalone.cfg.v1';
         const STORAGE_GLOSSARY = 'lingospan.standalone.glossary.v1';
@@ -840,6 +772,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.geminiModel = 'gemini-3.5-flash-lite';
           cfgNeedsSave = true;
         }
+        if (state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual') {
+          state.cfg.captureSource = 'mic';
+          cfgNeedsSave = true;
+        }
         if ((state.cfg.cfgVersion || 1) < 2) {
           state.cfg.direction = 'en-to-zh';
           if (!state.cfg.pauseMs || state.cfg.pauseMs < 1200) state.cfg.pauseMs = 1800;
@@ -864,7 +800,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         let startClock = 0;
         let accumulatedMs = 0;
         let timerInterval = null;
-        let demoTimers = [];
         let mediaStreamMic = null;
         let mediaStreamTab = null;
         let audioCtx = null;
@@ -1580,7 +1515,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         async function generateSummary() {
           const segs = state.meeting.segments;
           if (!segs.length) {
-            showNotice('目前還沒有逐字稿內容，請先啟動模擬會議或開始錄音。');
+            showNotice('目前還沒有逐字稿內容，請先開始錄音或上傳音檔。');
             return;
           }
 
@@ -1595,12 +1530,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const provider = wantClaude && hasC ? 'claude' : !wantClaude && hasG ? 'gemini' : hasC ? 'claude' : hasG ? 'gemini' : null;
 
             if (!provider) {
-              // Offline demo summary fallback
               await new Promise((r) => setTimeout(r, 350));
               state.meeting.summary = buildOfflineSummary(segs);
             } else {
               const transcript = segs
-                .map((s, i) => `${i + 1}. [${s.label}] ${s.original}${s.translation ? `\n   譯文：${s.translation}` : ''}`)
+                .map((s, i) => `${i + 1}. [${getSpeakerDisplayName(s.speakerId, s.label)}] ${s.original}${s.translation ? `\n   譯文：${s.translation}` : ''}`)
                 .join('\n');
               const systemPrompt = [
                 '你是資深跨國商務與製藥產業幕僚。請根據會議逐字稿，嚴格全程使用「台灣繁體中文」（嚴禁任何簡體字）只回傳純 JSON：',
@@ -1640,31 +1574,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function buildOfflineSummary(segs) {
-          if (state.cfg.captureSource === 'demo' && segs.length >= 4) {
-            return {
-              executiveSummary: [
-                '對齊歐洲區概念驗證 (POC) 時程：法蘭克福叢集已部署完成，下週一開放首批 50 位使用者上線。',
-                '確認所有音訊與推論資料落地法蘭克福且第三方模型零留存，符合 GDPR 合規要求。',
-                '若四週試點達成 99.9% SLA，客戶採購部門將簽署 18 萬美元 ARR 的年度主服務合約 (MSA)。',
-                '確認 Okta SSO 包含於企業方案內不另收費，解除最後採購阻礙。',
-              ],
-              keyDecisions: [
-                '下週一啟動歐盟區 50 人規模 POC。',
-                'Okta SSO 納入企業方案標準配備。',
-                '訂於下週四倫敦時間 15:00 舉行初期導入檢視會。',
-              ],
-              actionItems: [
-                { id: 'd1', owner: '我方', task: '寄送最新已簽署 SOC 2 Type II 資安報告給 Elena', due: '會後立即', completed: false },
-                { id: 'd2', owner: '我方 (架構師)', task: '提供 Okta SSO 串接設定指南', due: '本週三前', completed: false },
-                { id: 'd3', owner: '客戶 (Marcus)', task: '確認首批 50 位 POC 使用者名單並發會議邀請', due: '下週一前', completed: false },
-              ],
-              openQuestions: ['需於 POC 期間持續追蹤 99.9% SLA 與法蘭克福節點延遲數據。'],
-              generatedAt: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
-              engine: '免 Key 模擬摘要（填入 Gemini / Claude Key 即可啟用即時 AI 深度分析）',
-            };
-          }
           return {
-            executiveSummary: segs.slice(-4).map((s) => `${s.label}：${s.translation || s.original}`),
+            executiveSummary: segs.slice(-4).map((s) => `${getSpeakerDisplayName(s.speakerId, s.label)}：${s.translation || s.original}`),
             keyDecisions: ['填入 Gemini 或 Claude API Key 後將自動提煉完整商務決議。'],
             actionItems: [],
             openQuestions: [],
@@ -1786,51 +1697,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.elapsedMs = accumulatedMs + (Date.now() - startClock);
             $('timer-text').textContent = fmtTime(state.elapsedMs);
           }, 250);
-        }
-
-        function clearDemoTimers() {
-          demoTimers.forEach((id) => clearTimeout(id));
-          demoTimers = [];
-        }
-
-        function runDemo(fromIdx = 0) {
-          clearDemoTimers();
-          let offset = 350;
-          DEMO_SCRIPT.slice(fromIdx).forEach((turn, i) => {
-            const showDraftAt = offset;
-            const commitAt = offset + Math.min(1500, Math.max(850, turn.original.length * 11));
-
-            demoTimers.push(setTimeout(() => {
-              $('interim-card').classList.remove('hidden');
-              $('interim-badge').textContent = turn.role === 'me' ? '我方（辨識中...）' : '客戶（辨識中...）';
-              $('interim-text').textContent = turn.original.slice(0, 62) + '...';
-            }, showDraftAt));
-
-            demoTimers.push(setTimeout(() => {
-              $('interim-card').classList.add('hidden');
-              const sid = turn.speakerId || (turn.role === 'me' ? 'spk-me' : 'spk-1');
-              if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
-              if (!state.meeting.speakerNames[sid] && turn.label) {
-                state.meeting.speakerNames[sid] = turn.label;
-              }
-              state.meeting.segments.push({
-                id: 'demo-' + Date.now() + '-' + (fromIdx + i),
-                role: turn.role,
-                speakerId: sid,
-                label: getSpeakerDisplayName(sid, turn.label),
-                original: turn.original,
-                translation: turn.translation,
-                timestampMs: getCurrentElapsed(),
-              });
-              renderTranscript();
-            }, commitAt));
-
-            offset = commitAt + turn.delay;
-          });
-
-          demoTimers.push(setTimeout(() => {
-            showNotice('模擬會議播放完畢！點擊「AI 摘要」可立即體驗重點與待辦事項整理。');
-          }, offset + 300));
         }
 
         // ---------- 4-Stage Laptop & Conference Voice Enhancer DSP (with Brickwall Anti-Clipping Limiter) ----------
@@ -2780,16 +2646,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         async function startSession(overrideSource) {
           if (overrideSource) state.cfg.captureSource = overrideSource;
+          if (state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual') {
+            state.cfg.captureSource = 'mic';
+          }
           const src = state.cfg.captureSource;
           renderSourceButtons();
           saveState();
 
           if (
-            src !== 'demo' &&
             (state.cfg.sttMode === 'gemini-audio' || state.cfg.sttMode === 'gemini-live' || state.cfg.sttMode === 'gemini-transcribe-live') &&
             !state.cfg.geminiApiKey.trim()
           ) {
-            showNotice('使用即時錄音＋Gemini 口譯前，請先填入你的 Gemini API Key（或切換「模擬會議」免 Key 試用）。', true);
+            showNotice('使用即時錄音＋Gemini 口譯前，請先於右上角「設定」填入你的 Gemini API Key。', true);
             openSettings();
             return;
           }
@@ -2798,20 +2666,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             accumulatedMs = 0;
             state.elapsedMs = 0;
             state.audioBlob = null;
-            if (src === 'demo') {
-              state.meeting.title = 'Q4 歐美客戶進度同步會議';
-              $('meeting-title').value = state.meeting.title;
-            }
-          }
-
-          if (src === 'demo') {
-            state.isRecording = true;
-            state.isPaused = false;
-            startTimer();
-            updateHeaderState();
-            showNotice('已啟動歐美客戶模擬會議：雙語字幕與專業術語高亮即時串流中。');
-            runDemo(state.meeting.segments.length < DEMO_SCRIPT.length ? state.meeting.segments.length : 0);
-            return;
           }
 
           // Real Microphone / Dual-Track Capture with 4-Stage Voice Enhancement + Anti-Clipping Limiter
@@ -3135,7 +2989,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (!state.isPaused) {
             accumulatedMs += Date.now() - startClock;
             clearInterval(timerInterval);
-            clearDemoTimers();
             chunkTrackers.forEach((c) => c.setPaused(true));
             liveClient?.setPaused(true);
             if (speechRec) flushWebSpeechBuffer(true);
@@ -3147,13 +3000,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             liveClient?.setPaused(false);
             if (mixedRecorder && mixedRecorder.state === 'paused') mixedRecorder.resume();
             state.isPaused = false;
-            if (state.cfg.captureSource === 'demo') runDemo(state.meeting.segments.length);
           }
           updateHeaderState();
         }
 
         async function stopSession() {
-          clearDemoTimers();
           clearInterval(timerInterval);
           accumulatedMs = getCurrentElapsed();
           state.elapsedMs = accumulatedMs;
@@ -3379,21 +3230,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const hasG = Boolean(state.cfg.geminiApiKey.trim());
           const hasC = Boolean(state.cfg.claudeApiKey.trim());
           $('engine-badge').textContent =
-            state.cfg.captureSource === 'demo'
-              ? '免 Key 模擬體驗'
-              : hasG && hasC
-                ? 'Gemini + Claude'
-                : hasG
-                  ? 'Gemini 音訊已就緒'
-                  : hasC
-                    ? 'Claude 已就緒'
-                    : '尚未填入 API Key';
+            hasG && hasC
+              ? 'Gemini + Claude'
+              : hasG
+                ? 'Gemini 音訊已就緒'
+                : hasC
+                  ? 'Claude 已就緒'
+                  : '尚未填入 API Key';
 
           $('btn-start').classList.toggle('hidden', state.isRecording);
           $('btn-pause').classList.toggle('hidden', !state.isRecording);
           $('btn-stop').classList.toggle('hidden', !state.isRecording);
           $('btn-pause').textContent = state.isPaused ? '繼續' : '暫停';
-          $('btn-start-label').textContent = state.cfg.captureSource === 'demo' ? '開始模擬' : '開始錄音';
+          $('btn-start-label').textContent = '開始錄音';
 
           const dot = $('rec-dot');
           if (state.isRecording && !state.isPaused) {
@@ -4206,7 +4055,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('btn-start').addEventListener('click', () => startSession());
         $('btn-pause').addEventListener('click', togglePause);
         $('btn-stop').addEventListener('click', stopSession);
-        $('btn-empty-demo').addEventListener('click', () => startSession('demo'));
+        $('btn-empty-start').addEventListener('click', () => startSession());
         $('btn-empty-settings').addEventListener('click', openSettings);
         $('btn-settings').addEventListener('click', openSettings);
         $('btn-close-settings').addEventListener('click', closeSettings);
@@ -5068,8 +4917,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           // Extract ONLY our own application script (zero preview-host shims or CSP meta tags)
           const appScriptEl = $('lingospan-app-script');
-          let appScript = appScriptEl ? appScriptEl.textContent : '';
-          appScript = appScript.replace("captureSource: 'demo'", "captureSource: 'mic'");
+          const appScript = appScriptEl ? appScriptEl.textContent : '';
 
           // Complete pre-compiled zero-CDN CSS (works 100% behind corporate firewalls & offline)
           const standaloneCss = [
