@@ -63,7 +63,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .placeholder\:text-\[var\(--placeholder\)\]::placeholder{color:var(--placeholder)}
 .hover\:bg-\[var\(--secondary\)\]:hover{background-color:var(--secondary)}.hover\:border-\[var\(--primary\)\]:hover{border-color:var(--primary)}.hover\:opacity-100:hover{opacity:1}.hover\:opacity-90:hover{opacity:.9}.hover\:text-\[var\(--error\)\]:hover{color:var(--error)}.hover\:text-\[var\(--foreground\)\]:hover{color:var(--foreground)}
 .focus\:bg-\[var\(--content\)\]:focus{background-color:var(--content)}.focus\:border-\[var\(--primary\)\]:focus{border-color:var(--primary)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
-@media (min-width:640px){.sm\:inline{display:inline}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:w-40{width:10rem}}
+@media (min-width:640px){.sm\:inline{display:inline}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:w-40{width:10rem}}
 @media (min-width:1024px){.lg\:flex{display:flex}.lg\:grid{display:grid}.lg\:hidden{display:none}.lg\:grid-cols-\[minmax\(0\,1fr\)_390px\]{grid-template-columns:minmax(0,1fr) 390px}}
     </style>
   </head>
@@ -235,41 +235,107 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <p id="interim-trans" class="hidden text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed"></p>
           </div>
 
-          <!-- Onboarding Empty Card (sibling of transcript-list so innerHTML never destroys it) -->
-          <div id="empty-state" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 sm:p-6 space-y-4">
-            <div>
-              <h1 class="text-base sm:text-lg font-bold tracking-tight">即時掌握每一場歐美客戶會議</h1>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1.5 leading-relaxed">
-                專為 <strong>Gemini 3.5 Flash（即時語音轉文字＋口譯）</strong> 與 <strong>Claude（商務潤飾＆深度摘要）</strong> 打造的跨國會議工作台。無需伺服器即可直接在手機或電腦使用。
-              </p>
+          <!-- Onboarding Hero & Auto-Hiding Gemini Setup Guide (sibling of transcript-list so innerHTML never destroys it) -->
+          <div id="empty-state" class="space-y-3">
+            <!-- Visual Hero Banner -->
+            <div class="rounded-2xl border border-[var(--card-border)] p-5 sm:p-6 space-y-4 shadow-xs" style="background: radial-gradient(circle at 0% 0%, rgba(43,139,230,0.20), transparent 56%), radial-gradient(circle at 100% 100%, rgba(46,194,126,0.12), transparent 52%), var(--card);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--link)] border border-[var(--border)]" style="background: rgba(43,139,230,0.12);">
+                  <span>✦</span>
+                  <span>BridgeMeet · 跨國會議即時聽寫與口譯</span>
+                </span>
+                <span id="empty-ready-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--success)] border border-[var(--border)]" style="background: rgba(46,194,126,0.12);">
+                  <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+                  <span>Gemini 引擎已就緒</span>
+                </span>
+              </div>
+
+              <div class="space-y-1.5">
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">打開瀏覽器就能用，即時掌握每一場跨國會議</h1>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                  免安裝軟體、免伺服器，支援現場麥克風與線上會議雙軌收音、即時繁中口譯、自動區分發言者，會後一鍵匯出時間正序原語言逐字稿。
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="btn-empty-start" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shadow-xs">
+                  🎙 立即開始錄音
+                </button>
+                <button id="btn-empty-upload" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+                  📂 上傳錄音檔轉譯
+                </button>
+                <button id="btn-empty-settings" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+                  開啟完整設定
+                </button>
+              </div>
             </div>
 
+            <!-- Step-by-Step Gemini API Onboarding (Automatically hidden once API Key is saved) -->
+            <div id="gemini-setup-guide" class="rounded-2xl bg-[var(--card)] border border-[var(--primary)] p-4 sm:p-5 space-y-3" style="box-shadow: 0 0 0 1px rgba(43,139,230,0.18);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="text-sm font-bold text-[var(--foreground)]">首次使用：1 分鐘免費加入 Gemini API Key</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">完成驗證後本引導會自動隱藏，下次開啟免重複設定。</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">🔒 金鑰僅存於你的本機瀏覽器</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold">1</span>
+                    <span class="font-semibold text-[var(--foreground)]">登入 Google AI Studio</span>
+                  </div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed m-0">使用一般 Google 帳號登入 Google 官方免費開發者後台。</p>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] underline">
+                    前往取得免費 API Key ↗
+                  </a>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold">2</span>
+                    <span class="font-semibold text-[var(--foreground)]">建立並複製金鑰</span>
+                  </div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed m-0">點擊頁面上的 <strong>Create API key</strong>，複製以 <code class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">AIzaSy...</code> 開頭的字串。</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold">3</span>
+                    <span class="font-semibold text-[var(--foreground)]">貼上立即啟用</span>
+                  </div>
+                  <p class="text-[var(--muted-foreground)] leading-relaxed m-0">貼到下方欄位點「驗證並啟用」，立刻開始即時聽寫與翻譯！</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <input id="home-gemini-key" type="password" placeholder="在此貼上你的 Gemini API Key（AIzaSy...）" class="flex-1 min-w-[160px] px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+                <button id="btn-home-save-key" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
+                  驗證並啟用
+                </button>
+              </div>
+              <div id="home-gemini-msg" class="hidden p-2 rounded-lg text-xs"></div>
+            </div>
+
+            <!-- 4 Crisp Feature Highlights -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
-                <div class="font-semibold">1. 開箱體驗歐美會議</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">免麥克風、免 API Key，立即觀看 UK/EU 企業會議雙語字幕、術語高亮與 AI 摘要。</div>
+              <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">🎙 麥克風／雙軌會議收音</div>
+                <div class="text-[var(--muted-foreground)] leading-relaxed">實體會議用麥克風；戴耳機開 Teams／Google Meet／Zoom 時切換「雙軌會議」即可同時收錄我方與對方。</div>
               </div>
-              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
-                <div class="font-semibold">2. Gemini 原生多模態口譯</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">填入 Gemini API Key，單一 Key 即可支援手機麥克風或電腦分頁雙軌收音＋即時翻譯。</div>
+              <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">👥 即時區分發言者＋會後校對</div>
+                <div class="text-[var(--muted-foreground)] leading-relaxed">即時依聲紋標註「發言者 1／2…」，點擊標籤可整場批次改名，會後亦可一鍵用錄音檔 AI 精準校對。</div>
               </div>
-              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
-                <div class="font-semibold">3. 即時區分發言者＋會後精準校對</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">即時依聲紋標註「發言者 1／2…」，點擊標籤可整場批次改名，會後亦可一鍵用錄音檔精準校對。</div>
+              <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">💊 藥廠 PIC/S GMP 術語表</div>
+                <div class="text-[var(--muted-foreground)] leading-relaxed">內建 90 筆製藥工廠與跨國商務常用術語（可折疊搜尋、隨時自訂），即時注入語音辨識與翻譯。</div>
               </div>
-              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
-                <div class="font-semibold">4. 藥廠術語表＋一鍵下載逐字稿</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">內建 90 筆藥廠 PIC/S GMP 術語（可折疊搜尋），最新對話置頂顯示、下載時自動依時間正序輸出。</div>
+              <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">📄 一鍵匯出原語言逐字稿</div>
+                <div class="text-[var(--muted-foreground)] leading-relaxed">最新對話置頂免下拉；下載與複製自動依時間正序輸出純原語言逐字稿，方便自行整理會議紀要與待辦。</div>
               </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button id="btn-empty-start" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
-                立即開始錄音
-              </button>
-              <button id="btn-empty-settings" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
-                填入 Gemini / Claude API Key
-              </button>
             </div>
           </div>
 
@@ -300,26 +366,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Tab 1: AI Insights & Action Items -->
           <div id="tab-insights" class="space-y-3 hidden">
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-[var(--muted-foreground)]">摘要引擎</span>
-                <div class="inline-flex p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
-                  <button type="button" data-sum-engine="gemini" class="sum-engine-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer bg-[var(--card)] text-[var(--foreground)] shadow-xs">Gemini</button>
-                  <button type="button" data-sum-engine="claude" class="sum-engine-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer text-[var(--muted-foreground)]">Claude</button>
-                </div>
-              </div>
-
               <div class="grid grid-cols-2 gap-2">
                 <button id="btn-generate-summary" type="button" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
                   生成重點摘要
                 </button>
                 <button id="btn-copy-summary" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
-                  複製會議紀要
+                  複製重點摘要
                 </button>
               </div>
-
-              <button id="btn-copy-claude-prompt" type="button" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:bg-[var(--secondary)] transition">
-                一鍵複製給 Claude.ai 深度分析＋寫繁體中文跟進信
-              </button>
             </div>
 
             <div id="summary-container" class="space-y-2.5"></div>
@@ -329,11 +383,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <div id="tab-glossary" class="hidden space-y-3">
             <div id="glossary-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold">新增專業術語（即時注入後續辨識與翻譯）</span>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button id="btn-load-pharma-glossary" type="button" class="text-xs text-[var(--link)] cursor-pointer" title="補充匯入藥廠工廠 PIC/S GMP 常用術語（保留你已自訂的詞條）">＋藥廠術語</button>
-                  <button id="btn-reset-glossary" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">重設預設</button>
-                </div>
+                <span class="text-xs font-semibold">新增自訂術語（已內建藥廠術語，即時注入辨識）</span>
+                <button id="btn-reset-glossary" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">重設預設</button>
               </div>
               <input id="g-term" type="text" placeholder="原文縮寫 / 產品名 / 設備名（例：CAPA、WFI、IQ/OQ/PQ）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
               <input id="g-trans" type="text" placeholder="指定繁體中文譯名（例：矯正與預防措施 (CAPA)）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
@@ -370,11 +421,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             </div>
 
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
-              <div class="text-xs font-semibold">匯出雙語逐字稿與摘要</div>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="btn-export-md" type="button" class="py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">匯出／複製 Markdown</button>
-                <button id="btn-export-txt" type="button" class="py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">匯出／複製純文字</button>
-              </div>
+              <div class="text-xs font-semibold">匯出原語言逐字稿（依時間正序）</div>
+              <button id="btn-export-txt" type="button" class="w-full py-2.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+                ⬇ 匯出並複製原語言逐字稿 (.txt)
+              </button>
               <button id="btn-download-standalone" type="button" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
                 一鍵複製正式版 index.html（貼上 GitHub Pages 立刻上線）
               </button>
@@ -405,7 +455,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 <div id="settings-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
       <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
-          <h2 class="text-sm font-bold m-0">Gemini + Claude 雙引擎設定</h2>
+          <h2 class="text-sm font-bold m-0">Gemini 語音與口譯設定</h2>
           <button id="btn-close-settings" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
         </div>
 
@@ -427,27 +477,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </select>
               <button id="btn-list-gemini-models" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">偵測可用模型</button>
             </div>
-            <div id="gemini-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
-          </div>
-
-          <!-- Claude Key -->
-          <div class="space-y-1.5">
-            <label for="cfg-claude-key" class="font-semibold block">Anthropic Claude API Key（第二主力：商務翻譯＆深度摘要）</label>
-            <div class="flex gap-2">
-              <input id="cfg-claude-key" type="password" placeholder="sk-ant-api03-...（選填）" class="flex-1 px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-test-claude" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
-            </div>
-            <select id="cfg-claude-model" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-              <option value="claude-sonnet-5-5">claude-sonnet-5-5（推薦：高品質繁中商務摘要）</option>
-              <option value="claude-haiku-5-5">claude-haiku-5-5（極速低價：即時翻譯）</option>
-              <option value="claude-opus-5-5">claude-opus-5-5（旗艦深度推理）</option>
-              <option value="claude-sonnet-4-6">claude-sonnet-4-6</option>
-              <option value="claude-haiku-4-5">claude-haiku-4-5</option>
-            </select>
             <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
-              金鑰僅存於此裝置瀏覽器 localStorage。注意：Claude Pro／Max 訂閱僅供 claude.ai 使用，不含 API 額度（API 需於 console.anthropic.com 另行儲值）；若只有 Claude Pro 可直接留空，錄音、翻譯與摘要全交給 Gemini，會後再用「一鍵複製給 Claude.ai」貼到你的 Claude Pro 深度分析。
+              金鑰僅存於此裝置瀏覽器 localStorage，絕不傳送至任何第三方伺服器。
             </p>
-            <div id="claude-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
+            <div id="gemini-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
           </div>
 
           <!-- Engine & Direction -->
@@ -458,7 +491,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <option value="gemini-transcribe-live">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯（單字最準・推薦）</option>
                 <option value="gemini-audio">Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）</option>
                 <option value="gemini-live">Gemini Live 同步口譯（超低延遲串流）</option>
-                <option value="webspeech-claude">Web Speech + Claude</option>
                 <option value="webspeech-gemini">Web Speech + Gemini</option>
               </select>
             </div>
@@ -716,10 +748,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           cfg: loadJson(STORAGE_CFG, {
             geminiApiKey: '',
             geminiModel: 'gemini-3.5-flash-lite',
-            claudeApiKey: '',
-            claudeModel: 'claude-sonnet-5-5',
             sttMode: 'gemini-transcribe-live',
-            summaryProvider: 'gemini',
             direction: 'en-to-zh',
             pauseMs: 1800,
             chunkSec: 15,
@@ -734,7 +763,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }),
           glossary: loadJson(STORAGE_GLOSSARY, DEFAULT_GLOSSARY),
           history: loadJson(STORAGE_HISTORY, []),
-          meeting: createMeeting('Q4 歐美客戶進度同步會議'),
+          meeting: createMeeting('跨國會議紀錄'),
           isRecording: false,
           isPaused: false,
           elapsedMs: 0,
@@ -743,7 +772,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           showTranslationFirst: false,
           manualRole: 'client',
           mobileTab: 'transcript',
-          desktopSideTab: 'insights',
+          desktopSideTab: 'export',
           glossaryExpanded: false,
           glossarySearch: '',
           glossaryOpenCats: {},
@@ -774,6 +803,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
         if (state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual') {
           state.cfg.captureSource = 'mic';
+          cfgNeedsSave = true;
+        }
+        if (state.cfg.sttMode === 'webspeech-claude') {
+          state.cfg.sttMode = 'webspeech-gemini';
           cfgNeedsSave = true;
         }
         if ((state.cfg.cfgVersion || 1) < 2) {
@@ -881,6 +914,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   state.cfg = { ...state.cfg, ...row.v };
                   if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
                     state.cfg.geminiModel = 'gemini-3.5-flash-lite';
+                  }
+                  if (state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual') {
+                    state.cfg.captureSource = 'mic';
+                  }
+                  if (state.cfg.sttMode === 'webspeech-claude') {
+                    state.cfg.sttMode = 'webspeech-gemini';
                   }
                   if ((state.cfg.cfgVersion || 1) < 2) {
                     state.cfg.direction = 'en-to-zh';
@@ -1334,7 +1373,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             : '自動偵測語言：若為英文或歐洲語言則譯為自然精準的台灣「繁體中文」（嚴禁簡體字）；若為中文則譯為專業道地的商務英文。';
         }
 
-        // ---------- Direct Browser AI Calls (Gemini & Claude) ----------
+        // ---------- Direct Browser AI Calls (Gemini) ----------
         let geminiCooldownUntil = 0;
 
         async function callGeminiApi({ systemPrompt, userParts, jsonMode = true, fastThinking = false, apiKey, model }) {
@@ -1381,42 +1420,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
           const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
           if (!text) throw new Error('Gemini 回傳內容為空');
-          return text;
-        }
-
-        async function callClaudeApi({ systemPrompt, userPrompt, maxTokens = 2048, temperature = 0.2, apiKey, model }) {
-          const key = String(apiKey ?? state.cfg.claudeApiKey).replace(/\s+/g, '');
-          const mdl = model || state.cfg.claudeModel || 'claude-sonnet-5-5';
-          if (!key) throw new Error('請先於設定填入 Claude API Key。');
-
-          const res = await fetch('https://api.anthropic.com/v1/messages', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-api-key': key,
-              'anthropic-version': '2023-06-01',
-              'anthropic-dangerous-direct-browser-access': 'true',
-            },
-            body: JSON.stringify({
-              model: mdl,
-              max_tokens: maxTokens,
-              temperature,
-              system: systemPrompt,
-              messages: [{ role: 'user', content: userPrompt }],
-            }),
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            const rawMsg = data?.error?.message || `Claude API 錯誤 (${res.status})`;
-            if (rawMsg.toLowerCase().includes('invalid x-api-key')) {
-              throw new Error(
-                'invalid x-api-key（請確認是否為 platform.claude.com / console.anthropic.com 核發、以 sk-ant-api03- 開頭的 API Key；Claude Pro/Max 網頁訂閱無法直接作為 API Key，可改用右側「複製給 Claude.ai」按鈕）。'
-              );
-            }
-            throw new Error(rawMsg);
-          }
-          const text = (data?.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
-          if (!text) throw new Error('Claude 回傳內容為空');
           return text;
         }
 
@@ -1480,13 +1483,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (state.cfg.direction === 'en-to-zh' && isPureChineseText(text)) {
             return '';
           }
-          const useClaude =
-            (state.cfg.sttMode === 'webspeech-claude' && state.cfg.claudeApiKey.trim()) ||
-            (!state.cfg.geminiApiKey.trim() && state.cfg.claudeApiKey.trim());
-          const useGemini = !useClaude && Boolean(state.cfg.geminiApiKey.trim());
-
-          if (!useClaude && !useGemini) {
-            return '（請點右上角「設定」填入 Gemini 或 Claude API Key 以啟用即時商務口譯）';
+          if (!state.cfg.geminiApiKey.trim()) {
+            return '（請先填入 Gemini API Key 以啟用即時商務口譯）';
           }
 
           const systemPrompt = [
@@ -1496,19 +1494,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '請只回傳純 JSON：{"translation":"繁體中文譯文"}',
           ].filter(Boolean).join('\n\n');
 
-          const raw = useClaude
-            ? await callClaudeApi({
-                systemPrompt,
-                userPrompt: `請翻譯以下發言：\n${text}`,
-                maxTokens: 512,
-                temperature: 0.15,
-              })
-            : await callGeminiApi({
-                systemPrompt,
-                userParts: [{ text: `請翻譯以下發言：\n${text}` }],
-                jsonMode: true,
-                fastThinking: true,
-              });
+          const raw = await callGeminiApi({
+            systemPrompt,
+            userParts: [{ text: `請翻譯以下發言：\n${text}` }],
+            jsonMode: true,
+            fastThinking: true,
+          });
           return parseJsonSafe(raw).translation || '';
         }
 
@@ -1524,12 +1515,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           btn.textContent = 'AI 分析中...';
 
           try {
-            const wantClaude = state.cfg.summaryProvider === 'claude';
-            const hasC = Boolean(state.cfg.claudeApiKey.trim());
             const hasG = Boolean(state.cfg.geminiApiKey.trim());
-            const provider = wantClaude && hasC ? 'claude' : !wantClaude && hasG ? 'gemini' : hasC ? 'claude' : hasG ? 'gemini' : null;
-
-            if (!provider) {
+            if (!hasG) {
               await new Promise((r) => setTimeout(r, 350));
               state.meeting.summary = buildOfflineSummary(segs);
             } else {
@@ -1543,10 +1530,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               ].filter(Boolean).join('\n\n');
 
               const userPrompt = `會議標題：${state.meeting.title}\n\n逐字稿：\n${transcript}`;
-              const raw =
-                provider === 'claude'
-                  ? await callClaudeApi({ systemPrompt, userPrompt, maxTokens: 2048 })
-                  : await callGeminiApi({ systemPrompt, userParts: [{ text: userPrompt }], jsonMode: true });
+              const raw = await callGeminiApi({ systemPrompt, userParts: [{ text: userPrompt }], jsonMode: true });
               const parsed = parseJsonSafe(raw);
               state.meeting.summary = {
                 executiveSummary: parsed.executiveSummary || [],
@@ -1560,7 +1544,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 })),
                 openQuestions: parsed.openQuestions || [],
                 generatedAt: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
-                engine: provider === 'claude' ? `Claude (${state.cfg.claudeModel})` : `Gemini (${state.cfg.geminiModel})`,
+                engine: `Gemini (${state.cfg.geminiModel})`,
               };
             }
             renderSummary();
@@ -1576,7 +1560,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function buildOfflineSummary(segs) {
           return {
             executiveSummary: segs.slice(-4).map((s) => `${getSpeakerDisplayName(s.speakerId, s.label)}：${s.translation || s.original}`),
-            keyDecisions: ['填入 Gemini 或 Claude API Key 後將自動提煉完整商務決議。'],
+            keyDecisions: ['填入 Gemini API Key 後將自動提煉完整商務決議。'],
             actionItems: [],
             openQuestions: [],
             generatedAt: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
@@ -3081,26 +3065,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           m.segments.forEach((s) => {
             const spk = getSpeakerDisplayName(s.speakerId, s.label);
             lines.push(`[${fmtTime(s.timestampMs)}] ${spk}`);
-            lines.push(`原文：${s.original}`);
-            if (s.translation) lines.push(`譯文：${s.translation}`);
+            lines.push(s.original);
             lines.push('');
           });
-          if (m.summary) {
-            lines.push('========================================');
-            lines.push('AI 會議重點摘要');
-            lines.push('');
-            (m.summary.executiveSummary || []).forEach((p) => lines.push(`- ${p}`));
-            if ((m.summary.keyDecisions || []).length) {
-              lines.push('', '【已達成決議】');
-              m.summary.keyDecisions.forEach((d) => lines.push(`- ${d}`));
-            }
-            if ((m.summary.actionItems || []).length) {
-              lines.push('', '【待辦事項】');
-              m.summary.actionItems.forEach((a) =>
-                lines.push(`- [${a.completed ? '已完成' : '待辦'}] ${a.owner}：${a.task}${a.due ? `（期限：${a.due}）` : ''}`)
-              );
-            }
-          }
           return lines.join('\r\n').trim() + '\r\n';
         }
 
@@ -3113,64 +3080,39 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const now = new Date();
           const pad = (n) => String(n).padStart(2, '0');
           const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-          const filename = `${sanitizeFilename(state.meeting.title)}-逐字稿-${stamp}.txt`;
+          const filename = `${sanitizeFilename(state.meeting.title)}-原語言逐字稿-${stamp}.txt`;
           downloadFile('\uFEFF' + txt, filename, 'text/plain;charset=utf-8');
-          showNotice(`已一鍵下載逐字稿「${filename}」（共 ${state.meeting.segments.length} 則發言）！`);
+          showNotice(`已下載原語言逐字稿「${filename}」（共 ${state.meeting.segments.length} 則發言，依時間正序）！`);
         }
 
-        function buildMarkdown() {
+        function buildSummaryTxt() {
           const m = state.meeting;
-          const durMs = state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs);
-          const lines = [`# ${m.title}`, '', `- 時長：${fmtTime(durMs)}`, `- 發言筆數：${m.segments.length}`, ''];
-          if (m.summary) {
-            lines.push('## AI 會議重點摘要', '');
-            m.summary.executiveSummary.forEach((p) => lines.push(`- ${p}`));
+          const sum = m.summary;
+          if (!sum) return '';
+          const lines = [`# ${m.title} — AI 重點摘要`, ''];
+          if ((sum.executiveSummary || []).length) {
+            lines.push('【核心重點】');
+            sum.executiveSummary.forEach((p) => lines.push(`- ${p}`));
             lines.push('');
-            if (m.summary.keyDecisions.length) {
-              lines.push('### 已達成決議', '');
-              m.summary.keyDecisions.forEach((d) => lines.push(`- ${d}`));
-              lines.push('');
-            }
-            if (m.summary.actionItems.length) {
-              lines.push('### 待辦事項', '');
-              m.summary.actionItems.forEach((a) =>
-                lines.push(`- [${a.completed ? 'x' : ' '}] **${a.owner}**：${a.task}${a.due ? `（${a.due}）` : ''}`)
-              );
-              lines.push('');
-            }
           }
-          lines.push('## 會議逐字稿', '');
-          m.segments.forEach((s) => {
-            const spk = getSpeakerDisplayName(s.speakerId, s.label);
-            lines.push(`### [${fmtTime(s.timestampMs)}] ${spk}`);
-            lines.push(`> ${s.original}`);
-            if (s.translation) lines.push('', s.translation);
+          if ((sum.keyDecisions || []).length) {
+            lines.push('【已達成決議】');
+            sum.keyDecisions.forEach((d) => lines.push(`- ${d}`));
             lines.push('');
-          });
+          }
+          if ((sum.actionItems || []).length) {
+            lines.push('【待辦事項】');
+            sum.actionItems.forEach((a) =>
+              lines.push(`- [${a.completed ? '已完成' : '待辦'}] ${a.owner}：${a.task}${a.due ? `（期限：${a.due}）` : ''}`)
+            );
+            lines.push('');
+          }
+          if ((sum.openQuestions || []).length) {
+            lines.push('【待釐清問題與風險】');
+            sum.openQuestions.forEach((q) => lines.push(`- ${q}`));
+            lines.push('');
+          }
           return lines.join('\n').trim() + '\n';
-        }
-
-        function buildClaudePrompt() {
-          const m = state.meeting;
-          const gLines = state.glossary.map((g) => `- ${g.term}: ${g.translation}`);
-          const tLines = m.segments.map(
-            (s) => `[${fmtTime(s.timestampMs)}] ${getSpeakerDisplayName(s.speakerId, s.label)}\n原文：${s.original}${s.translation ? `\n譯文：${s.translation}` : ''}`
-          );
-          return [
-            `請扮演資深跨國商務與製藥產業幕僚，深度分析這場會議：「${m.title}」。`,
-            '',
-            '請全程嚴格使用「台灣繁體中文」（嚴禁任何簡體字）提供：',
-            '1. 關鍵結論與客戶／跨部門潛台詞（風險與真實顧慮）',
-            '2. 待辦事項（區分我方／對方負責人與期限）',
-            '3. 下一步推進與風險控管建議',
-            '4. 專業道地的繁體中文會後跟進信草稿',
-            '',
-            '### 專業術語表',
-            ...gLines,
-            '',
-            '### 會議逐字稿',
-            ...tLines,
-          ].join('\n');
         }
 
         function downloadFile(content, filename, mime) {
@@ -3227,16 +3169,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function updateHeaderState() {
-          const hasG = Boolean(state.cfg.geminiApiKey.trim());
-          const hasC = Boolean(state.cfg.claudeApiKey.trim());
-          $('engine-badge').textContent =
-            hasG && hasC
-              ? 'Gemini + Claude'
-              : hasG
-                ? 'Gemini 音訊已就緒'
-                : hasC
-                  ? 'Claude 已就緒'
-                  : '尚未填入 API Key';
+          const hasG = Boolean((state.cfg.geminiApiKey || '').trim());
+          $('engine-badge').textContent = hasG ? 'Gemini 音訊已就緒' : '尚未填入 API Key';
+
+          // Automatically hide the onboarding Gemini API setup guide once a key is saved
+          const guideEl = $('gemini-setup-guide');
+          if (guideEl) guideEl.classList.toggle('hidden', hasG);
+          const readyPill = $('empty-ready-pill');
+          if (readyPill) readyPill.classList.toggle('hidden', !hasG);
+          const emptySetBtn = $('btn-empty-settings');
+          if (emptySetBtn) emptySetBtn.textContent = hasG ? '調整語音與模型設定' : '開啟完整設定';
 
           $('btn-start').classList.toggle('hidden', state.isRecording);
           $('btn-pause').classList.toggle('hidden', !state.isRecording);
@@ -3617,13 +3559,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function renderSummary() {
-          document.querySelectorAll('.sum-engine-btn').forEach((btn) => {
-            const active = btn.dataset.sumEngine === state.cfg.summaryProvider;
-            btn.className = `sum-engine-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
-              active ? 'bg-[var(--card)] text-[var(--foreground)] shadow-xs' : 'text-[var(--muted-foreground)]'
-            }`;
-          });
-
           const box = $('summary-container');
           const sum = state.meeting.summary;
           if (!sum) {
@@ -4016,8 +3951,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function openSettings() {
           $('cfg-gemini-key').value = state.cfg.geminiApiKey;
           $('cfg-gemini-model').value = state.cfg.geminiModel;
-          $('cfg-claude-key').value = state.cfg.claudeApiKey;
-          $('cfg-claude-model').value = state.cfg.claudeModel;
           $('cfg-stt-mode').value = state.cfg.sttMode || 'gemini-transcribe-live';
           $('cfg-direction').value = state.cfg.direction || 'en-to-zh';
           $('cfg-enhance').value = state.cfg.voiceEnhance || 'laptop';
@@ -4032,7 +3965,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('cfg-chunk-label').textContent = chunkSec + ' 秒';
           if ($('cfg-webspeech-lang')) $('cfg-webspeech-lang').value = state.cfg.webSpeechLang || 'zh-TW';
           $('gemini-test-msg').classList.add('hidden');
-          $('claude-test-msg').classList.add('hidden');
           $('settings-modal').classList.remove('hidden');
           void refreshMicDevices();
         }
@@ -4107,14 +4039,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           btn.addEventListener('click', () => setActiveTab(btn.dataset.sideTab));
         });
 
-        document.querySelectorAll('.sum-engine-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.cfg.summaryProvider = btn.dataset.sumEngine;
-            saveState();
-            renderSummary();
-          });
-        });
-
         $('search-input').addEventListener('input', (e) => {
           state.search = e.target.value;
           renderTranscript();
@@ -4146,7 +4070,63 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('btn-pause').addEventListener('click', togglePause);
         $('btn-stop').addEventListener('click', stopSession);
         $('btn-empty-start').addEventListener('click', () => startSession());
+        $('btn-empty-upload')?.addEventListener('click', () => $('btn-upload-audio').click());
         $('btn-empty-settings').addEventListener('click', openSettings);
+
+        async function saveHomeGeminiKey() {
+          const inp = $('home-gemini-key');
+          const msg = $('home-gemini-msg');
+          const btn = $('btn-home-save-key');
+          const cleanKey = (inp?.value || '').replace(/\s+/g, '');
+          if (!cleanKey) {
+            if (msg) {
+              msg.classList.remove('hidden');
+              msg.textContent = '請先貼上以 AIzaSy 開頭的 Gemini API Key。';
+              msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
+            }
+            inp?.focus();
+            return;
+          }
+          if (btn) { btn.disabled = true; btn.textContent = '驗證中...'; }
+          if (msg) {
+            msg.classList.remove('hidden');
+            msg.textContent = '正在驗證 Gemini API Key 連線...';
+            msg.style.background = 'var(--content)';
+          }
+          try {
+            const mdl = state.cfg.geminiModel || 'gemini-3.5-flash-lite';
+            await callGeminiApi({
+              apiKey: cleanKey,
+              model: mdl,
+              systemPrompt: 'Reply strictly JSON: {"ok":true}',
+              userParts: [{ text: 'ping' }],
+              fastThinking: true,
+            });
+            state.cfg.geminiApiKey = cleanKey;
+            saveState();
+            if (inp) inp.value = '';
+            if (msg) msg.classList.add('hidden');
+            updateHeaderState();
+            showNotice(`Gemini API Key 驗證成功並已儲存（${mdl}）！現在可直接點擊「立即開始錄音」或上傳音檔。`);
+          } catch (err) {
+            if (msg) {
+              msg.classList.remove('hidden');
+              msg.textContent = '驗證失敗：' + (err.message || err);
+              msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
+            }
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '驗證並啟用'; }
+          }
+        }
+
+        $('btn-home-save-key')?.addEventListener('click', () => void saveHomeGeminiKey());
+        $('home-gemini-key')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            void saveHomeGeminiKey();
+          }
+        });
+
         $('btn-settings').addEventListener('click', openSettings);
         $('btn-close-settings').addEventListener('click', closeSettings);
         $('btn-cancel-settings').addEventListener('click', closeSettings);
@@ -4163,7 +4143,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('btn-toggle-keys').addEventListener('click', () => {
           const isPass = $('cfg-gemini-key').type === 'password';
           $('cfg-gemini-key').type = isPass ? 'text' : 'password';
-          $('cfg-claude-key').type = isPass ? 'text' : 'password';
           $('btn-toggle-keys').textContent = isPass ? '隱藏' : '顯示';
         });
 
@@ -4236,38 +4215,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         });
 
-        $('btn-test-claude').addEventListener('click', async () => {
-          const msg = $('claude-test-msg');
-          msg.classList.remove('hidden');
-          msg.textContent = '測試 Claude 連線中...';
-          try {
-            const cleanKey = $('cfg-claude-key').value.replace(/\s+/g, '');
-            const mdl = $('cfg-claude-model').value;
-            await callClaudeApi({
-              apiKey: cleanKey,
-              model: mdl,
-              systemPrompt: 'Reply strictly JSON: {"ok":true}',
-              userPrompt: 'ping',
-              maxTokens: 32,
-              temperature: 0,
-            });
-            state.cfg.claudeApiKey = cleanKey;
-            state.cfg.claudeModel = mdl;
-            saveState();
-            updateHeaderState();
-            msg.textContent = `連線成功並已自動保存！模型 ${mdl} 已就緒。`;
-            msg.style.background = 'color-mix(in srgb, var(--success) 18%, var(--content))';
-          } catch (err) {
-            msg.textContent = '連線失敗：' + (err.message || err);
-            msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
-          }
-        });
-
         function saveSettingsFromModal() {
           state.cfg.geminiApiKey = $('cfg-gemini-key').value.replace(/\s+/g, '');
           state.cfg.geminiModel = $('cfg-gemini-model').value;
-          state.cfg.claudeApiKey = $('cfg-claude-key').value.replace(/\s+/g, '');
-          state.cfg.claudeModel = $('cfg-claude-model').value;
           state.cfg.sttMode = $('cfg-stt-mode').value;
           state.cfg.direction = $('cfg-direction').value || 'en-to-zh';
           state.cfg.voiceEnhance = $('cfg-enhance').value || 'laptop';
@@ -4323,14 +4273,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             showNotice('請先點擊「生成重點摘要」。');
             return;
           }
-          copyText(buildMarkdown(), '已複製完整會議紀要到剪貼簿！');
-        });
-        $('btn-copy-claude-prompt').addEventListener('click', () => {
-          if (!state.meeting.segments.length) {
-            showNotice('請先產生逐字稿內容再複製。');
-            return;
-          }
-          copyText(buildClaudePrompt(), '已複製 Claude 深度分析＋繁體中文跟進信 Prompt！請直接貼上到 Claude.ai。');
+          copyText(buildSummaryTxt(), '已複製會議重點摘要到剪貼簿！');
         });
 
         function submitNewGlossaryTerm() {
@@ -4385,20 +4328,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           renderGlossary();
         });
 
-        $('btn-load-pharma-glossary')?.addEventListener('click', () => {
-          const { merged, added } = mergeGlossaryEntries(state.glossary, PHARMA_FACTORY_GLOSSARY);
-          state.glossary = merged;
-          state.cfg.pharmaGlossaryMergedV1 = true;
-          saveState();
-          renderGlossary();
-          renderTranscript();
-          showNotice(
-            added > 0
-              ? `已補充匯入 ${added} 筆藥廠工廠 PIC/S GMP 常用術語（目前共 ${state.glossary.length} 筆）！`
-              : `所有藥廠工廠常用術語皆已在清單中（共 ${state.glossary.length} 筆）。`
-          );
-        });
-
         $('btn-reset-glossary').addEventListener('click', () => {
           state.glossary = structuredClone(DEFAULT_GLOSSARY);
           state.glossaryOpenCats = {};
@@ -4408,22 +4337,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           showNotice(`已重設為預設術語表（含藥廠工廠術語共 ${state.glossary.length} 筆）。`);
         });
 
-        $('btn-export-md').addEventListener('click', async () => {
-          if (!state.meeting.segments.length) return showNotice('尚無逐字稿可匯出。');
-          const md = buildMarkdown();
-          try {
-            downloadFile('\uFEFF' + md, `${sanitizeFilename(state.meeting.title)}.md`, 'text/markdown;charset=utf-8');
-          } catch {}
-          await copyText(md, '已下載並複製完整 Markdown 會議紀錄至剪貼簿！');
-        });
-
         $('btn-export-txt').addEventListener('click', async () => {
           if (!state.meeting.segments.length) return showNotice('尚無逐字稿可匯出。');
           const txt = buildTranscriptTxt();
           try {
-            downloadFile('\uFEFF' + txt, `${sanitizeFilename(state.meeting.title)}-逐字稿.txt`, 'text/plain;charset=utf-8');
+            downloadFile('\uFEFF' + txt, `${sanitizeFilename(state.meeting.title)}-原語言逐字稿.txt`, 'text/plain;charset=utf-8');
           } catch {}
-          await copyText(txt, '已下載並複製純文字逐字稿至剪貼簿！');
+          await copyText(txt, '已下載並複製原語言逐字稿（依時間正序）至剪貼簿！');
         });
 
         let uploadAborted = false;
@@ -4972,15 +4892,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           // Sanitize transient UI & private session data so nothing leaks to a public GitHub repo
           const sanitizeTree = (root) => {
-            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'interim-card', 'glossary-body', 'btn-rediarize-speakers'].forEach((id) =>
+            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'interim-card', 'glossary-body', 'btn-rediarize-speakers', 'empty-ready-pill', 'home-gemini-msg'].forEach((id) =>
               root.querySelector('#' + id)?.classList.add('hidden')
             );
-            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list'].forEach((id) => {
+            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list', 'home-gemini-msg'].forEach((id) => {
               const el = root.querySelector('#' + id);
               if (el) el.textContent = '';
             });
             root.querySelector('#empty-state')?.classList.remove('hidden');
-            ['cfg-gemini-key', 'cfg-claude-key', 'glossary-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
+            root.querySelector('#gemini-setup-guide')?.classList.remove('hidden');
+            ['cfg-gemini-key', 'home-gemini-key', 'glossary-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
             const histList = root.querySelector('#history-list');
             if (histList) histList.textContent = '尚無歷史紀錄';
             const histCount = root.querySelector('#history-count');
@@ -5064,7 +4985,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '.placeholder\\:text-\\[var\\(--placeholder\\)\\]::placeholder{color:var(--placeholder)}',
             '.hover\\:bg-\\[var\\(--secondary\\)\\]:hover{background-color:var(--secondary)}.hover\\:border-\\[var\\(--primary\\)\\]:hover{border-color:var(--primary)}.hover\\:opacity-100:hover{opacity:1}.hover\\:opacity-90:hover{opacity:.9}.hover\\:text-\\[var\\(--error\\)\\]:hover{color:var(--error)}.hover\\:text-\\[var\\(--foreground\\)\\]:hover{color:var(--foreground)}',
             '.focus\\:bg-\\[var\\(--content\\)\\]:focus{background-color:var(--content)}.focus\\:border-\\[var\\(--primary\\)\\]:focus{border-color:var(--primary)}.focus\\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}',
-            '@media (min-width:640px){.sm\\:inline{display:inline}.sm\\:flex-none{flex:none}.sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\\:p-5{padding:1.25rem}.sm\\:p-6{padding:1.5rem}.sm\\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\\:text-base{font-size:1rem;line-height:1.5rem}.sm\\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\\:w-40{width:10rem}}',
+            '@media (min-width:640px){.sm\\:inline{display:inline}.sm\\:flex-none{flex:none}.sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\\:p-5{padding:1.25rem}.sm\\:p-6{padding:1.5rem}.sm\\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\\:text-base{font-size:1rem;line-height:1.5rem}.sm\\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\\:w-40{width:10rem}}',
             '@media (min-width:1024px){.lg\\:flex{display:flex}.lg\\:grid{display:grid}.lg\\:hidden{display:none}.lg\\:grid-cols-\\[minmax\\(0\\,1fr\\)_390px\\]{grid-template-columns:minmax(0,1fr) 390px}}',
           ].join('\n');
 
@@ -5151,8 +5072,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               ...state.cfg,
               geminiApiKey: $('cfg-gemini-key').value.replace(/\s+/g, '') || state.cfg.geminiApiKey,
               geminiModel: $('cfg-gemini-model').value || state.cfg.geminiModel,
-              claudeApiKey: $('cfg-claude-key').value.replace(/\s+/g, '') || state.cfg.claudeApiKey,
-              claudeModel: $('cfg-claude-model').value || state.cfg.claudeModel,
             },
             glossary: state.glossary,
           };
@@ -5160,7 +5079,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           try {
             downloadFile(jsonStr, 'bridgemeet-config.json', 'application/json;charset=utf-8');
           } catch {}
-          await copyText(jsonStr, '已匯出並複製設定 JSON（含 API Key 與術語表，請妥善保存於本機）。');
+          await copyText(jsonStr, '已匯出並複製設定 JSON（含 Gemini API Key 與術語表，請妥善保存於本機）。');
         });
 
         $('btn-import-cfg').addEventListener('click', () => $('import-cfg-input').click());
@@ -5175,6 +5094,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
                 state.cfg.geminiModel = 'gemini-3.5-flash-lite';
               }
+              if (state.cfg.sttMode === 'webspeech-claude') {
+                state.cfg.sttMode = 'webspeech-gemini';
+              }
             }
             if (Array.isArray(parsed.glossary) && parsed.glossary.length > 0) {
               state.glossary = parsed.glossary;
@@ -5182,12 +5104,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             saveState();
             $('cfg-gemini-key').value = state.cfg.geminiApiKey || '';
             $('cfg-gemini-model').value = state.cfg.geminiModel || 'gemini-3.5-flash-lite';
-            $('cfg-claude-key').value = state.cfg.claudeApiKey || '';
-            $('cfg-claude-model').value = state.cfg.claudeModel || 'claude-sonnet-5-5';
             renderSourceButtons();
             renderGlossary();
             renderSummary();
-            showNotice('已成功匯入設定檔，Gemini / Claude 金鑰與術語表皆已還原！');
+            showNotice('已成功匯入設定檔，Gemini 金鑰與術語表皆已還原！');
           } catch {
             showNotice('設定檔格式無效，請確認為 bridgemeet-config.json。', true);
           }
