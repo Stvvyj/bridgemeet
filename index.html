@@ -85,7 +85,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   <span class="text-xs font-bold tracking-tight text-[var(--muted-foreground)] shrink-0">LingoSpan</span>
                   <span id="engine-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] truncate">尚未填入 API Key</span>
                 </div>
-                <input id="meeting-title" type="text" value="Q4 歐美客戶進度同步會議" aria-label="會議名稱" class="w-full bg-transparent text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:bg-[var(--content)] rounded px-1 -ml-1 mt-0.5 truncate">
+                <input id="meeting-title" type="text" value="" placeholder="未命名會議（開會後自動命名，或點此輸入）" aria-label="會議名稱" class="w-full bg-transparent text-sm font-semibold text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:bg-[var(--content)] rounded px-1 -ml-1 mt-0.5 truncate">
               </div>
             </div>
 
@@ -666,6 +666,27 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         </div>
       </div>
     </div>
+<div id="new-meeting-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg shadow-xl">
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
+          <h2 id="new-meeting-modal-heading" class="text-sm font-bold m-0">開啟新會議</h2>
+          <button id="btn-close-new-meeting-modal" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs">
+          <div class="space-y-1.5">
+            <label for="new-meeting-title-input" class="font-semibold block">請輸入本次會議名稱（可留空先跳過）</label>
+            <input id="new-meeting-title-input" type="text" placeholder="例：無菌充填線 CAPA 檢討、客戶進度同步..." class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
+            若先按「先跳過」，系統會在會議開始約 2 分鐘並累積足夠對話後，自動依實際討論內容生成繁體中文標題（隨時皆可手動修改）。
+          </p>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+            <button id="btn-skip-new-meeting" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer hover:border-[var(--primary)]">先跳過（稍後自動命名）</button>
+            <button id="btn-confirm-new-meeting" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer hover:opacity-90">建立會議</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <script id="lingospan-app-script">
 
       (() => {
@@ -855,7 +876,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           vaultLocked: Boolean(!initialCfgLoaded.geminiApiKey && initialVault && initialVault.mode === 'passphrase'),
           glossary: loadJson(STORAGE_GLOSSARY, DEFAULT_GLOSSARY),
           history: loadJson(STORAGE_HISTORY, []),
-          meeting: createMeeting('跨國會議紀錄'),
+          meeting: createMeeting(''),
           isRecording: false,
           isPaused: false,
           elapsedMs: 0,
@@ -1277,16 +1298,97 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           void saveIdbKey(STORAGE_GLOSSARY, state.glossary);
         }
 
-        function createMeeting(title) {
+        function formatFallbackMeetingTitle(isoStr) {
+          const d = isoStr ? new Date(isoStr) : new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          return `會議紀錄 ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function getEffectiveMeetingTitle(m = state.meeting) {
+          const raw = String(m?.title || '').trim();
+          return raw || formatFallbackMeetingTitle(m?.startedAt);
+        }
+
+        function createMeeting(title = '', opts = {}) {
+          const clean = String(title || '').trim();
           return {
             id: 'mtg-' + Date.now(),
-            title: title || '跨國會議紀錄',
+            title: clean,
+            titleAutoPending: !clean,
+            titlePrompted: Boolean(opts.prompted || clean),
+            autoTitleTried: false,
             startedAt: new Date().toISOString(),
             durationMs: 0,
             segments: [],
             speakerNames: {},
             summary: null,
           };
+        }
+
+        let autoTitleInFlight = false;
+
+        async function maybeAutoGenerateTitle(forceOnStop = false) {
+          const m = state.meeting;
+          if (!m || autoTitleInFlight || m.autoTitleTried) return;
+          if (!m.titleAutoPending || String(m.title || '').trim()) return;
+          if (!state.cfg.geminiApiKey.trim()) return;
+          const segs = m.segments || [];
+          if (!segs.length) return;
+
+          const totalChars = segs.reduce((acc, s) => acc + String(s.original || '').trim().length, 0);
+          const elapsedMs = state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs);
+          const readyByTime = elapsedMs >= 2 * 60 * 1000 && segs.length >= 2 && totalChars >= 45;
+          const readyByVolume = segs.length >= 5 && totalChars >= 120;
+          const readyOnStop = forceOnStop && totalChars >= 20;
+          if (!readyByTime && !readyByVolume && !readyOnStop) return;
+
+          autoTitleInFlight = true;
+          const targetMeetingId = m.id;
+          try {
+            const sample = segs
+              .slice(0, 12)
+              .map((s) => `${getSpeakerDisplayName(s.speakerId, s.label)}：${s.original}`)
+              .join('\n')
+              .slice(0, 1800);
+            const raw = await Promise.race([
+              callGeminiApi({
+                systemPrompt: [
+                  '你是專業的會議紀錄助理。請根據以下會議前幾分鐘的逐字稿，生成一個精準、簡潔的台灣「繁體中文」會議標題（6～18 個字，嚴禁簡體字、不要加引號或日期前綴）。',
+                  '嚴格只回傳純 JSON：{"title":"繁體中文會議標題"}',
+                ].join('\n'),
+                userParts: [{ text: sample }],
+                jsonMode: true,
+                fastThinking: true,
+              }),
+              new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 6500)),
+            ]);
+            const parsed = parseJsonSafe(raw);
+            const generated = String(parsed?.title || '')
+              .replace(/^[「『"']|[」』"']$/g, '')
+              .trim()
+              .slice(0, 32);
+            if (!generated) return;
+            // Verify user hasn't switched meeting or manually typed a title while waiting
+            if (state.meeting.id !== targetMeetingId || String(state.meeting.title || '').trim()) return;
+            state.meeting.title = generated;
+            state.meeting.titleAutoPending = false;
+            state.meeting.autoTitleTried = true;
+            if ($('meeting-title')) $('meeting-title').value = generated;
+            const histRec = state.history.find((h) => h.id === targetMeetingId);
+            if (histRec) {
+              histRec.title = generated;
+              saveState();
+              renderExportPanel();
+            }
+            showNotice(`✨ 已依會議內容自動命名：「${generated}」（隨時可點上方標題修改）`);
+          } catch {
+            // Allow retry on stop if live attempt hit transient network/quota issue
+            if (forceOnStop && state.meeting.id === targetMeetingId) {
+              state.meeting.autoTitleTried = true;
+            }
+          } finally {
+            autoTitleInFlight = false;
+          }
         }
 
         // ---------- Real-Time Speaker Diarization (Acoustic Voiceprint + Dual-Track) ----------
@@ -1913,7 +2015,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 glossaryPromptBlock(),
               ].filter(Boolean).join('\n\n');
 
-              const userPrompt = `會議標題：${state.meeting.title}\n\n逐字稿：\n${transcript}`;
+              const userPrompt = `會議標題：${getEffectiveMeetingTitle()}\n\n逐字稿：\n${transcript}`;
               const raw = await callGeminiApi({ systemPrompt, userParts: [{ text: userPrompt }], jsonMode: true });
               const parsed = parseJsonSafe(raw);
               state.meeting.summary = {
@@ -3024,7 +3126,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           };
         }
 
-        async function startSession(overrideSource) {
+        async function startSession(overrideSource, opts = {}) {
           if (overrideSource) state.cfg.captureSource = overrideSource;
           if (state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual') {
             state.cfg.captureSource = 'mic';
@@ -3044,6 +3146,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
             showNotice('使用即時錄音＋Gemini 口譯前，請先填入你的 Gemini API Key。', true);
             openSettings();
+            return;
+          }
+
+          if (
+            !opts.skipTitlePrompt &&
+            state.meeting.segments.length === 0 &&
+            !String(state.meeting.title || '').trim() &&
+            !state.meeting.titlePrompted
+          ) {
+            openNewMeetingModal('start');
             return;
           }
 
@@ -3408,6 +3520,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           state.meeting.durationMs = state.elapsedMs;
           if (state.meeting.segments.length > 0) {
+            if (state.meeting.titleAutoPending && !String(state.meeting.title || '').trim()) {
+              await maybeAutoGenerateTitle(true);
+            }
+            if (!String(state.meeting.title || '').trim()) {
+              state.meeting.title = getEffectiveMeetingTitle(state.meeting);
+              $('meeting-title').value = state.meeting.title;
+            }
             state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)];
             saveState();
           }
@@ -3456,9 +3575,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         function buildTranscriptTxt() {
           const m = state.meeting;
+          const title = getEffectiveMeetingTitle(m);
           const durMs = state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs);
           const lines = [
-            `會議名稱：${m.title}`,
+            `會議名稱：${title}`,
             `記錄時間：${new Date().toLocaleString('zh-TW')}`,
             `會議時長：${fmtTime(durMs)}｜發言筆數：${m.segments.length}`,
             '========================================',
@@ -3482,7 +3602,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const now = new Date();
           const pad = (n) => String(n).padStart(2, '0');
           const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-          const filename = `${sanitizeFilename(state.meeting.title)}-原語言逐字稿-${stamp}.txt`;
+          const filename = `${sanitizeFilename(getEffectiveMeetingTitle())}-原語言逐字稿-${stamp}.txt`;
           downloadFile('\uFEFF' + txt, filename, 'text/plain;charset=utf-8');
           showNotice(`已下載原語言逐字稿「${filename}」（共 ${state.meeting.segments.length} 則發言，依時間正序）！`);
         }
@@ -3491,7 +3611,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const m = state.meeting;
           const sum = m.summary;
           if (!sum) return '';
-          const lines = [`# ${m.title} — AI 重點摘要`, ''];
+          const lines = [`# ${getEffectiveMeetingTitle(m)} — AI 重點摘要`, ''];
           if ((sum.executiveSummary || []).length) {
             lines.push('【核心重點】');
             sum.executiveSummary.forEach((p) => lines.push(`- ${p}`));
@@ -3905,6 +4025,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('count-all').textContent = state.meeting.segments.length;
           renderSpeakerFilterChips();
           updateRediarizeButtonState();
+          if (state.meeting.titleAutoPending && !String(state.meeting.title || '').trim() && state.meeting.segments.length >= 2) {
+            void maybeAutoGenerateTitle(false);
+          }
           const list = $('transcript-list');
           const empty = $('empty-state');
 
@@ -4184,7 +4307,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 </button>
               </div>`;
             $('btn-dl-audio').addEventListener('click', () => {
-              downloadFile(state.audioBlob, `${sanitizeFilename(state.meeting.title)}.webm`);
+              downloadFile(state.audioBlob, `${sanitizeFilename(getEffectiveMeetingTitle())}.webm`);
             });
             $('btn-dl-rediarize').addEventListener('click', reDiarizeMeetingWithAudio);
           } else {
@@ -4396,6 +4519,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('meeting-title').addEventListener('input', (e) => {
           state.meeting.title = e.target.value;
           const trimmed = e.target.value.trim();
+          if (trimmed) {
+            state.meeting.titleAutoPending = false;
+            state.meeting.titlePrompted = true;
+          }
           const histRec = state.history.find((h) => h.id === state.meeting.id);
           if (histRec && trimmed) {
             histRec.title = trimmed;
@@ -4863,7 +4990,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (!state.meeting.segments.length) return showNotice('尚無逐字稿可匯出。');
           const txt = buildTranscriptTxt();
           try {
-            downloadFile('\uFEFF' + txt, `${sanitizeFilename(state.meeting.title)}-原語言逐字稿.txt`, 'text/plain;charset=utf-8');
+            downloadFile('\uFEFF' + txt, `${sanitizeFilename(getEffectiveMeetingTitle())}-原語言逐字稿.txt`, 'text/plain;charset=utf-8');
           } catch {}
           await copyText(txt, '已下載並複製原語言逐字稿（依時間正序）至剪貼簿！');
         });
@@ -5416,6 +5543,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const appClone = $('app').cloneNode(true);
           const modalClone = $('settings-modal').cloneNode(true);
           const speakerModalClone = $('speaker-modal') ? $('speaker-modal').cloneNode(true) : null;
+          const newMeetingModalClone = $('new-meeting-modal') ? $('new-meeting-modal').cloneNode(true) : null;
 
           // Sanitize transient UI & private session data so nothing leaks to a public GitHub repo
           const sanitizeTree = (root) => {
@@ -5428,7 +5556,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             });
             root.querySelector('#empty-state')?.classList.remove('hidden');
             root.querySelector('#gemini-setup-guide')?.classList.remove('hidden');
-            ['cfg-gemini-key', 'home-gemini-key', 'home-key-passphrase', 'unlock-passphrase', 'cfg-key-passphrase', 'glossary-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
+            ['meeting-title', 'new-meeting-title-input', 'cfg-gemini-key', 'home-gemini-key', 'home-key-passphrase', 'unlock-passphrase', 'cfg-key-passphrase', 'glossary-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
             const histList = root.querySelector('#history-list');
             if (histList) histList.textContent = '尚無歷史紀錄';
             const histCount = root.querySelector('#history-count');
@@ -5451,6 +5579,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (speakerModalClone) {
             sanitizeTree(speakerModalClone);
             speakerModalClone.classList.add('hidden');
+          }
+          if (newMeetingModalClone) {
+            sanitizeTree(newMeetingModalClone);
+            newMeetingModalClone.classList.add('hidden');
           }
 
           // Extract ONLY our own application script (zero preview-host shims or CSP meta tags)
@@ -5539,6 +5671,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             appClone.outerHTML,
             modalClone.outerHTML,
             speakerModalClone ? speakerModalClone.outerHTML : '',
+            newMeetingModalClone ? newMeetingModalClone.outerHTML : '',
             '    <script id="lingospan-app-script">',
             appScript,
             '    <' + '/script>',
@@ -5646,11 +5779,35 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         });
 
-        async function resetToNewMeeting() {
+        let newMeetingModalMode = 'new'; // 'new' | 'start'
+
+        function openNewMeetingModal(mode = 'new') {
+          newMeetingModalMode = mode;
+          const modal = $('new-meeting-modal');
+          const inp = $('new-meeting-title-input');
+          const heading = $('new-meeting-modal-heading');
+          const confirmBtn = $('btn-confirm-new-meeting');
+          const skipBtn = $('btn-skip-new-meeting');
+          if (heading) heading.textContent = mode === 'start' ? '開始錄音：設定本次會議名稱' : '開啟新會議';
+          if (confirmBtn) confirmBtn.textContent = mode === 'start' ? '確定並開始錄音' : '建立會議';
+          if (skipBtn) skipBtn.textContent = mode === 'start' ? '先跳過並直接錄音' : '先跳過（稍後自動命名）';
+          if (inp) inp.value = '';
+          modal?.classList.remove('hidden');
+          setTimeout(() => inp?.focus(), 30);
+        }
+
+        function closeNewMeetingModal() {
+          $('new-meeting-modal')?.classList.add('hidden');
+        }
+
+        async function resetToNewMeeting(customTitle = '', skipped = false) {
           if (state.isRecording) {
             await stopSession();
           }
           if (state.meeting.segments.length > 0) {
+            if (!String(state.meeting.title || '').trim()) {
+              state.meeting.title = getEffectiveMeetingTitle(state.meeting);
+            }
             state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, 10);
             saveState();
           }
@@ -5658,7 +5815,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           void saveIdbKey('lingospan.autosave.v1', null);
           geminiCooldownUntil = 0;
 
-          state.meeting = createMeeting('歐美客戶跨國會議');
+          const cleanTitle = String(customTitle || '').trim();
+          state.meeting = createMeeting(cleanTitle, { prompted: Boolean(cleanTitle || skipped) });
           $('meeting-title').value = state.meeting.title;
           state.elapsedMs = 0;
           accumulatedMs = 0;
@@ -5678,15 +5836,55 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           renderExportPanel();
           updateRediarizeButtonState();
           setActiveTab('transcript');
-          showNotice('已開啟全新會議（前一場紀錄已自動保存至「錄音匯出 → 本機歷史紀錄」，API Key 與術語表不受影響）。');
+          showNotice(
+            cleanTitle
+              ? `已開啟全新會議：「${cleanTitle}」（前一場紀錄已自動保存至本機歷史紀錄）。`
+              : '已開啟全新會議（先跳過命名，開會約 2 分鐘後將自動依對話內容生成標題）。'
+          );
         }
 
-        $('btn-new-meeting').addEventListener('click', () => { void resetToNewMeeting(); });
-        $('btn-header-new-meeting')?.addEventListener('click', () => { void resetToNewMeeting(); });
+        async function handleNewMeetingConfirm(isSkip = false) {
+          const entered = isSkip ? '' : String($('new-meeting-title-input')?.value || '').trim();
+          const mode = newMeetingModalMode;
+          closeNewMeetingModal();
+          if (mode === 'start') {
+            if (entered) {
+              state.meeting.title = entered;
+              state.meeting.titleAutoPending = false;
+              state.meeting.titlePrompted = true;
+              $('meeting-title').value = entered;
+            } else {
+              state.meeting.title = '';
+              state.meeting.titleAutoPending = true;
+              state.meeting.titlePrompted = true;
+              $('meeting-title').value = '';
+            }
+            await startSession(undefined, { skipTitlePrompt: true });
+          } else {
+            await resetToNewMeeting(entered, !entered);
+          }
+        }
+
+        $('btn-close-new-meeting-modal')?.addEventListener('click', closeNewMeetingModal);
+        $('btn-skip-new-meeting')?.addEventListener('click', () => { void handleNewMeetingConfirm(true); });
+        $('btn-confirm-new-meeting')?.addEventListener('click', () => { void handleNewMeetingConfirm(false); });
+        $('new-meeting-title-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            void handleNewMeetingConfirm(false);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeNewMeetingModal();
+          }
+        });
+
+        $('btn-new-meeting').addEventListener('click', () => openNewMeetingModal('new'));
+        $('btn-header-new-meeting')?.addEventListener('click', () => openNewMeetingModal('new'));
 
         window.addEventListener('resize', () => setActiveTab(state.mobileTab));
 
         // Initial Render + async IDB hydration
+        $('meeting-title').value = state.meeting.title || '';
         renderSourceButtons();
         renderEnhanceButtons();
         renderFilterButtons();
@@ -5753,12 +5951,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         setInterval(() => {
           if (state.meeting.segments.length > 0) {
             saveCheckpointNow();
+            if (state.meeting.titleAutoPending && !String(state.meeting.title || '').trim()) {
+              void maybeAutoGenerateTitle(false);
+            }
           }
         }, 20000);
 
         const _origStartSession = startSession;
-        startSession = async function (overrideSource) {
-          await _origStartSession(overrideSource);
+        startSession = async function (overrideSource, opts) {
+          await _origStartSession(overrideSource, opts);
           if (state.isRecording) {
             void requestWakeLock();
           }
