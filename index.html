@@ -3799,6 +3799,27 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         }
 
+        let editingHistoryId = null;
+
+        function renameHistoryRecord(historyId, newTitleRaw) {
+          const rec = state.history.find((h) => h.id === historyId);
+          if (!rec) return;
+          const nextTitle = String(newTitleRaw || '').trim();
+          if (!nextTitle) {
+            showNotice('會議名稱不能空白。', true);
+            return;
+          }
+          rec.title = nextTitle;
+          if (state.meeting && state.meeting.id === historyId) {
+            state.meeting.title = nextTitle;
+            $('meeting-title').value = nextTitle;
+          }
+          editingHistoryId = null;
+          saveState();
+          renderExportPanel();
+          showNotice(`已將歷史會議改名為「${nextTitle}」！`);
+        }
+
         function renderExportPanel() {
           const box = $('audio-player-box');
           if (state.audioUrl && state.audioBlob) {
@@ -3825,21 +3846,37 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             $('history-list').textContent = '尚無歷史紀錄（結束會議後會自動保存）。';
           } else {
             $('history-list').innerHTML = state.history
-              .map(
-                (h) => `
-                <div data-load-history="${h.id}" class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 cursor-pointer hover:border-[var(--primary)]">
-                  <div class="min-w-0">
-                    <div class="font-semibold text-[var(--foreground)] truncate">${escHtml(h.title)}</div>
-                    <div class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(h.durationMs)} · ${h.segments.length} 則發言</div>
-                  </div>
-                  <button type="button" data-del-history="${h.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">刪除</button>
-                </div>`
-              )
+              .map((h) => {
+                if (editingHistoryId === h.id) {
+                  return `
+                    <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--primary)] space-y-2">
+                      <input type="text" data-history-title-input="${h.id}" value="${escHtml(h.title)}" placeholder="輸入新的會議名稱" class="w-full px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(h.durationMs)} · ${h.segments.length} 則發言</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button type="button" data-save-history-title="${h.id}" class="px-2 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">儲存</button>
+                          <button type="button" data-cancel-history-title="${h.id}" class="px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer">取消</button>
+                        </div>
+                      </div>
+                    </div>`;
+                }
+                return `
+                  <div data-load-history="${h.id}" class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 cursor-pointer hover:border-[var(--primary)]">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-[var(--foreground)] truncate">${escHtml(h.title)}</div>
+                      <div class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(h.durationMs)} · ${h.segments.length} 則發言</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button type="button" data-rename-history="${h.id}" class="text-xs text-[var(--link)] hover:opacity-90 cursor-pointer" title="修改會議名稱">改名</button>
+                      <button type="button" data-del-history="${h.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">刪除</button>
+                    </div>
+                  </div>`;
+              })
               .join('');
 
             $('history-list').querySelectorAll('[data-load-history]').forEach((el) => {
               el.addEventListener('click', (e) => {
-                if (e.target.dataset.delHistory) return;
+                if (e.target.closest('[data-del-history],[data-rename-history]')) return;
                 const rec = state.history.find((h) => h.id === el.dataset.loadHistory);
                 if (!rec || state.isRecording) return;
                 state.meeting = structuredClone(rec);
@@ -3856,9 +3893,53 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               });
             });
 
+            $('history-list').querySelectorAll('[data-rename-history]').forEach((btn) => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                editingHistoryId = btn.dataset.renameHistory;
+                renderExportPanel();
+                const inp = $('history-list').querySelector(`[data-history-title-input="${editingHistoryId}"]`);
+                if (inp) {
+                  inp.focus();
+                  inp.select();
+                }
+              });
+            });
+
+            $('history-list').querySelectorAll('[data-save-history-title]').forEach((btn) => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.dataset.saveHistoryTitle;
+                const inp = $('history-list').querySelector(`[data-history-title-input="${id}"]`);
+                renameHistoryRecord(id, inp ? inp.value : '');
+              });
+            });
+
+            $('history-list').querySelectorAll('[data-cancel-history-title]').forEach((btn) => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                editingHistoryId = null;
+                renderExportPanel();
+              });
+            });
+
+            $('history-list').querySelectorAll('[data-history-title-input]').forEach((inp) => {
+              inp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.isComposing) {
+                  e.preventDefault();
+                  renameHistoryRecord(inp.dataset.historyTitleInput, inp.value);
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
+                  editingHistoryId = null;
+                  renderExportPanel();
+                }
+              });
+            });
+
             $('history-list').querySelectorAll('[data-del-history]').forEach((btn) => {
               btn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (editingHistoryId === btn.dataset.delHistory) editingHistoryId = null;
                 state.history = state.history.filter((h) => h.id !== btn.dataset.delHistory);
                 saveState();
                 renderExportPanel();
@@ -3961,7 +4042,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         // ---------- Event Bindings ----------
-        $('meeting-title').addEventListener('input', (e) => { state.meeting.title = e.target.value; });
+        $('meeting-title').addEventListener('input', (e) => {
+          state.meeting.title = e.target.value;
+          const trimmed = e.target.value.trim();
+          const histRec = state.history.find((h) => h.id === state.meeting.id);
+          if (histRec && trimmed) {
+            histRec.title = trimmed;
+            saveState();
+            if (editingHistoryId !== histRec.id) renderExportPanel();
+          }
+        });
         $('notice-close').addEventListener('click', () => $('notice-banner').classList.add('hidden'));
 
         document.querySelectorAll('.source-btn').forEach((btn) => {
