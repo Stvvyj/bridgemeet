@@ -49,7 +49,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-base{font-size:1rem;line-height:1.5rem}
 .font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
 .leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.tabular-nums{font-variant-numeric:tabular-nums}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.underline{text-decoration:underline}.line-through{text-decoration:line-through}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.break-words{overflow-wrap:break-word}.underline{text-decoration:underline}.line-through{text-decoration:line-through}
 .bg-transparent{background-color:transparent}.bg-black\/60{background-color:rgba(0,0,0,.6)}
 .bg-\[var\(--background\)\]{background-color:var(--background)}.bg-\[var\(--content\)\]{background-color:var(--content)}.bg-\[var\(--card\)\]{background-color:var(--card)}.bg-\[var\(--sidebar\)\]{background-color:var(--sidebar)}.bg-\[var\(--primary\)\]{background-color:var(--primary)}.bg-\[var\(--secondary\)\]{background-color:var(--secondary)}.bg-\[var\(--border\)\]{background-color:var(--border)}.bg-\[var\(--muted-foreground\)\]{background-color:var(--muted-foreground)}.bg-\[var\(--success\)\]{background-color:var(--success)}.bg-\[var\(--error\)\]{background-color:var(--error)}.bg-\[var\(--chart-1\)\]{background-color:var(--chart-1)}.bg-\[var\(--warning\)\]\/20{background-color:rgba(229,169,60,.2)}
 .text-white{color:#fff}.text-\[var\(--foreground\)\]{color:var(--foreground)}.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}.text-\[var\(--primary\)\]{color:var(--primary)}.text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}.text-\[var\(--secondary-foreground\)\]{color:var(--secondary-foreground)}.text-\[var\(--link\)\]{color:var(--link)}.text-\[var\(--success\)\]{color:var(--success)}.text-\[var\(--error\)\]{color:var(--error)}.text-\[var\(--warning\)\]{color:var(--warning)}
@@ -470,17 +470,57 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             </div>
           </div>
 
-          <!-- Tab 1: AI Insights & Action Items -->
+          <!-- Tab 1: AI Minutes, Custom Prompt Templates & Department Action Items -->
           <div id="tab-insights" class="space-y-3 hidden">
-            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-3">
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2.5">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="minutes-template-select" data-i18n="minutesTplLabel" class="text-xs font-semibold text-[var(--foreground)]">會議紀錄範本（Prompt）</label>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-toggle-attendees" type="button" data-i18n="btnToggleAttendees" class="px-2 py-0.5 rounded-md bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)] text-xs cursor-pointer">👥 與會部門</button>
+                    <button id="btn-toggle-prompt-editor" type="button" data-i18n="btnEditPrompt" class="px-2 py-0.5 rounded-md bg-[var(--content)] text-[var(--link)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">✏️ 編輯</button>
+                  </div>
+                </div>
+                <select id="minutes-template-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></select>
+              </div>
+
+              <!-- Collapsible Attendee -> Department Mapping -->
+              <div id="attendee-depts-wrap" class="hidden p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-i18n="attendeeDeptsHeading" class="text-xs font-semibold text-[var(--foreground)]">👥 與會者與部門對照（選填・待辦將依部門歸類）</span>
+                </div>
+                <div id="attendee-depts-list" class="space-y-1.5 text-xs"></div>
+              </div>
+
+              <!-- Collapsible Custom Prompt Editor -->
+              <div id="minutes-prompt-editor" class="hidden p-2.5 rounded-lg bg-[var(--content)] border border-[var(--primary)] space-y-2">
+                <div class="space-y-1">
+                  <label for="minutes-prompt-name" data-i18n="promptNameLabel" class="text-xs font-semibold text-[var(--foreground)] block">範本名稱</label>
+                  <input id="minutes-prompt-name" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                </div>
+                <div class="space-y-1">
+                  <label for="minutes-prompt-text" data-i18n="promptTextLabel" class="text-xs font-semibold text-[var(--foreground)] block">AI 會議紀錄指令（可自由客製欄位、語氣與歸類規則）</label>
+                  <textarea id="minutes-prompt-text" rows="5" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] leading-relaxed focus:outline-none focus:border-[var(--primary)]"></textarea>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button id="btn-save-prompt-tpl" type="button" data-i18n="btnSavePrompt" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">儲存變更</button>
+                  <button id="btn-save-as-prompt-tpl" type="button" data-i18n="btnSaveAsPrompt" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">另存新範本</button>
+                  <button id="btn-reset-prompt-tpl" type="button" data-i18n="btnResetPrompt" class="hidden px-2.5 py-1 rounded-md bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] text-xs cursor-pointer">還原預設</button>
+                  <button id="btn-delete-prompt-tpl" type="button" data-i18n="btnDeletePrompt" class="hidden px-2.5 py-1 rounded-md bg-[var(--card)] text-[var(--error)] border border-[var(--border)] text-xs cursor-pointer">刪除範本</button>
+                </div>
+              </div>
+
               <div class="grid grid-cols-2 gap-2">
                 <button id="btn-generate-summary" type="button" data-i18n="btnGenerateSummary" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
-                  生成重點摘要
+                  生成會議紀錄
                 </button>
                 <button id="btn-copy-summary" type="button" data-i18n="btnCopySummary" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
-                  複製重點摘要
+                  複製會議紀錄
                 </button>
               </div>
+              <button id="btn-export-docx-insights" type="button" data-i18n="btnExportDocx" class="w-full py-2 rounded-lg bg-[var(--content)] text-[var(--link)] border border-[var(--primary)] text-xs font-semibold cursor-pointer hover:bg-[var(--secondary)]">
+                📄 匯出正式 Word 會議紀錄 (.docx)
+              </button>
             </div>
 
             <div id="summary-container" class="space-y-2.5"></div>
@@ -565,16 +605,46 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           <!-- Tab 3: Audio Recording & Export -->
           <div id="tab-export" class="space-y-3 hidden">
+            <div id="ios-export-reminder" class="hidden bg-[var(--card)] border border-[var(--warning)] rounded-xl p-3.5 space-y-1.5 text-xs">
+              <div data-i18n="iosReminderTitle" class="font-bold text-[var(--warning)]">📱 iPhone / iPad 散會立即備份提醒</div>
+              <p data-i18n="iosReminderDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">Safari 若超過 7 天未開啟可能會自動清除本機資料。建議散會後立即點擊下方「📤 分享／存至個人雲端」，存入 iCloud Drive、Google Drive 或「檔案」App。</p>
+            </div>
+
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
               <div data-i18n="exportAudioHeading" class="text-xs font-semibold">會議錄音檔</div>
               <div id="audio-player-box" class="text-xs text-[var(--muted-foreground)] leading-relaxed">使用「麥克風收音」或「雙軌」結束錄音後，完整音檔會顯示於此供回放與下載。</div>
             </div>
 
+            <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 space-y-2.5">
+              <div data-i18n="exportDocxHeading" class="text-xs font-semibold text-[var(--foreground)]">正式 Word 會議紀錄 (.docx)</div>
+              <p data-i18n="exportDocxDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0">純前端離線產出標準 Microsoft Word 檔案，包含會議基本資訊表、分議題重點、決議、依部門歸類待辦表格，並可附錄完整原語言逐字稿。</p>
+              <label class="flex items-center gap-2 cursor-pointer text-xs text-[var(--foreground)]">
+                <input id="chk-docx-appendix" type="checkbox" checked class="accent-[var(--primary)]">
+                <span data-i18n="chkDocxAppendix">附錄完整原語言逐字稿（依時間正序）</span>
+              </label>
+              <button id="btn-export-docx" type="button" data-i18n="btnExportDocx" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+                📄 匯出正式 Word 會議紀錄 (.docx)
+              </button>
+            </div>
+
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
               <div data-i18n="exportTxtHeading" class="text-xs font-semibold">匯出原語言逐字稿（依時間正序）</div>
-              <button id="btn-export-txt" type="button" data-i18n="btnExportTxt" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+              <button id="btn-export-txt" type="button" data-i18n="btnExportTxt" class="w-full py-2.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
                 ⬇ 匯出並複製原語言逐字稿 (.txt)
               </button>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
+              <div data-i18n="exportCloudHeading" class="text-xs font-semibold">雲端同步資料夾與系統原生分享</div>
+              <p data-i18n="exportCloudDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0">電腦可直接一次存進本機 OneDrive / Google Drive / iCloud 同步資料夾；手機可呼叫系統原生分享選單存入個人雲端或傳送給同事。</p>
+              <div class="space-y-2">
+                <button id="btn-export-folder" type="button" data-i18n="btnExportFolder" class="hidden w-full py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+                  📁 一鍵存到本機同步資料夾（Word＋逐字稿＋錄音）
+                </button>
+                <button id="btn-export-share" type="button" data-i18n="btnExportShare" class="w-full py-2 rounded-lg bg-[var(--content)] text-[var(--link)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+                  📤 分享／存至個人雲端（Word / 逐字稿）
+                </button>
+              </div>
             </div>
           </div>
         </aside>
@@ -852,6 +922,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   一鍵匯入設定檔
                 </button>
               </div>
+            </div>
+
+            <!-- Android App Dual-Layer OTA Card (Only shown inside LingoSpan Android APK) -->
+            <div id="android-ota-card" class="hidden p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span data-i18n="androidOtaHeading" class="font-semibold text-xs text-[var(--foreground)]">📲 Android App OTA 自動更新</span>
+                <span id="android-ota-version" class="font-mono text-xs text-[var(--link)]"></span>
+              </div>
+              <p data-i18n="androidOtaDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
+                支援「網頁熱更新（免重裝）」與「APK 殼層自動更新」。每次開啟 App 會自動於背景檢查最新版本。
+              </p>
+              <button id="btn-android-check-ota" type="button" data-i18n="btnAndroidCheckOta" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+                🔄 立即檢查 OTA 更新
+              </button>
             </div>
           </div>
 
@@ -1477,6 +1561,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           targetLang: 'zh-TW',
           translationMode: 'one-way',
           disabledGlossaryCats: [],
+          minutesTemplateId: 'enterprise',
+          customMinutesTemplates: [],
+          minutesTemplateOverrides: {},
           hideGuideAuto: false,
           uiLang: 'zh',
           pauseMs: 1100,
@@ -1519,6 +1606,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         initialCfgLoaded.direction = initialCfgLoaded.translationMode === 'two-way' ? 'auto-bilingual' : 'en-to-zh';
         if (!Array.isArray(initialCfgLoaded.disabledGlossaryCats)) {
           initialCfgLoaded.disabledGlossaryCats = [];
+        }
+        if (!initialCfgLoaded.minutesTemplateId || typeof initialCfgLoaded.minutesTemplateId !== 'string') {
+          initialCfgLoaded.minutesTemplateId = 'enterprise';
+        }
+        if (!Array.isArray(initialCfgLoaded.customMinutesTemplates)) {
+          initialCfgLoaded.customMinutesTemplates = [];
+        }
+        if (!initialCfgLoaded.minutesTemplateOverrides || typeof initialCfgLoaded.minutesTemplateOverrides !== 'object') {
+          initialCfgLoaded.minutesTemplateOverrides = {};
         }
 
         const initialSessionSecrets = readSessionSecrets();
@@ -1930,6 +2026,34 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             guideSampleCsvDownloaded: '📥 已下載範例術語表 lingospan-glossary-sample.csv！可用 Excel 編輯後到「術語表」一鍵匯入。',
             btnGuideDontShow: '不再自動顯示',
             btnGuideDone: '我知道了，開始使用',
+            androidOtaHeading: '📲 Android App OTA 自動更新',
+            androidOtaDesc: '支援「網頁熱更新（免重裝）」與「APK 殼層自動更新」。每次開啟 App 會自動於背景檢查最新版本。',
+            btnAndroidCheckOta: '🔄 立即檢查 OTA 更新',
+            minutesTplLabel: '會議紀錄範本（Prompt）',
+            btnToggleAttendees: '👥 與會部門',
+            btnEditPrompt: '✏️ 編輯',
+            attendeeDeptsHeading: '👥 與會者與部門對照（選填・待辦將依部門歸類）',
+            attendeeDeptsEmpty: '尚無發言者紀錄，開始錄音或上傳音檔後可為各發言者標註所屬部門。',
+            attendeeDeptPh: '輸入部門（例：品保部 QA、研發部）',
+            promptNameLabel: '範本名稱',
+            promptTextLabel: 'AI 會議紀錄指令（可自由客製欄位、語氣與歸類規則）',
+            btnSavePrompt: '儲存變更',
+            btnSaveAsPrompt: '另存新範本',
+            btnResetPrompt: '還原預設',
+            btnDeletePrompt: '刪除範本',
+            btnExportDocx: '📄 匯出正式 Word 會議紀錄 (.docx)',
+            iosReminderTitle: '📱 iPhone / iPad 散會立即備份提醒',
+            iosReminderDesc: 'Safari 若超過 7 天未開啟可能會自動清除本機資料。建議散會後立即點擊下方「📤 分享／存至個人雲端」，存入 iCloud Drive、Google Drive 或「檔案」App。',
+            exportDocxHeading: '正式 Word 會議紀錄 (.docx)',
+            exportDocxDesc: '純前端離線產出標準 Microsoft Word 檔案，包含會議基本資訊表、分議題重點、決議、依部門歸類待辦表格，並可附錄完整原語言逐字稿。',
+            chkDocxAppendix: '附錄完整原語言逐字稿（依時間正序）',
+            exportCloudHeading: '雲端同步資料夾與系統原生分享',
+            exportCloudDesc: '電腦可直接一次存進本機 OneDrive / Google Drive / iCloud 同步資料夾；手機可呼叫系統原生分享選單存入個人雲端或傳送給同事。',
+            btnExportFolder: '📁 一鍵存到本機同步資料夾（Word＋逐字稿＋錄音）',
+            btnExportShare: '📤 分享／存至個人雲端（Word / 逐字稿）',
+            summaryMetaHeading: '📋 會議基本資訊',
+            summaryTopicsHeading: '🗂 分議題討論重點',
+            summaryDeptUnassigned: '未指派部門',
           },
           en: {
             pageTitle: 'LingoSpan: Live AI Interpreter & Transcription',
@@ -2288,6 +2412,34 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             guideSampleCsvDownloaded: '📥 Downloaded lingospan-glossary-sample.csv! Edit in Excel and import in the Glossary tab.',
             btnGuideDontShow: "Don't Show Again",
             btnGuideDone: "Got It, Let's Start",
+            androidOtaHeading: '📲 Android App OTA Auto-Update',
+            androidOtaDesc: 'Supports both instant Web OTA hot-updates (no reinstall) and native APK auto-upgrades. Checks automatically in background on launch.',
+            btnAndroidCheckOta: '🔄 Check for OTA Updates Now',
+            minutesTplLabel: 'Minutes Template (Prompt)',
+            btnToggleAttendees: '👥 Departments',
+            btnEditPrompt: '✏️ Edit',
+            attendeeDeptsHeading: '👥 Attendee Department Mapping (Optional · Groups Action Items)',
+            attendeeDeptsEmpty: 'No speakers yet. Once recording or upload starts, assign departments to each speaker here.',
+            attendeeDeptPh: 'Department (e.g., QA, R&D, Sales)',
+            promptNameLabel: 'Template Name',
+            promptTextLabel: 'AI Minutes Instructions (Customize sections, tone & grouping rules)',
+            btnSavePrompt: 'Save Changes',
+            btnSaveAsPrompt: 'Save as New',
+            btnResetPrompt: 'Reset Default',
+            btnDeletePrompt: 'Delete',
+            btnExportDocx: '📄 Export Formal Word Minutes (.docx)',
+            iosReminderTitle: '📱 iPhone / iPad Post-Meeting Backup Reminder',
+            iosReminderDesc: 'iOS Safari may purge local data after 7 days of inactivity. Tap "📤 Share / Save to Cloud" below right after your meeting to save into iCloud Drive, Google Drive, or Files.',
+            exportDocxHeading: 'Formal Word Meeting Minutes (.docx)',
+            exportDocxDesc: 'Pure offline Microsoft Word export with metadata table, topic notes, key decisions, department-grouped action table, and optional chronological transcript appendix.',
+            chkDocxAppendix: 'Include chronological original-language transcript appendix',
+            exportCloudHeading: 'Local Sync Folder & Native Share',
+            exportCloudDesc: 'Desktop can save Word + transcript + audio directly into a local OneDrive / Google Drive / iCloud folder; mobile opens the native Share sheet.',
+            btnExportFolder: '📁 Save All to Local Sync Folder (Word + TXT + Audio)',
+            btnExportShare: '📤 Share / Save to Cloud (Word / Transcript)',
+            summaryMetaHeading: '📋 Meeting Details',
+            summaryTopicsHeading: '🗂 Discussion by Topic',
+            summaryDeptUnassigned: 'General / Unassigned',
           },
         };
 
@@ -2350,6 +2502,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
           if (typeof renderQuickTransModeButton === 'function') renderQuickTransModeButton();
           if (typeof renderComposerModeUI === 'function') renderComposerModeUI();
+          if (typeof renderMinutesTemplateSelect === 'function') renderMinutesTemplateSelect();
+          if (typeof renderAttendeeDeptsUI === 'function') renderAttendeeDeptsUI();
           if (typeof renderGuidePlatform === 'function' && $('guide-modal') && !$('guide-modal').classList.contains('hidden')) {
             renderGuidePlatform(activeGuideOs);
           }
@@ -3003,9 +3157,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             titlePrompted: Boolean(opts.prompted || clean),
             autoTitleTried: false,
             startedAt: new Date().toISOString(),
+            endedAt: '',
             durationMs: 0,
             segments: [],
             speakerNames: {},
+            attendeeDepts: {},
             summary: null,
           };
         }
@@ -4191,68 +4347,283 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return parseJsonSafe(raw).translation || '';
         }
 
+        const DEFAULT_MINUTES_TEMPLATES = [
+          {
+            id: 'enterprise',
+            builtIn: true,
+            outputType: 'structured',
+            nameZh: '🏢 企業標準會議紀錄（含部門歸類待辦）',
+            nameEn: '🏢 Standard Enterprise Minutes (Dept-Grouped Actions)',
+            prompt:
+              '你是企業資深會議紀錄幕僚。請根據會議逐字稿與與會者資訊，整理成可直接寄給主管與跨部門同事的正式會議紀錄：\n' +
+              '1. 簡明提煉「核心重點摘要」（executiveSummary，3–5 點）。\n' +
+              '2. 依討論脈絡將內容整理為「分議題討論重點」（topicSections，每個議題含 topic 標題與 bullets 條列重點，保留關鍵數據、規格、型號與法規名稱）。\n' +
+              '3. 明確列出「結論與決議事項」（keyDecisions）。\n' +
+              '4. 列出所有「待辦事項」（actionItems），務必依「與會者部門對照」或對話脈絡填入 department（所屬部門，如無明確部門則填「一般／跨部門」）、owner（負責人）、task（具體行動項目）、due（預計期限，無則留空）。\n' +
+              '5. 列出「待釐清問題與風險」（openQuestions）。',
+          },
+          {
+            id: 'tech',
+            builtIn: true,
+            outputType: 'structured',
+            nameZh: '🛠 技術與專案進度追蹤',
+            nameEn: '🛠 Technical & Project Tracking',
+            prompt:
+              '你是技術專案經理（TPM）。請針對技術架構、品質異常、排程與里程碑整理會議紀錄：\n' +
+              '1. executiveSummary：專案目前狀態與關鍵里程碑進度。\n' +
+              '2. topicSections：依模組／系統／議題分組記錄技術決策、根因分析、規格數值與驗證條件。\n' +
+              '3. keyDecisions：已拍板的技術方案、變更管制決議或驗收標準。\n' +
+              '4. actionItems：依部門（department，例如 RD、QA、IT、製造）與負責人（owner）詳列具體交付物（task）與截止日（due）。\n' +
+              '5. openQuestions：技術風險、阻塞點（Blockers）與外部相依事項。',
+          },
+          {
+            id: 'seminar',
+            builtIn: true,
+            outputType: 'structured',
+            nameZh: '🎓 講座／研討會學習筆記',
+            nameEn: '🎓 Seminar / Conference Study Notes',
+            prompt:
+              '你是專業研究分析師。請將這場講座或研討會逐字稿整理成結構化學習筆記：\n' +
+              '1. executiveSummary：講者核心觀點與最重要的 3–5 項洞察。\n' +
+              '2. topicSections：依講題章節整理重點論述、案例數據與實務做法。\n' +
+              '3. keyDecisions：值得導入團隊的關鍵結論或最佳實踐（Best Practices）。\n' +
+              '4. actionItems：建議團隊後續可驗證或落實的行動項目（department 可填相關單位或「自我進修」）。\n' +
+              '5. openQuestions：延伸思考題與待查證資料。',
+          },
+          {
+            id: 'followup-email',
+            builtIn: true,
+            outputType: 'markdown',
+            nameZh: '✉️ 商務 Follow-up Email 草稿',
+            nameEn: '✉️ Business Follow-Up Email Draft',
+            prompt:
+              '你是跨國商務顧問。請根據會議逐字稿撰寫一封專業、禮貌、可直接寄出的會後 Follow-up Email（包含「主旨 Subject」、開場致謝、本次討論重點與共識、雙方後續行動項目與預計時程、結尾禮貌致意）。請將完整信件內容放在 markdownBody 欄位，同時仍可在 actionItems 摘要關鍵待辦以便系統追蹤。',
+          },
+        ];
+
+        function getAllMinutesTemplates() {
+          const overrides = state.cfg.minutesTemplateOverrides || {};
+          const builtIns = DEFAULT_MINUTES_TEMPLATES.map((tpl) => {
+            const ov = overrides[tpl.id];
+            const defaultName = isEn() ? tpl.nameEn : tpl.nameZh;
+            return {
+              ...tpl,
+              name: ov?.name || defaultName,
+              prompt: ov?.prompt || tpl.prompt,
+              isOverridden: Boolean(ov),
+            };
+          });
+          const customs = (Array.isArray(state.cfg.customMinutesTemplates) ? state.cfg.customMinutesTemplates : []).map((c) => ({
+            id: c.id,
+            builtIn: false,
+            outputType: c.outputType || 'structured',
+            name: c.name || (isEn() ? 'Custom Template' : '自訂範本'),
+            prompt: c.prompt || '',
+            isOverridden: false,
+          }));
+          return [...builtIns, ...customs];
+        }
+
+        function getActiveMinutesTemplate() {
+          const all = getAllMinutesTemplates();
+          return all.find((x) => x.id === state.cfg.minutesTemplateId) || all[0];
+        }
+
+        function renderMinutesTemplateSelect() {
+          const sel = $('minutes-template-select');
+          if (!sel) return;
+          const all = getAllMinutesTemplates();
+          const active = getActiveMinutesTemplate();
+          sel.innerHTML = all
+            .map((tpl) => `<option value="${escHtml(tpl.id)}">${escHtml(tpl.name)}${tpl.isOverridden ? ' *' : ''}</option>`)
+            .join('');
+          sel.value = active.id;
+          syncMinutesPromptEditor();
+        }
+
+        function syncMinutesPromptEditor() {
+          const tpl = getActiveMinutesTemplate();
+          if ($('minutes-prompt-name')) $('minutes-prompt-name').value = tpl.name || '';
+          if ($('minutes-prompt-text')) $('minutes-prompt-text').value = tpl.prompt || '';
+          $('btn-delete-prompt-tpl')?.classList.toggle('hidden', Boolean(tpl.builtIn));
+          $('btn-reset-prompt-tpl')?.classList.toggle('hidden', !tpl.builtIn || !tpl.isOverridden);
+        }
+
+        function getMeetingAttendeesWithDepts(m = state.meeting) {
+          const segs = Array.isArray(m?.segments) ? m.segments : [];
+          const depts = m?.attendeeDepts || {};
+          const spkNames = m?.speakerNames || {};
+          const seen = new Map();
+          segs.forEach((s) => {
+            const sid = s.speakerId || (s.role === 'me' ? 'spk-me' : 'spk-1');
+            if (!seen.has(sid)) {
+              const name = m === state.meeting ? getSpeakerDisplayName(sid, s.label) : (spkNames[sid] || s.label || sid);
+              seen.set(sid, { speakerId: sid, name, dept: String(depts[sid] || '').trim() });
+            }
+          });
+          return [...seen.values()];
+        }
+
+        function renderAttendeeDeptsUI() {
+          const box = $('attendee-depts-list');
+          if (!box) return;
+          const attendees = getMeetingAttendeesWithDepts();
+          if (!attendees.length) {
+            box.innerHTML = `<div class="text-[var(--muted-foreground)]">${escHtml(t('attendeeDeptsEmpty'))}</div>`;
+            return;
+          }
+          box.innerHTML = attendees
+            .map(
+              (a) => `
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold shrink-0 truncate" style="max-width: 110px;">${escHtml(a.name)}</span>
+                <input type="text" data-attendee-dept="${escHtml(a.speakerId)}" value="${escHtml(a.dept)}" placeholder="${escHtml(t('attendeeDeptPh'))}" class="flex-1 min-w-0 px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+              </div>`
+            )
+            .join('');
+          box.querySelectorAll('[data-attendee-dept]').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              if (!state.meeting.attendeeDepts || typeof state.meeting.attendeeDepts !== 'object') {
+                state.meeting.attendeeDepts = {};
+              }
+              state.meeting.attendeeDepts[inp.dataset.attendeeDept] = inp.value.trim();
+            });
+          });
+        }
+
+        function buildMeetingMetaInfo(m = state.meeting) {
+          const startDate = m?.startedAt ? new Date(m.startedAt) : new Date();
+          const durMs = m === state.meeting ? (state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs)) : (m?.durationMs || 0);
+          const endDate = m?.endedAt ? new Date(m.endedAt) : new Date(startDate.getTime() + Math.max(0, durMs));
+          const pad = (n) => String(n).padStart(2, '0');
+          const dateStr = `${startDate.getFullYear()}-${pad(startDate.getMonth() + 1)}-${pad(startDate.getDate())}`;
+          const startStr = `${pad(startDate.getHours())}:${pad(startDate.getMinutes())}`;
+          const endStr = `${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`;
+          const attendees = getMeetingAttendeesWithDepts(m);
+          return {
+            title: getEffectiveMeetingTitle(m),
+            date: dateStr,
+            startTime: startStr,
+            endTime: endStr,
+            durationText: fmtTime(durMs),
+            attendees,
+            attendeesText: attendees.length
+              ? attendees.map((a) => (a.dept ? `${a.name}（${a.dept}）` : a.name)).join('、')
+              : (isEn() ? 'N/A' : '未指定'),
+          };
+        }
+
         async function generateSummary() {
           const segs = state.meeting.segments;
           if (!segs.length) {
-            showNotice('目前還沒有逐字稿內容，請先開始錄音或上傳音檔。');
+            showNotice(isEn() ? 'No transcript yet. Start recording or upload audio first.' : '目前還沒有逐字稿內容，請先開始錄音或上傳音檔。');
             return;
           }
 
+          const tpl = getActiveMinutesTemplate();
+          const meta = buildMeetingMetaInfo(state.meeting);
           const btn = $('btn-generate-summary');
           btn.disabled = true;
-          btn.textContent = 'AI 分析中...';
+          btn.textContent = isEn() ? 'AI Analyzing...' : 'AI 分析中...';
 
           try {
             const hasG = Boolean(state.cfg.geminiApiKey.trim());
             if (!hasG) {
               await new Promise((r) => setTimeout(r, 350));
-              state.meeting.summary = buildOfflineSummary(segs);
+              state.meeting.summary = buildOfflineSummary(segs, tpl, meta);
             } else {
               const transcript = segs
-                .map((s, i) => `${i + 1}. [${getSpeakerDisplayName(s.speakerId, s.label)}] ${s.original}${s.translation ? `\n   譯文：${s.translation}` : ''}`)
+                .map((s, i) => {
+                  const sid = s.speakerId || (s.role === 'me' ? 'spk-me' : 'spk-1');
+                  const dept = String(state.meeting.attendeeDepts?.[sid] || '').trim();
+                  const spk = getSpeakerDisplayName(sid, s.label) + (dept ? ` (${dept})` : '');
+                  return `${i + 1}. [${fmtTime(s.timestampMs)}] [${spk}] ${s.original}${s.translation ? `\n   譯文：${s.translation}` : ''}`;
+                })
                 .join('\n');
+
+              const schemaHint =
+                tpl.outputType === 'markdown'
+                  ? '{"executiveSummary":["核心重點"],"markdownBody":"完整結構化正文（純文字／條列格式）","actionItems":[{"department":"所屬部門","owner":"負責人","task":"待辦事項","due":"期限"}]}'
+                  : '{"executiveSummary":["核心重點"],"topicSections":[{"topic":"議題名稱","bullets":["討論重點 1","討論重點 2"]}],"keyDecisions":["決議事項"],"actionItems":[{"department":"所屬部門","owner":"負責人","task":"具體待辦事項","due":"期限"}],"openQuestions":["待釐清問題與風險"]}';
+
+              const langRule = isEn()
+                ? 'Write all summary fields in clear, professional English (keep original proper nouns/terms accurate).'
+                : '嚴格全程使用「台灣繁體中文」（保留專有名詞與英文型號縮寫，嚴禁簡體字）。';
+
               const systemPrompt = [
-                '你是資深跨國商務與製藥產業幕僚。請根據會議逐字稿，嚴格全程使用「台灣繁體中文」（嚴禁任何簡體字）只回傳純 JSON：',
-                '{"executiveSummary":["繁體中文重點"],"keyDecisions":["繁體中文決議"],"actionItems":[{"owner":"負責人","task":"繁體中文待辦事項","due":"期限"}],"openQuestions":["繁體中文待釐清風險"]}',
+                tpl.prompt,
+                langRule,
+                '請只回傳純 JSON（不要包 Markdown code fence），格式如下：',
+                schemaHint,
                 glossaryPromptBlock(),
               ].filter(Boolean).join('\n\n');
 
-              const userPrompt = `會議標題：${getEffectiveMeetingTitle()}\n\n逐字稿：\n${transcript}`;
+              const userPrompt = [
+                `會議名稱：${meta.title}`,
+                `會議日期與時間：${meta.date} ${meta.startTime}–${meta.endTime}（時長 ${meta.durationText}）`,
+                `與會者（含部門）：${meta.attendeesText}`,
+                '',
+                '逐字稿：',
+                transcript,
+              ].join('\n');
+
               const raw = await callGeminiApi({ systemPrompt, userParts: [{ text: userPrompt }], jsonMode: true });
               const parsed = parseJsonSafe(raw);
+              const defaultDept = t('summaryDeptUnassigned');
               state.meeting.summary = {
-                executiveSummary: parsed.executiveSummary || [],
-                keyDecisions: parsed.keyDecisions || [],
-                actionItems: (parsed.actionItems || []).map((a, idx) => ({
+                templateId: tpl.id,
+                templateName: tpl.name,
+                outputType: tpl.outputType || 'structured',
+                meta,
+                executiveSummary: Array.isArray(parsed.executiveSummary) ? parsed.executiveSummary : [],
+                topicSections: Array.isArray(parsed.topicSections)
+                  ? parsed.topicSections
+                      .filter((ts) => ts && (ts.topic || (Array.isArray(ts.bullets) && ts.bullets.length)))
+                      .map((ts) => ({
+                        topic: String(ts.topic || '').trim(),
+                        bullets: Array.isArray(ts.bullets) ? ts.bullets.map((b) => String(b || '').trim()).filter(Boolean) : [],
+                      }))
+                  : [],
+                keyDecisions: Array.isArray(parsed.keyDecisions) ? parsed.keyDecisions : [],
+                actionItems: (Array.isArray(parsed.actionItems) ? parsed.actionItems : []).map((a, idx) => ({
                   id: 'ai-' + Date.now() + '-' + idx,
-                  owner: a.owner || '待指派',
-                  task: a.task || '',
-                  due: a.due || '',
+                  department: String(a.department || '').trim() || defaultDept,
+                  owner: String(a.owner || '').trim() || (isEn() ? 'TBD' : '待指派'),
+                  task: String(a.task || '').trim(),
+                  due: String(a.due || '').trim(),
                   completed: false,
-                })),
-                openQuestions: parsed.openQuestions || [],
+                })).filter((a) => a.task),
+                openQuestions: Array.isArray(parsed.openQuestions) ? parsed.openQuestions : [],
+                markdownBody: typeof parsed.markdownBody === 'string' ? parsed.markdownBody.trim() : '',
                 generatedAt: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
                 engine: `Gemini (${state.cfg.geminiModel})`,
               };
             }
+            saveState();
             renderSummary();
-            showNotice('AI 會議重點與待辦事項已更新！');
+            showNotice(isEn() ? 'AI meeting minutes updated!' : '正式 AI 會議紀錄與部門待辦清單已更新！');
           } catch (err) {
-            showNotice('摘要生成失敗：' + (err.message || err), true);
+            showNotice((isEn() ? 'Minutes generation failed: ' : '會議紀錄生成失敗：') + (err.message || err), true);
           } finally {
             btn.disabled = false;
-            btn.textContent = state.meeting.summary ? '更新摘要' : '生成重點摘要';
+            btn.textContent = state.meeting.summary ? t('btnUpdateSummary') : t('btnGenerateSummary');
           }
         }
 
-        function buildOfflineSummary(segs) {
+        function buildOfflineSummary(segs, tpl = getActiveMinutesTemplate(), meta = buildMeetingMetaInfo(state.meeting)) {
           return {
+            templateId: tpl?.id || 'enterprise',
+            templateName: tpl?.name || '本機基礎歸納',
+            outputType: 'structured',
+            meta,
             executiveSummary: segs.slice(-4).map((s) => `${getSpeakerDisplayName(s.speakerId, s.label)}：${s.translation || s.original}`),
-            keyDecisions: ['填入 Gemini API Key 後將自動提煉完整商務決議。'],
+            topicSections: [],
+            keyDecisions: [isEn() ? 'Add a Gemini API Key to automatically extract full enterprise decisions & department action items.' : '填入 Gemini API Key 後將自動提煉分議題重點、決議與依部門歸類之待辦事項。'],
             actionItems: [],
             openQuestions: [],
+            markdownBody: '',
             generatedAt: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
-            engine: '本機基礎歸納',
+            engine: isEn() ? 'Offline Basic Summary' : '本機基礎歸納',
           };
         }
 
@@ -7068,6 +7439,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
 
           state.meeting.durationMs = state.elapsedMs;
+          state.meeting.endedAt = new Date().toISOString();
           if (state.meeting.segments.length > 0) {
             if (state.meeting.titleAutoPending && !String(state.meeting.title || '').trim()) {
               await maybeAutoGenerateTitle(true);
@@ -7083,18 +7455,25 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           updateHeaderState();
           renderExportPanel();
           updateRediarizeButtonState();
+          if (typeof updateIosExportReminderUI === 'function') updateIosExportReminderUI();
           if (failedAudioRecoveryQueue.length > 0 && navigator.onLine !== false) {
             retryFailedAudioRecoveryQueue();
           }
           const remainingChunks = audioChunkQueue.length + (audioQueueRunning ? 1 : 0) + failedAudioRecoveryQueue.length;
           if (remainingChunks > 0) {
             showNotice(`錄音已停止；背景仍有 ${remainingChunks} 段暫存語音正在自動補轉譯，請稍候幾秒勿關閉視窗（完成後會自動保存）。`);
+          } else if (typeof isIosSafariBrowser === 'function' && isIosSafariBrowser() && state.meeting.segments.length > 0) {
+            showNotice(
+              isEn()
+                ? 'Meeting ended! On iPhone/iPad Safari, please open the Export tab and tap "Share / Save to Cloud" so Safari 7-day cleanup never removes your record.'
+                : '會議已結束！iPhone / iPad Safari 超過 7 天未開啟可能會清除本機暫存，建議立即切到「匯出」分頁點「📤 分享／存至個人雲端」存入 iCloud 或 Google Drive。'
+            );
           } else {
             showNotice(
               blob
                 ? (isEn()
-                    ? 'Meeting ended & full recording saved locally! Click "✨ Full Re-Transcribe" for 100% lossless global-diarized transcript, or download .txt directly.'
-                    : '會議已結束並安全保存完整錄音檔！可點上方「✨ 散會精轉正式版」用 Soniox Async／Gemini 零漏句重轉（語者分離更準），或直接下載逐字稿。')
+                    ? 'Meeting ended & full recording saved locally! Click "✨ Full Re-Transcribe" for 100% lossless global-diarized transcript, or download .txt / .docx directly.'
+                    : '會議已結束並安全保存完整錄音檔！可點上方「✨ 散會精轉正式版」用 Soniox Async／Gemini 零漏句重轉（語者分離更準），或直接匯出 Word / 逐字稿。')
                 : (isEn() ? 'Meeting ended & transcript saved.' : '會議已結束並保存逐字稿紀錄。')
             );
           }
@@ -7184,26 +7563,61 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           showNotice(`已下載原語言逐字稿「${filename}」（共 ${state.meeting.segments.length} 則發言，依時間正序）！`);
         }
 
-        function buildSummaryTxt() {
-          const m = state.meeting;
+        function groupActionItemsByDepartment(items) {
+          const fallback = t('summaryDeptUnassigned');
+          const groups = new Map();
+          (Array.isArray(items) ? items : []).forEach((item) => {
+            const dept = String(item?.department || '').trim() || fallback;
+            if (!groups.has(dept)) groups.set(dept, []);
+            groups.get(dept).push(item);
+          });
+          return [...groups.entries()];
+        }
+
+        function buildSummaryTxt(targetMeeting = null) {
+          const m = targetMeeting || state.meeting;
           const sum = m.summary;
           if (!sum) return '';
-          const lines = [`# ${getEffectiveMeetingTitle(m)} — AI 重點摘要`, ''];
+          const meta = sum.meta || buildMeetingMetaInfo(m);
+          const lines = [
+            `# ${meta.title} — 會議紀錄`,
+            `日期時間：${meta.date} ${meta.startTime}–${meta.endTime}（時長 ${meta.durationText}）`,
+            `與會人員：${meta.attendeesText}`,
+            sum.templateName ? `使用範本：${sum.templateName}` : '',
+            '',
+          ].filter((l, idx) => idx < 4 ? l !== '' : true);
+
           if ((sum.executiveSummary || []).length) {
-            lines.push('【核心重點】');
+            lines.push('【核心重點摘要】');
             sum.executiveSummary.forEach((p) => lines.push(`- ${p}`));
             lines.push('');
           }
+          if (sum.markdownBody) {
+            lines.push('【正式內容】');
+            lines.push(sum.markdownBody);
+            lines.push('');
+          }
+          if ((sum.topicSections || []).length) {
+            lines.push('【分議題討論重點】');
+            sum.topicSections.forEach((ts, idx) => {
+              lines.push(`${idx + 1}. ${ts.topic || '討論議題'}`);
+              (ts.bullets || []).forEach((b) => lines.push(`   - ${b}`));
+            });
+            lines.push('');
+          }
           if ((sum.keyDecisions || []).length) {
-            lines.push('【已達成決議】');
+            lines.push('【結論與決議事項】');
             sum.keyDecisions.forEach((d) => lines.push(`- ${d}`));
             lines.push('');
           }
           if ((sum.actionItems || []).length) {
-            lines.push('【待辦事項】');
-            sum.actionItems.forEach((a) =>
-              lines.push(`- [${a.completed ? '已完成' : '待辦'}] ${a.owner}：${a.task}${a.due ? `（期限：${a.due}）` : ''}`)
-            );
+            lines.push('【依部門歸類之待辦事項】');
+            groupActionItemsByDepartment(sum.actionItems).forEach(([dept, items]) => {
+              lines.push(`▸ ${dept}`);
+              items.forEach((a) =>
+                lines.push(`  - [${a.completed ? '已完成' : '待辦'}] ${a.owner}：${a.task}${a.due ? `（期限：${a.due}）` : ''}`)
+              );
+            });
             lines.push('');
           }
           if ((sum.openQuestions || []).length) {
@@ -7214,8 +7628,452 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return lines.join('\n').trim() + '\n';
         }
 
+        // ---------- Zero-CDN Pure-JS OOXML Word (.docx) Generator ----------
+        const CRC32_TABLE = (() => {
+          const tbl = new Uint32Array(256);
+          for (let n = 0; n < 256; n++) {
+            let c = n;
+            for (let k = 0; k < 8; k++) {
+              c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+            }
+            tbl[n] = c >>> 0;
+          }
+          return tbl;
+        })();
+
+        function crc32Bytes(u8) {
+          let c = 0xffffffff;
+          for (let i = 0; i < u8.length; i++) {
+            c = CRC32_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+          }
+          return (c ^ 0xffffffff) >>> 0;
+        }
+
+        function buildStoredZipBlob(entries, mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+          const enc = new TextEncoder();
+          const localParts = [];
+          const centralParts = [];
+          let offset = 0;
+          const now = new Date();
+          const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+          const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+          entries.forEach((entry) => {
+            const nameBytes = enc.encode(entry.name);
+            const dataBytes = entry.data instanceof Uint8Array ? entry.data : enc.encode(String(entry.data || ''));
+            const crc = crc32Bytes(dataBytes);
+            const size = dataBytes.length;
+
+            const lfh = new Uint8Array(30 + nameBytes.length);
+            const lv = new DataView(lfh.buffer);
+            lv.setUint32(0, 0x04034b50, true);
+            lv.setUint16(4, 20, true);
+            lv.setUint16(6, 0x0800, true); // UTF-8 filename
+            lv.setUint16(8, 0, true);      // Stored (no compression)
+            lv.setUint16(10, dosTime, true);
+            lv.setUint16(12, dosDate, true);
+            lv.setUint32(14, crc, true);
+            lv.setUint32(18, size, true);
+            lv.setUint32(22, size, true);
+            lv.setUint16(26, nameBytes.length, true);
+            lv.setUint16(28, 0, true);
+            lfh.set(nameBytes, 30);
+
+            localParts.push(lfh, dataBytes);
+
+            const cdh = new Uint8Array(46 + nameBytes.length);
+            const cv = new DataView(cdh.buffer);
+            cv.setUint32(0, 0x02014b50, true);
+            cv.setUint16(4, 20, true);
+            cv.setUint16(6, 20, true);
+            cv.setUint16(8, 0x0800, true);
+            cv.setUint16(10, 0, true);
+            cv.setUint16(12, dosTime, true);
+            cv.setUint16(14, dosDate, true);
+            cv.setUint32(16, crc, true);
+            cv.setUint32(20, size, true);
+            cv.setUint32(24, size, true);
+            cv.setUint16(28, nameBytes.length, true);
+            cv.setUint16(30, 0, true);
+            cv.setUint16(32, 0, true);
+            cv.setUint16(34, 0, true);
+            cv.setUint16(36, 0, true);
+            cv.setUint32(38, 0, true);
+            cv.setUint32(42, offset, true);
+            cdh.set(nameBytes, 46);
+            centralParts.push(cdh);
+
+            offset += lfh.length + size;
+          });
+
+          const cdOffset = offset;
+          const cdSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+          const eocd = new Uint8Array(22);
+          const ev = new DataView(eocd.buffer);
+          ev.setUint32(0, 0x06054b50, true);
+          ev.setUint16(4, 0, true);
+          ev.setUint16(6, 0, true);
+          ev.setUint16(8, entries.length, true);
+          ev.setUint16(10, entries.length, true);
+          ev.setUint32(12, cdSize, true);
+          ev.setUint32(16, cdOffset, true);
+          ev.setUint16(20, 0, true);
+
+          return new Blob([...localParts, ...centralParts, eocd], { type: mimeType });
+        }
+
+        function xmlEsc(str) {
+          return String(str ?? '')
+            .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+        }
+
+        function buildMinutesDocxBlob(targetMeeting = null, includeTranscriptAppendix = true) {
+          const m = targetMeeting || state.meeting;
+          const sum = m.summary || null;
+          const meta = sum?.meta || buildMeetingMetaInfo(m);
+          const spkNames = m.speakerNames || {};
+
+          const wRun = (text, opts = {}) => {
+            const rPr = [
+              '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft JhengHei"/>',
+              opts.bold ? '<w:b/>' : '',
+              opts.color ? `<w:color w:val="${opts.color}"/>` : '',
+              opts.size ? `<w:sz w:val="${opts.size}"/><w:szCs w:val="${opts.size}"/>` : '',
+            ].filter(Boolean).join('');
+            const lines = String(text ?? '').split(/\r?\n/);
+            const inner = lines.map((ln, i) => `${i > 0 ? '<w:br/>' : ''}<w:t xml:space="preserve">${xmlEsc(ln)}</w:t>`).join('');
+            return `<w:r><w:rPr>${rPr}</w:rPr>${inner}</w:r>`;
+          };
+
+          const wPara = (runsHtml, opts = {}) => {
+            const spBefore = opts.before ?? 40;
+            const spAfter = opts.after ?? 100;
+            const indent = opts.indent ? `<w:ind w:left="${opts.indent}"/>` : '';
+            const border = opts.bottomBorder ? '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="4" w:color="1F4E79"/></w:pBdr>' : '';
+            const shading = opts.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.fill}"/>` : '';
+            return `<w:p><w:pPr><w:spacing w:before="${spBefore}" w:after="${spAfter}" w:line="276" w:lineRule="auto"/>${indent}${border}${shading}</w:pPr>${runsHtml}</w:p>`;
+          };
+
+          const wHeading = (title) =>
+            wPara(wRun(title, { bold: true, color: '1F4E79', size: 26 }), { before: 220, after: 100, bottomBorder: true });
+
+          const wBullet = (text, indent = 360) =>
+            wPara(wRun('• ' + text, { size: 21, color: '1F2937' }), { before: 20, after: 60, indent });
+
+          const wCell = (text, opts = {}) => {
+            const w = opts.width || 2400;
+            const fill = opts.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.fill}"/>` : '';
+            const margins = '<w:tcMar><w:top w:w="90" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:left w:w="130" w:type="dxa"/><w:right w:w="130" w:type="dxa"/></w:tcMar>';
+            return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill}${margins}</w:tcPr>${wPara(
+              wRun(text, { bold: Boolean(opts.bold), color: opts.color || '1F2937', size: opts.size || 20 }),
+              { before: 0, after: 0 }
+            )}</w:tc>`;
+          };
+
+          const wTable = (rowsXml) =>
+            `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders>` +
+            '<w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+            '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+            '<w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+            '<w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>' +
+            '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>' +
+            '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>' +
+            `</w:tblBorders></w:tblPr>${rowsXml}</w:tbl>`;
+
+          const body = [];
+          body.push(wPara(wRun(meta.title, { bold: true, color: '0F2C59', size: 36 }), { before: 0, after: 60 }));
+          body.push(
+            wPara(
+              wRun(`LingoSpan 正式會議紀錄 ｜ 匯出時間：${new Date().toLocaleString(isEn() ? 'en-US' : 'zh-TW')}`, {
+                color: '64748B',
+                size: 18,
+              }),
+              { before: 0, after: 180 }
+            )
+          );
+
+          const metaRows = [
+            ['會議日期', meta.date],
+            ['會議時間與時長', `${meta.startTime} – ${meta.endTime}（共 ${meta.durationText}）`],
+            ['會議名稱', meta.title],
+            ['與會人員（含部門）', meta.attendeesText],
+            ['整理範本／引擎', sum ? `${sum.templateName || '企業標準會議紀錄'} (${sum.engine || 'LingoSpan'})` : '原始逐字稿匯出（尚未生成 AI 會議紀錄）'],
+          ]
+            .map(([k, v]) => `<w:tr>${wCell(k, { width: 2400, bold: true, fill: 'EFF6FF', color: '1E3A8A' })}${wCell(v, { width: 6960 })}</w:tr>`)
+            .join('');
+          body.push(wTable(metaRows));
+
+          if (sum) {
+            if ((sum.executiveSummary || []).length) {
+              body.push(wHeading('一、核心重點摘要'));
+              sum.executiveSummary.forEach((p) => body.push(wBullet(p)));
+            }
+            if (sum.markdownBody) {
+              body.push(wHeading('二、正式會議紀錄／信件正文'));
+              sum.markdownBody.split(/\r?\n\r?\n/).forEach((blk) => {
+                if (blk.trim()) body.push(wPara(wRun(blk.trim(), { size: 21, color: '1F2937' }), { before: 40, after: 100 }));
+              });
+            }
+            if ((sum.topicSections || []).length) {
+              body.push(wHeading('二、分議題討論重點'));
+              sum.topicSections.forEach((ts, idx) => {
+                body.push(
+                  wPara(wRun(`${idx + 1}. ${ts.topic || '討論議題'}`, { bold: true, color: '0F172A', size: 23 }), {
+                    before: 120,
+                    after: 60,
+                  })
+                );
+                (ts.bullets || []).forEach((b) => body.push(wBullet(b, 420)));
+              });
+            }
+            if ((sum.keyDecisions || []).length) {
+              body.push(wHeading('三、結論與決議事項'));
+              sum.keyDecisions.forEach((d) => body.push(wBullet(d)));
+            }
+            if ((sum.actionItems || []).length) {
+              body.push(wHeading('四、待辦事項（依部門歸類）'));
+              const headerRow = `<w:tr>${wCell('部門', { width: 1500, bold: true, fill: '1F4E79', color: 'FFFFFF' })}${wCell('負責人', { width: 1500, bold: true, fill: '1F4E79', color: 'FFFFFF' })}${wCell('待辦事項', { width: 4360, bold: true, fill: '1F4E79', color: 'FFFFFF' })}${wCell('期限', { width: 1100, bold: true, fill: '1F4E79', color: 'FFFFFF' })}${wCell('狀態', { width: 900, bold: true, fill: '1F4E79', color: 'FFFFFF' })}</w:tr>`;
+              const actionRows = [];
+              groupActionItemsByDepartment(sum.actionItems).forEach(([dept, items]) => {
+                items.forEach((a, idx) => {
+                  const bg = idx % 2 === 1 ? 'F8FAFC' : '';
+                  actionRows.push(
+                    `<w:tr>${wCell(dept, { width: 1500, bold: true, fill: bg })}${wCell(a.owner || '待指派', { width: 1500, fill: bg })}${wCell(a.task || '', { width: 4360, fill: bg })}${wCell(a.due || '-', { width: 1100, fill: bg })}${wCell(a.completed ? '已完成' : '待辦', { width: 900, fill: bg, color: a.completed ? '15803D' : 'B45309' })}</w:tr>`
+                  );
+                });
+              });
+              body.push(wTable(headerRow + actionRows.join('')));
+            }
+            if ((sum.openQuestions || []).length) {
+              body.push(wHeading('五、待釐清問題與風險'));
+              sum.openQuestions.forEach((q) => body.push(wBullet(q)));
+            }
+          }
+
+          if (includeTranscriptAppendix && (m.segments || []).length) {
+            body.push(wHeading(sum ? '附錄：完整原語言逐字稿（依時間正序）' : '完整原語言逐字稿（依時間正序）'));
+            m.segments.forEach((s) => {
+              const sid = s.speakerId || (s.role === 'me' ? 'spk-me' : 'spk-1');
+              const spk = targetMeeting ? (spkNames[sid] || s.label || sid) : getSpeakerDisplayName(sid, s.label);
+              body.push(
+                wPara(
+                  wRun(`[${fmtTime(s.timestampMs)}] ${spk}：`, { bold: true, color: '1E40AF', size: 19 }) +
+                    wRun(s.original || '', { color: '1F2937', size: 20 }),
+                  { before: 20, after: 70 }
+                )
+              );
+            });
+          }
+
+          const contentTypesXml =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+            '<Default Extension="xml" ContentType="application/xml"/>' +
+            '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+            '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+            '</Types>';
+
+          const relsXml =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+            '</Relationships>';
+
+          const docRelsXml =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+            '</Relationships>';
+
+          const stylesXml =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+            '<w:docDefaults><w:rPrDefault><w:rPr>' +
+            '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft JhengHei"/>' +
+            '<w:sz w:val="21"/><w:szCs w:val="21"/>' +
+            '</w:rPr></w:rPrDefault></w:docDefaults></w:styles>';
+
+          const documentXml =
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+            `<w:body>${body.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`;
+
+          return buildStoredZipBlob([
+            { name: '[Content_Types].xml', data: contentTypesXml },
+            { name: '_rels/.rels', data: relsXml },
+            { name: 'word/_rels/document.xml.rels', data: docRelsXml },
+            { name: 'word/styles.xml', data: stylesXml },
+            { name: 'word/document.xml', data: documentXml },
+          ]);
+        }
+
+        function exportMinutesDocx(targetMeeting = null) {
+          const m = targetMeeting || state.meeting;
+          if (!m.segments.length && !m.summary) {
+            showNotice(isEn() ? 'No transcript or minutes available to export.' : '尚無逐字稿或會議紀錄可匯出 Word。', true);
+            return;
+          }
+          const includeAppendix = $('chk-docx-appendix') ? Boolean($('chk-docx-appendix').checked) : true;
+          const blob = buildMinutesDocxBlob(m, includeAppendix);
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+          const filename = `${sanitizeFilename(getEffectiveMeetingTitle(m))}-會議紀錄-${stamp}.docx`;
+          downloadFile(blob, filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+          showNotice(
+            m.summary
+              ? (isEn() ? `Exported formal Word minutes: ${filename}` : `📄 已匯出正式 Word 會議紀錄「${filename}」！`)
+              : (isEn() ? `Exported Word file with transcript (${filename}). Tip: generate AI minutes first for executive summary & action tables.` : `📄 已匯出 Word 檔「${filename}」（提示：先點「生成會議紀錄」即可一併帶入分議題重點與部門待辦表格）！`)
+          );
+        }
+
+        function isIosSafariBrowser() {
+          if (window.AndroidBridge) return false;
+          const ua = navigator.userAgent || '';
+          const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          return isIos;
+        }
+
+        function updateIosExportReminderUI() {
+          const el = $('ios-export-reminder');
+          if (!el) return;
+          el.classList.toggle('hidden', !(isIosSafariBrowser() && state.meeting.segments.length > 0));
+        }
+
+        async function exportToLocalSyncFolder() {
+          if (typeof window.showDirectoryPicker !== 'function') {
+            showNotice(isEn() ? 'This browser does not support direct folder saving. Please use standard download buttons.' : '此瀏覽器不支援直接寫入本機同步資料夾，請使用上方 Word / 逐字稿下載按鈕。', true);
+            return;
+          }
+          if (!state.meeting.segments.length && !state.meeting.summary) {
+            showNotice(isEn() ? 'No meeting data to save yet.' : '目前尚無會議紀錄或逐字稿可儲存。', true);
+            return;
+          }
+          try {
+            const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            const base = sanitizeFilename(getEffectiveMeetingTitle());
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+            const savedNames = [];
+
+            const includeAppendix = $('chk-docx-appendix') ? Boolean($('chk-docx-appendix').checked) : true;
+            const docxName = `${base}-會議紀錄-${stamp}.docx`;
+            const docxHandle = await dirHandle.getFileHandle(docxName, { create: true });
+            const docxW = await docxHandle.createWritable();
+            await docxW.write(buildMinutesDocxBlob(state.meeting, includeAppendix));
+            await docxW.close();
+            savedNames.push(docxName);
+
+            if (state.meeting.segments.length) {
+              const txtName = `${base}-原語言逐字稿-${stamp}.txt`;
+              const txtHandle = await dirHandle.getFileHandle(txtName, { create: true });
+              const txtW = await txtHandle.createWritable();
+              await txtW.write(new Blob(['\uFEFF' + buildTranscriptTxt()], { type: 'text/plain;charset=utf-8' }));
+              await txtW.close();
+              savedNames.push(txtName);
+            }
+
+            if (state.audioBlob && state.audioBlob.size > 0) {
+              const ext = (state.audioBlob.type || '').includes('mp4') ? 'm4a' : (state.audioBlob.type || '').includes('ogg') ? 'ogg' : 'webm';
+              const audioName = `${base}-錄音檔-${stamp}.${ext}`;
+              const audioHandle = await dirHandle.getFileHandle(audioName, { create: true });
+              const audioW = await audioHandle.createWritable();
+              await audioW.write(state.audioBlob);
+              await audioW.close();
+              savedNames.push(audioName);
+            }
+
+            showNotice(
+              isEn()
+                ? `📁 Saved ${savedNames.length} file(s) to "${dirHandle.name}": ${savedNames.join(', ')}`
+                : `📁 已將 ${savedNames.length} 個檔案存入本機資料夾「${dirHandle.name}」（${savedNames.join('、')}）！`
+            );
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            showNotice((isEn() ? 'Folder save failed: ' : '資料夾寫入失敗：') + (err?.message || err), true);
+          }
+        }
+
+        async function shareMeetingBundle() {
+          if (!state.meeting.segments.length && !state.meeting.summary) {
+            showNotice(isEn() ? 'No meeting record to share yet.' : '目前尚無會議紀錄或逐字稿可分享。', true);
+            return;
+          }
+          const base = sanitizeFilename(getEffectiveMeetingTitle());
+          const includeAppendix = $('chk-docx-appendix') ? Boolean($('chk-docx-appendix').checked) : true;
+          const docxBlob = buildMinutesDocxBlob(state.meeting, includeAppendix);
+          const docxName = `${base}-會議紀錄.docx`;
+
+          if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+            try {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const res = String(reader.result || '');
+                const b64 = res.includes(',') ? res.slice(res.indexOf(',') + 1) : res;
+                window.AndroidBridge.saveBase64File(
+                  docxName,
+                  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                  b64,
+                  true
+                );
+              };
+              reader.readAsDataURL(docxBlob);
+              return;
+            } catch {}
+          }
+
+          try {
+            const docxFile = new File([docxBlob], docxName, {
+              type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            });
+            const files = [docxFile];
+            if (state.meeting.segments.length) {
+              files.push(new File(['\uFEFF' + buildTranscriptTxt()], `${base}-原語言逐字稿.txt`, { type: 'text/plain;charset=utf-8' }));
+            }
+            if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
+              await navigator.share({
+                title: getEffectiveMeetingTitle(),
+                text: isEn() ? 'LingoSpan meeting minutes & transcript' : 'LingoSpan 會議紀錄與原語言逐字稿',
+                files,
+              });
+              showNotice(isEn() ? 'Shared via system share sheet!' : '📤 已完成系統分享／雲端儲存！');
+              return;
+            }
+            if (navigator.share) {
+              await navigator.share({
+                title: getEffectiveMeetingTitle(),
+                text: state.meeting.summary ? buildSummaryTxt() : buildTranscriptTxt(),
+              });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          exportMinutesDocx();
+        }
+
         function downloadFile(content, filename, mime) {
-          const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+          const blob = content instanceof Blob ? content : new Blob([content], { type: mime || 'application/octet-stream' });
+          if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+            try {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const res = String(reader.result || '');
+                const idx = res.indexOf(',');
+                const b64 = idx >= 0 ? res.slice(idx + 1) : res;
+                window.AndroidBridge.saveBase64File(String(filename || 'lingospan-export'), blob.type || mime || 'application/octet-stream', b64, false);
+              };
+              reader.readAsDataURL(blob);
+              return;
+            } catch {}
+          }
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -8131,6 +8989,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function renderSummary() {
           const box = $('summary-container');
           const sum = state.meeting.summary;
+          if (typeof renderAttendeeDeptsUI === 'function') renderAttendeeDeptsUI();
+          if (typeof updateIosExportReminderUI === 'function') updateIosExportReminderUI();
           if ($('btn-generate-summary')) {
             $('btn-generate-summary').textContent = sum ? t('btnUpdateSummary') : t('btnGenerateSummary');
           }
@@ -8139,15 +8999,59 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             return;
           }
 
+          const meta = sum.meta || buildMeetingMetaInfo(state.meeting);
+          const deptGroups = groupActionItemsByDepartment(sum.actionItems || []);
+          const topics = Array.isArray(sum.topicSections) ? sum.topicSections : [];
+
           box.innerHTML = `
-            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-              <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryExec'))}</div>
-              <ul class="m-0 pl-4 space-y-1.5 text-xs sm:text-sm leading-relaxed">
-                ${sum.executiveSummary.map((p) => `<li>${escHtml(p)}</li>`).join('')}
-              </ul>
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryMetaHeading'))}</span>
+                ${sum.templateName ? `<span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--link)] font-medium truncate" style="max-width: 190px;">${escHtml(sum.templateName)}</span>` : ''}
+              </div>
+              <div class="grid grid-cols-1 gap-1 text-[var(--foreground)]">
+                <div><span class="text-[var(--muted-foreground)]">${isEn() ? 'Date/Time: ' : '日期時間：'}</span><span class="font-mono">${escHtml(meta.date)} ${escHtml(meta.startTime)}–${escHtml(meta.endTime)} (${escHtml(meta.durationText)})</span></div>
+                <div><span class="text-[var(--muted-foreground)]">${isEn() ? 'Attendees: ' : '與會人員：'}</span><span>${escHtml(meta.attendeesText)}</span></div>
+              </div>
             </div>
             ${
-              sum.keyDecisions.length
+              (sum.executiveSummary || []).length
+                ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryExec'))}</div>
+                    <ul class="m-0 pl-4 space-y-1.5 text-xs sm:text-sm leading-relaxed">
+                      ${sum.executiveSummary.map((p) => `<li>${escHtml(p)}</li>`).join('')}
+                    </ul>
+                  </div>`
+                : ''
+            }
+            ${
+              sum.markdownBody
+                ? `<div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 space-y-2">
+                    <div class="text-xs font-bold text-[var(--link)]">${escHtml(sum.templateName || '正式內容')}</div>
+                    <div class="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words text-[var(--foreground)]">${escHtml(sum.markdownBody)}</div>
+                  </div>`
+                : ''
+            }
+            ${
+              topics.length
+                ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryTopicsHeading'))}</div>
+                    ${topics
+                      .map(
+                        (ts, idx) => `
+                      <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+                        <div class="text-xs font-bold text-[var(--foreground)]">${idx + 1}. ${escHtml(ts.topic || '')}</div>
+                        <ul class="m-0 pl-4 space-y-1 text-xs text-[var(--foreground)] leading-relaxed">
+                          ${(ts.bullets || []).map((b) => `<li>${escHtml(b)}</li>`).join('')}
+                        </ul>
+                      </div>`
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+            ${
+              (sum.keyDecisions || []).length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
                     <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryDecisions'))}</div>
                     <ul class="m-0 pl-4 space-y-1.5 text-xs sm:text-sm leading-relaxed">
@@ -8157,31 +9061,43 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 : ''
             }
             ${
-              sum.actionItems.length
-                ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              deptGroups.length
+                ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
                     <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryActions'))}</div>
-                    <div class="space-y-2">
-                      ${sum.actionItems
-                        .map(
-                          (a) => `
-                        <label class="flex items-start gap-2 p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] cursor-pointer text-xs">
-                          <input type="checkbox" data-action-id="${a.id}" ${a.completed ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)]" />
-                          <div class="flex-1">
-                            <div class="${a.completed ? 'line-through text-[var(--muted-foreground)]' : ''}">${escHtml(a.task)}</div>
-                            <div class="text-[var(--muted-foreground)] mt-1 flex flex-wrap gap-2">
-                              <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">${escHtml(a.owner)}</span>
-                              ${a.due ? `<span>${escHtml(t('summaryDue', { due: a.due }))}</span>` : ''}
-                            </div>
-                          </div>
-                        </label>`
-                        )
-                        .join('')}
-                    </div>
+                    ${deptGroups
+                      .map(
+                        ([dept, items]) => `
+                      <div class="space-y-1.5">
+                        <div class="text-xs font-bold text-[var(--link)] flex items-center gap-1.5">
+                          <span>▸</span>
+                          <span>${escHtml(dept)}</span>
+                          <span class="font-mono text-[var(--muted-foreground)]">(${items.length})</span>
+                        </div>
+                        <div class="space-y-1.5">
+                          ${items
+                            .map(
+                              (a) => `
+                            <label class="flex items-start gap-2 p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] cursor-pointer text-xs">
+                              <input type="checkbox" data-action-id="${escHtml(a.id)}" ${a.completed ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)]" />
+                              <div class="flex-1 min-w-0">
+                                <div class="${a.completed ? 'line-through text-[var(--muted-foreground)]' : ''}">${escHtml(a.task)}</div>
+                                <div class="text-[var(--muted-foreground)] mt-1 flex flex-wrap gap-2">
+                                  <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">${escHtml(a.owner)}</span>
+                                  ${a.due ? `<span>${escHtml(t('summaryDue', { due: a.due }))}</span>` : ''}
+                                </div>
+                              </div>
+                            </label>`
+                            )
+                            .join('')}
+                        </div>
+                      </div>`
+                      )
+                      .join('')}
                   </div>`
                 : ''
             }
             ${
-              sum.openQuestions.length
+              (sum.openQuestions || []).length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
                     <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryRisks'))}</div>
                     <ul class="m-0 pl-4 space-y-1.5 text-xs leading-relaxed">
@@ -8198,6 +9114,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const item = state.meeting.summary.actionItems.find((a) => a.id === cb.dataset.actionId);
               if (item) {
                 item.completed = cb.checked;
+                saveState();
                 renderSummary();
               }
             });
@@ -10177,11 +11094,94 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('btn-generate-summary').addEventListener('click', generateSummary);
         $('btn-copy-summary').addEventListener('click', () => {
           if (!state.meeting.summary) {
-            showNotice('請先點擊「生成重點摘要」。');
+            showNotice(isEn() ? 'Please generate meeting minutes first.' : '請先點擊「生成會議紀錄」。');
             return;
           }
-          copyText(buildSummaryTxt(), '已複製會議重點摘要到剪貼簿！');
+          copyText(buildSummaryTxt(), isEn() ? 'Copied meeting minutes to clipboard!' : '已複製完整會議紀錄到剪貼簿！');
         });
+        $('btn-export-docx-insights')?.addEventListener('click', () => exportMinutesDocx());
+        $('minutes-template-select')?.addEventListener('change', (e) => {
+          state.cfg.minutesTemplateId = e.target.value;
+          saveState();
+          syncMinutesPromptEditor();
+        });
+        $('btn-toggle-attendees')?.addEventListener('click', () => {
+          const wrap = $('attendee-depts-wrap');
+          if (!wrap) return;
+          wrap.classList.toggle('hidden');
+          if (!wrap.classList.contains('hidden')) renderAttendeeDeptsUI();
+        });
+        $('btn-toggle-prompt-editor')?.addEventListener('click', () => {
+          const ed = $('minutes-prompt-editor');
+          if (!ed) return;
+          ed.classList.toggle('hidden');
+          if (!ed.classList.contains('hidden')) syncMinutesPromptEditor();
+        });
+        $('btn-save-prompt-tpl')?.addEventListener('click', () => {
+          const tpl = getActiveMinutesTemplate();
+          const name = String($('minutes-prompt-name')?.value || '').trim();
+          const promptText = String($('minutes-prompt-text')?.value || '').trim();
+          if (!name || !promptText) {
+            showNotice(isEn() ? 'Template name and prompt cannot be empty.' : '範本名稱與 Prompt 指令不能空白。', true);
+            return;
+          }
+          if (tpl.builtIn) {
+            if (!state.cfg.minutesTemplateOverrides || typeof state.cfg.minutesTemplateOverrides !== 'object') {
+              state.cfg.minutesTemplateOverrides = {};
+            }
+            state.cfg.minutesTemplateOverrides[tpl.id] = { name, prompt: promptText };
+          } else {
+            const target = (state.cfg.customMinutesTemplates || []).find((c) => c.id === tpl.id);
+            if (target) {
+              target.name = name;
+              target.prompt = promptText;
+            }
+          }
+          saveState();
+          renderMinutesTemplateSelect();
+          showNotice(isEn() ? `Saved template "${name}".` : `已儲存範本「${name}」！`);
+        });
+        $('btn-save-as-prompt-tpl')?.addEventListener('click', () => {
+          const rawName = String($('minutes-prompt-name')?.value || '').trim();
+          const promptText = String($('minutes-prompt-text')?.value || '').trim();
+          if (!promptText) {
+            showNotice(isEn() ? 'Prompt cannot be empty.' : 'Prompt 指令不能空白。', true);
+            return;
+          }
+          const newId = 'custom-' + Date.now();
+          const newName = rawName ? (rawName.endsWith('(自訂)') || rawName.endsWith('(Custom)') ? rawName : `${rawName} (${isEn() ? 'Custom' : '自訂'})`) : (isEn() ? 'Custom Minutes Template' : '自訂會議紀錄範本');
+          if (!Array.isArray(state.cfg.customMinutesTemplates)) state.cfg.customMinutesTemplates = [];
+          const active = getActiveMinutesTemplate();
+          state.cfg.customMinutesTemplates.push({
+            id: newId,
+            name: newName,
+            prompt: promptText,
+            outputType: active.outputType || 'structured',
+          });
+          state.cfg.minutesTemplateId = newId;
+          saveState();
+          renderMinutesTemplateSelect();
+          showNotice(isEn() ? `Created custom template "${newName}"!` : `已新增自訂範本「${newName}」！`);
+        });
+        $('btn-reset-prompt-tpl')?.addEventListener('click', () => {
+          const tpl = getActiveMinutesTemplate();
+          if (!tpl.builtIn) return;
+          if (state.cfg.minutesTemplateOverrides) delete state.cfg.minutesTemplateOverrides[tpl.id];
+          saveState();
+          renderMinutesTemplateSelect();
+          showNotice(isEn() ? 'Restored built-in template default.' : '已還原此內建範本的預設 Prompt！');
+        });
+        $('btn-delete-prompt-tpl')?.addEventListener('click', () => {
+          const tpl = getActiveMinutesTemplate();
+          if (tpl.builtIn) return;
+          state.cfg.customMinutesTemplates = (state.cfg.customMinutesTemplates || []).filter((c) => c.id !== tpl.id);
+          state.cfg.minutesTemplateId = 'enterprise';
+          saveState();
+          renderMinutesTemplateSelect();
+          showNotice(isEn() ? `Deleted custom template "${tpl.name}".` : `已刪除自訂範本「${tpl.name}」。`);
+        });
+        renderMinutesTemplateSelect();
+        renderAttendeeDeptsUI();
 
         function submitNewGlossaryTerm() {
           const term = $('g-term').value.trim();
@@ -10243,6 +11243,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           renderTranscript();
           showNotice(`已重設為預設術語表（含藥廠工廠術語共 ${state.glossary.length} 筆）。`);
         });
+
+        $('btn-export-docx')?.addEventListener('click', () => exportMinutesDocx());
+        if (typeof window.showDirectoryPicker === 'function') {
+          $('btn-export-folder')?.classList.remove('hidden');
+        }
+        $('btn-export-folder')?.addEventListener('click', exportToLocalSyncFolder);
+        $('btn-export-share')?.addEventListener('click', shareMeetingBundle);
+        updateIosExportReminderUI();
 
         $('btn-export-txt').addEventListener('click', async () => {
           if (!state.meeting.segments.length) return showNotice('尚無逐字稿可匯出。');
@@ -11458,8 +12466,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && state.isRecording && !state.isPaused) {
-            void requestWakeLock();
+          if (state.isRecording && !state.isPaused) {
+            if (audioCtx && audioCtx.state === 'suspended') {
+              audioCtx.resume().catch(() => {});
+            }
+            if (document.visibilityState === 'visible') {
+              void requestWakeLock();
+            }
           }
         });
 
@@ -11483,11 +12496,25 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }, 10000);
 
+        window.__lingospanIsRecording = () => Boolean(state.isRecording);
+        if (window.AndroidBridge) {
+          try {
+            $('android-ota-card')?.classList.remove('hidden');
+            if ($('android-ota-version') && typeof window.AndroidBridge.getVersionInfo === 'function') {
+              $('android-ota-version').textContent = String(window.AndroidBridge.getVersionInfo() || '');
+            }
+            $('btn-android-check-ota')?.addEventListener('click', () => {
+              window.AndroidBridge?.checkForUpdates?.(true);
+            });
+          } catch {}
+        }
+
         const _origStartSession = startSession;
         startSession = async function (overrideSource, opts) {
           await _origStartSession(overrideSource, opts);
           if (state.isRecording) {
             void requestWakeLock();
+            try { window.AndroidBridge?.setRecordingState?.(true, getEffectiveMeetingTitle()); } catch {}
           }
         };
 
@@ -11495,6 +12522,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         stopSession = async function () {
           await _origStopSession();
           await releaseWakeLock();
+          try { window.AndroidBridge?.setRecordingState?.(false, ''); } catch {}
           clearCheckpoint();
         };
 
