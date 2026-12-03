@@ -515,30 +515,210 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <button id="btn-close-settings" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
         </div>
 
+        <!-- 3-Tab Navigation Bar -->
+        <div class="px-4 pt-3">
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+            <button type="button" data-settings-tab="engines" data-i18n="settingsTabEngines" class="settings-tab-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">🔑 引擎與金鑰</button>
+            <button type="button" data-settings-tab="audio" data-i18n="settingsTabAudio" class="settings-tab-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">🎙 收音與靜音</button>
+            <button type="button" data-settings-tab="security" data-i18n="settingsTabSecurity" class="settings-tab-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">🔒 安全與備份</button>
+          </div>
+        </div>
+
         <div id="settings-form" class="p-4 space-y-4 text-xs">
-          <!-- Gemini Key -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label for="cfg-gemini-key" data-i18n="cfgGeminiKeyLabel" class="font-semibold block">Google Gemini API Key（即時多模態音訊主力）</label>
-              <button id="btn-clear-api-key" type="button" data-i18n="btnClearKeys" class="text-xs text-[var(--error)] hover:opacity-90 cursor-pointer shrink-0">🗑 清除本機金鑰</button>
-            </div>
-            <div class="flex gap-2">
-              <input id="cfg-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-toggle-keys" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium cursor-pointer shrink-0">顯示</button>
-              <button id="btn-test-gemini" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
-            </div>
-            <div class="flex gap-2">
-              <select id="cfg-gemini-model" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="gemini-3.5-flash-lite" data-i18n="optGemini35Lite">gemini-3.5-flash-lite（推薦：免費額度高、翻譯極速穩定）</option>
-                <option value="gemini-3.6-flash" data-i18n="optGemini36">gemini-3.6-flash（標準 Flash：需帳號支援該模型額度）</option>
-                <option value="gemini-3.8-flash" data-i18n="optGemini38">gemini-3.8-flash（旗艦 Flash：需帳號支援該模型額度）</option>
-                <option value="gemini-4-hydrogen" data-i18n="optGemini4">gemini-4-hydrogen（Gemini 4 快速模型）</option>
-              </select>
-              <button id="btn-list-gemini-models" type="button" data-i18n="btnListModels" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">偵測可用模型</button>
+          <!-- TAB 1: Engines & API Keys -->
+          <div id="settings-pane-engines" class="space-y-3">
+            <!-- Engine & Direction -->
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="cfg-stt-mode" data-i18n="cfgSttModeLabel" class="font-semibold block">即時語音引擎模式</label>
+                <select id="cfg-stt-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="gemini-transcribe-live" data-i18n="optSttGeminiLive">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯</option>
+                  <option value="soniox-live" data-i18n="optSttSoniox">Soniox STT v6 即時串流（原生多人區分＋中英夾雜最強）</option>
+                  <option value="deepgram-live" data-i18n="optSttDeepgram">Deepgram Nova-3 即時串流（原生多人區分・送 $200 額度）</option>
+                  <option value="gemini-audio" data-i18n="optSttGeminiAudio">Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）</option>
+                  <option value="gemini-live" data-i18n="optSttGeminiSync">Gemini Live 同步口譯（超低延遲串流）</option>
+                  <option value="webspeech-gemini" data-i18n="optSttWebSpeech">Web Speech + Gemini</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="cfg-direction" data-i18n="cfgDirectionLabel" class="font-semibold block">輸出語言與翻譯方向</label>
+                <select id="cfg-direction" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="en-to-zh" data-i18n="optDirZh">一律繁體中文（外語→繁中・中文正字不翻英）</option>
+                  <option value="auto-bilingual" data-i18n="optDirAuto">雙向自動（外語→繁中・中文→英文）</option>
+                </select>
+              </div>
             </div>
 
-            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
-              <label for="cfg-key-mode" data-i18n="cfgKeyModeLabel" class="font-semibold block text-xs">API Key 本機加密與保存模式</label>
+            <!-- Gemini Key -->
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cfg-gemini-key" data-i18n="cfgGeminiKeyLabel" class="font-semibold block">Google Gemini API Key（即時多模態音訊主力）</label>
+              </div>
+              <div class="flex gap-2">
+                <input id="cfg-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                <button id="btn-toggle-keys" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium cursor-pointer shrink-0">顯示</button>
+                <button id="btn-test-gemini" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
+              </div>
+              <div class="flex gap-2">
+                <select id="cfg-gemini-model" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="gemini-3.5-flash-lite" data-i18n="optGemini35Lite">gemini-3.5-flash-lite（推薦：免費額度高、翻譯極速穩定）</option>
+                  <option value="gemini-3.6-flash" data-i18n="optGemini36">gemini-3.6-flash（標準 Flash：需帳號支援該模型額度）</option>
+                  <option value="gemini-3.8-flash" data-i18n="optGemini38">gemini-3.8-flash（旗艦 Flash：需帳號支援該模型額度）</option>
+                  <option value="gemini-4-hydrogen" data-i18n="optGemini4">gemini-4-hydrogen（Gemini 4 快速模型）</option>
+                </select>
+                <button id="btn-list-gemini-models" type="button" data-i18n="btnListModels" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">偵測可用模型</button>
+              </div>
+              <div id="gemini-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
+            </div>
+
+            <!-- Soniox Real-Time STT v6 Config (Optional Engine) -->
+            <div id="cfg-soniox-box" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cfg-soniox-key" data-i18n="cfgSonioxLabel" class="font-semibold text-xs">Soniox API Key（原生多人語者分離・中英夾雜推薦）</label>
+                <a href="https://console.soniox.com/" target="_blank" rel="noopener" data-i18n="linkSonioxConsole" class="text-xs text-[var(--link)] underline shrink-0">前往 Soniox Console</a>
+              </div>
+              <div class="flex gap-2">
+                <input id="cfg-soniox-key" type="password" data-i18n-placeholder="cfgSonioxPlaceholder" placeholder="貼上 Soniox API Key（將與 Gemini Key 一併 AES-256 加密保存）" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                <button id="btn-test-soniox" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                <select id="cfg-soniox-langs" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="zh,en" data-i18n="optSonioxZhEn">中英夾雜自動辨識（zh + en・推薦）</option>
+                  <option value="en" data-i18n="optSonioxEn">英文為主（en・歐美客戶會議）</option>
+                  <option value="zh" data-i18n="optSonioxZh">中文為主（zh）</option>
+                  <option value="auto" data-i18n="optSonioxAuto">60+ 語言全自動偵測</option>
+                </select>
+                <select id="cfg-soniox-region" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="jp" data-i18n="optSonioxRegionJp">🇯🇵 日本東京節點（台灣推薦・最低延遲）</option>
+                  <option value="us" data-i18n="optSonioxRegionUs">🇺🇸 美國節點（Global Default）</option>
+                  <option value="eu" data-i18n="optSonioxRegionEu">🇪🇺 歐洲節點（EU Data Residency）</option>
+                </select>
+              </div>
+              <p data-i18n="cfgSonioxDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
+                自動載入內建藥廠專業術語清單；若同時填入 Gemini Key 會自動即時繁中翻譯。
+              </p>
+              <div id="soniox-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
+            </div>
+
+            <!-- Deepgram Nova-3 Config (Optional Engine) -->
+            <div id="cfg-deepgram-box" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cfg-deepgram-key" data-i18n="cfgDeepgramLabel" class="font-semibold text-xs">Deepgram API Key（Nova-3 原生多人區分・註冊送 $200）</label>
+                <a href="https://console.deepgram.com/" target="_blank" rel="noopener" data-i18n="linkDeepgramConsole" class="text-xs text-[var(--link)] underline shrink-0">前往 Deepgram Console</a>
+              </div>
+              <div class="flex gap-2">
+                <input id="cfg-deepgram-key" type="password" data-i18n-placeholder="cfgDeepgramPlaceholder" placeholder="貼上 Deepgram API Key（將與其他金鑰一併 AES-256 加密保存）" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                <button id="btn-test-deepgram" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                <select id="cfg-deepgram-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="multi" data-i18n="optDgMulti">Nova-3 多語自動切換（55 語・中英夾雜推薦）</option>
+                  <option value="zh-TW" data-i18n="optDgZhTw">Nova-3 繁體中文專用（zh-TW）</option>
+                  <option value="en" data-i18n="optDgEn">Nova-3 英文高準度（en・歐美客戶會議）</option>
+                </select>
+                <p data-i18n="cfgDeepgramDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
+                  原生多語者標記＋藥廠 Keyterms 強化；若同時填入 Gemini Key 會自動即時繁中翻譯。
+                </p>
+              </div>
+              <div id="deepgram-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Audio, Mic & Silence -->
+          <div id="settings-pane-audio" class="hidden space-y-3">
+            <!-- Voice Enhancement & Laptop Mic Boost -->
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+              <div data-i18n="cfgVoiceHeading" class="font-semibold text-xs">麥克風收音加強（內建防爆音限幅器・專治筆電弱收音）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                  <label for="cfg-enhance" data-i18n="cfgEnhanceLabel" class="text-[var(--muted-foreground)] block">人聲加強模式</label>
+                  <select id="cfg-enhance" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                    <option value="laptop" data-i18n="optEnhLaptop">筆電／會議室增強（推薦：柔和降噪＋防破音限幅）</option>
+                    <option value="farfield" data-i18n="optEnhFarfield">遠距強效（大會議室遠距離收音＋防破音限幅）</option>
+                    <option value="off" data-i18n="optEnhOff">原音純淨（零處理・搭配外接好麥克風推薦）</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label for="cfg-mic-device" class="text-[var(--muted-foreground)] flex justify-between gap-2">
+                    <span data-i18n="cfgMicDeviceLabel">麥克風輸入裝置</span>
+                    <span class="flex items-center gap-2 shrink-0">
+                      <button id="btn-test-mic" type="button" data-i18n="btnTestMic" class="text-[var(--success)] font-semibold cursor-pointer">🎙 3 秒測音</button>
+                      <button id="btn-refresh-mics" type="button" data-i18n="btnRefreshMics" class="text-[var(--link)] cursor-pointer">重新偵測</button>
+                    </span>
+                  </label>
+                  <select id="cfg-mic-device" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"><option value="">系統預設麥克風</option><option value="">麥克風裝置 1</option></select>
+                </div>
+              </div>
+
+              <div id="mic-test-wrap" class="hidden p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span id="mic-test-status" class="text-[var(--foreground)] font-medium">正在偵測麥克風音量...</span>
+                  <span id="mic-test-pct" class="font-mono text-[var(--muted-foreground)]">0%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-[var(--content)] overflow-hidden">
+                  <div id="mic-test-bar" class="h-full bg-[var(--success)] rounded-full transition-all duration-75" style="width: 0%"></div>
+                </div>
+              </div>
+              <div id="external-mic-tip" class="hidden p-2 rounded-lg bg-[var(--card)] border border-[var(--warning)] text-xs text-[var(--warning)] leading-relaxed"></div>
+
+              <div class="space-y-1">
+                <label for="cfg-gain-db" class="flex justify-between text-[var(--muted-foreground)]">
+                  <span data-i18n="cfgGainLabel">額外人聲增益（太小聲再微調，過高會降低辨識率）</span>
+                  <span id="cfg-gain-label" class="font-mono text-[var(--foreground)]">+0 dB</span>
+                </label>
+                <input id="cfg-gain-db" type="range" min="0" max="12" step="1" value="0" class="w-full accent-[var(--primary)]">
+              </div>
+
+              <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer">
+                <span data-i18n="cfgLiveAudioLabel" class="text-[var(--muted-foreground)]">Gemini Live 耳機同步語音播報（建議戴耳機再開啟，避免筆電回音）</span>
+                <input id="cfg-live-audio" type="checkbox" class="accent-[var(--primary)]">
+              </label>
+            </div>
+
+            <!-- Anti-Cut & Zero-Word-Loss Segmentation Controls -->
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+              <div data-i18n="cfgSegHeading" class="font-semibold text-xs">智慧斷句與防漏字設定（避免話沒講完就被切斷）</div>
+              <div class="space-y-1">
+                <label for="cfg-pause-ms" class="flex justify-between text-[var(--muted-foreground)]">
+                  <span data-i18n="cfgPauseLabel">斷句停頓容忍時間（說完停頓多久才斷句，推薦 0.9–1.2 秒最即時）</span>
+                  <span id="cfg-pause-label" class="font-mono text-[var(--foreground)]">1.1 秒</span>
+                </label>
+                <input id="cfg-pause-ms" type="range" min="600" max="3000" step="100" value="1100" class="w-full accent-[var(--primary)]">
+              </div>
+              <div class="space-y-1">
+                <label for="cfg-chunk-sec" class="flex justify-between text-[var(--muted-foreground)]">
+                  <span data-i18n="cfgChunkLabel">單句最長等待時間（WAV 模式超時將自動保留 1 秒重疊防漏字）</span>
+                  <span id="cfg-chunk-label" class="font-mono text-[var(--foreground)]">10 秒</span>
+                </label>
+                <input id="cfg-chunk-sec" type="range" min="6" max="20" step="1" value="10" class="w-full accent-[var(--primary)]">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                  <label for="cfg-auto-pause-min" data-i18n="cfgAutoPauseLabel" class="text-[var(--muted-foreground)] block">連續靜音自動暫停（防忘記關錄音）</label>
+                  <select id="cfg-auto-pause-min" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                    <option value="5" data-i18n="optAutoPause5">連續靜音 5 分鐘自動暫停（推薦）</option>
+                    <option value="3" data-i18n="optAutoPause3">連續靜音 3 分鐘自動暫停</option>
+                    <option value="0" data-i18n="optAutoPause0">關閉自動暫停</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label for="cfg-webspeech-lang" data-i18n="cfgWebSpeechLabel" class="text-[var(--muted-foreground)] block">Web Speech 備援辨識語言</label>
+                  <select id="cfg-webspeech-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                    <option value="zh-TW" data-i18n="optWsZhTw">繁體中文／中英夾雜 (zh-TW)</option>
+                    <option value="en-US" data-i18n="optWsEnUs">英文為主 (en-US)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Security & Backup -->
+          <div id="settings-pane-security" class="hidden space-y-3">
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cfg-key-mode" data-i18n="cfgKeyModeLabel" class="font-semibold block text-xs">API Key 本機加密與保存模式</label>
+                <button id="btn-clear-api-key" type="button" data-i18n="btnClearKeys" class="text-xs text-[var(--error)] hover:opacity-90 cursor-pointer shrink-0">🗑 清除本機金鑰</button>
+              </div>
               <select id="cfg-key-mode" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
                 <option value="device" data-i18n="keyModeDeviceCfg">🔒 本機 AES-256-GCM 加密儲存（推薦・個人裝置免重輸）</option>
                 <option value="passphrase" data-i18n="keyModePassCfg">🔑 自訂密碼 PBKDF2 + AES-256-GCM 加密（高安全・重開需輸密碼）</option>
@@ -552,154 +732,25 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 絕不以明文寫入 localStorage／window.name，且不經過任何第三方伺服器。建議同時在 Google AI Studio 設定 HTTP Referrer 網址白名單。
               </p>
             </div>
-            <div id="gemini-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
-          </div>
 
-          <!-- Engine & Direction -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="space-y-1">
-              <label for="cfg-stt-mode" data-i18n="cfgSttModeLabel" class="font-semibold block">即時語音引擎模式</label>
-              <select id="cfg-stt-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="gemini-transcribe-live" data-i18n="optSttGeminiLive">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯</option>
-                <option value="soniox-live" data-i18n="optSttSoniox">Soniox STT v6 即時串流（原生多人區分＋中英夾雜最強）</option>
-                <option value="deepgram-live" data-i18n="optSttDeepgram">Deepgram Nova-3 即時串流（原生多人區分・送 $200 額度）</option>
-                <option value="gemini-audio" data-i18n="optSttGeminiAudio">Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）</option>
-                <option value="gemini-live" data-i18n="optSttGeminiSync">Gemini Live 同步口譯（超低延遲串流）</option>
-                <option value="webspeech-gemini" data-i18n="optSttWebSpeech">Web Speech + Gemini</option>
-              </select>
-            </div>
-            <div class="space-y-1">
-              <label for="cfg-direction" data-i18n="cfgDirectionLabel" class="font-semibold block">輸出語言與翻譯方向</label>
-              <select id="cfg-direction" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="en-to-zh" data-i18n="optDirZh">一律繁體中文（外語→繁中・中文正字不翻英）</option>
-                <option value="auto-bilingual" data-i18n="optDirAuto">雙向自動（外語→繁中・中文→英文）</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Soniox Real-Time STT v6 Config (Optional Engine) -->
-          <div id="cfg-soniox-box" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label for="cfg-soniox-key" data-i18n="cfgSonioxLabel" class="font-semibold text-xs">Soniox API Key（原生多人語者分離・中英夾雜推薦）</label>
-              <a href="https://console.soniox.com/" target="_blank" rel="noopener" data-i18n="linkSonioxConsole" class="text-xs text-[var(--link)] underline shrink-0">前往 Soniox Console</a>
-            </div>
-            <div class="flex gap-2">
-              <input id="cfg-soniox-key" type="password" data-i18n-placeholder="cfgSonioxPlaceholder" placeholder="貼上 Soniox API Key（將與 Gemini Key 一併 AES-256 加密保存）" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-test-soniox" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
-              <select id="cfg-soniox-langs" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="zh,en" data-i18n="optSonioxZhEn">中英夾雜自動辨識（zh + en・推薦）</option>
-                <option value="en" data-i18n="optSonioxEn">英文為主（en・歐美客戶會議）</option>
-                <option value="zh" data-i18n="optSonioxZh">中文為主（zh）</option>
-                <option value="auto" data-i18n="optSonioxAuto">60+ 語言全自動偵測</option>
-              </select>
-              <p data-i18n="cfgSonioxDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
-                自動載入內建藥廠專業術語清單；若同時填入 Gemini Key 會自動即時繁中翻譯。
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div data-i18n="cfgBackupHeading" class="font-semibold text-xs">金鑰與術語表本機備份（防止預覽視窗重置）</div>
+              <p data-i18n="cfgBackupDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
+                系統已同時寫入 localStorage、IndexedDB 與視窗快取。若因瀏覽器清理暫存導致資料重置，可一鍵匯入本機設定檔秒速還原。
               </p>
-            </div>
-            <div id="soniox-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
-          </div>
-
-          <!-- Deepgram Nova-3 Config (Optional Engine) -->
-          <div id="cfg-deepgram-box" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label for="cfg-deepgram-key" data-i18n="cfgDeepgramLabel" class="font-semibold text-xs">Deepgram API Key（Nova-3 原生多人區分・註冊送 $200）</label>
-              <a href="https://console.deepgram.com/" target="_blank" rel="noopener" data-i18n="linkDeepgramConsole" class="text-xs text-[var(--link)] underline shrink-0">前往 Deepgram Console</a>
-            </div>
-            <div class="flex gap-2">
-              <input id="cfg-deepgram-key" type="password" data-i18n-placeholder="cfgDeepgramPlaceholder" placeholder="貼上 Deepgram API Key（將與其他金鑰一併 AES-256 加密保存）" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-test-deepgram" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
-              <select id="cfg-deepgram-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="multi" data-i18n="optDgMulti">Nova-3 多語自動切換（55 語・中英夾雜推薦）</option>
-                <option value="zh-TW" data-i18n="optDgZhTw">Nova-3 繁體中文專用（zh-TW）</option>
-                <option value="en" data-i18n="optDgEn">Nova-3 英文高準度（en・歐美客戶會議）</option>
-              </select>
-              <p data-i18n="cfgDeepgramDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
-                原生多語者標記＋藥廠 Keyterms 強化；若同時填入 Gemini Key 會自動即時繁中翻譯。
-              </p>
-            </div>
-            <div id="deepgram-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
-          </div>
-
-          <!-- Voice Enhancement & Laptop Mic Boost -->
-          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-            <div data-i18n="cfgVoiceHeading" class="font-semibold text-xs">麥克風收音加強（內建防爆音限幅器・專治筆電弱收音）</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="space-y-1">
-                <label for="cfg-enhance" data-i18n="cfgEnhanceLabel" class="text-[var(--muted-foreground)] block">人聲加強模式</label>
-                <select id="cfg-enhance" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                  <option value="laptop" data-i18n="optEnhLaptop">筆電／會議室增強（推薦：柔和降噪＋防破音限幅）</option>
-                  <option value="farfield" data-i18n="optEnhFarfield">遠距強效（大會議室遠距離收音＋防破音限幅）</option>
-                  <option value="off" data-i18n="optEnhOff">原音純淨（零處理・搭配外接好麥克風推薦）</option>
-                </select>
-              </div>
-              <div class="space-y-1">
-                <label for="cfg-mic-device" class="text-[var(--muted-foreground)] flex justify-between">
-                  <span data-i18n="cfgMicDeviceLabel">麥克風輸入裝置</span>
-                  <button id="btn-refresh-mics" type="button" data-i18n="btnRefreshMics" class="text-[var(--link)] cursor-pointer">重新偵測</button>
-                </label>
-                <select id="cfg-mic-device" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"><option value="">系統預設麥克風</option><option value="">麥克風裝置 1</option></select>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-export-cfg" type="button" data-i18n="btnExportCfg" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">
+                  匯出設定檔 (.json)
+                </button>
+                <input id="import-cfg-input" type="file" accept=".json,application/json" class="hidden">
+                <button id="btn-import-cfg" type="button" data-i18n="btnImportCfg" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">
+                  一鍵匯入設定檔
+                </button>
               </div>
             </div>
-
-            <div class="space-y-1">
-              <label for="cfg-gain-db" class="flex justify-between text-[var(--muted-foreground)]">
-                <span data-i18n="cfgGainLabel">額外人聲增益（太小聲再微調，過高會降低辨識率）</span>
-                <span id="cfg-gain-label" class="font-mono text-[var(--foreground)]">+0 dB</span>
-              </label>
-              <input id="cfg-gain-db" type="range" min="0" max="12" step="1" value="0" class="w-full accent-[var(--primary)]">
-            </div>
-
-            <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer">
-              <span data-i18n="cfgLiveAudioLabel" class="text-[var(--muted-foreground)]">Gemini Live 耳機同步語音播報（建議戴耳機再開啟，避免筆電回音）</span>
-              <input id="cfg-live-audio" type="checkbox" class="accent-[var(--primary)]">
-            </label>
           </div>
 
-          <!-- Anti-Cut & Zero-Word-Loss Segmentation Controls -->
-          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-            <div data-i18n="cfgSegHeading" class="font-semibold text-xs">智慧斷句與防漏字設定（避免話沒講完就被切斷）</div>
-            <div class="space-y-1">
-              <label for="cfg-pause-ms" class="flex justify-between text-[var(--muted-foreground)]">
-                <span data-i18n="cfgPauseLabel">斷句停頓容忍時間（說完停頓多久才斷句，推薦 0.9–1.2 秒最即時）</span>
-                <span id="cfg-pause-label" class="font-mono text-[var(--foreground)]">1.1 秒</span>
-              </label>
-              <input id="cfg-pause-ms" type="range" min="600" max="3000" step="100" value="1100" class="w-full accent-[var(--primary)]">
-            </div>
-            <div class="space-y-1">
-              <label for="cfg-chunk-sec" class="flex justify-between text-[var(--muted-foreground)]">
-                <span data-i18n="cfgChunkLabel">單句最長等待時間（WAV 模式超時將自動保留 1 秒重疊防漏字）</span>
-                <span id="cfg-chunk-label" class="font-mono text-[var(--foreground)]">10 秒</span>
-              </label>
-              <input id="cfg-chunk-sec" type="range" min="6" max="20" step="1" value="10" class="w-full accent-[var(--primary)]">
-            </div>
-            <div class="space-y-1">
-              <label for="cfg-webspeech-lang" data-i18n="cfgWebSpeechLabel" class="text-[var(--muted-foreground)] block">Web Speech 備援模式辨識語言（僅 Web Speech 模式使用）</label>
-              <select id="cfg-webspeech-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="zh-TW" data-i18n="optWsZhTw">繁體中文／中英夾雜 (zh-TW)</option>
-                <option value="en-US" data-i18n="optWsEnUs">英文為主 (en-US)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
-            <div data-i18n="cfgBackupHeading" class="font-semibold text-xs">金鑰與術語表本機備份（防止預覽視窗重置）</div>
-            <p data-i18n="cfgBackupDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
-              系統已同時寫入 localStorage、IndexedDB 與視窗快取。若因瀏覽器清理暫存導致資料重置，可一鍵匯入本機設定檔秒速還原。
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <button id="btn-export-cfg" type="button" data-i18n="btnExportCfg" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">
-                匯出設定檔 (.json)
-              </button>
-              <input id="import-cfg-input" type="file" accept=".json,application/json" class="hidden">
-              <button id="btn-import-cfg" type="button" data-i18n="btnImportCfg" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">
-                一鍵匯入設定檔
-              </button>
-            </div>
-          </div>
+          <div id="settings-error-msg" class="hidden p-2 rounded-lg text-xs"></div>
 
           <div class="flex justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
             <button id="btn-cancel-settings" type="button" data-i18n="btnCancel" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">取消</button>
@@ -1146,6 +1197,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           deepgramApiKey: '',
           geminiModel: 'gemini-3.5-flash-lite',
           sonioxLangHints: 'zh,en',
+          sonioxRegion: 'jp',
           deepgramLang: 'multi',
           keyStorageMode: 'device',
           sttMode: 'gemini-transcribe-live',
@@ -1153,6 +1205,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           uiLang: 'zh',
           pauseMs: 1100,
           chunkSec: 10,
+          autoPauseSilenceMin: 5,
           webSpeechLang: 'zh-TW',
           captureSource: 'mic',
           voiceEnhance: 'laptop',
@@ -1171,8 +1224,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         initialCfgLoaded.sonioxApiKey = '';
         initialCfgLoaded.deepgramApiKey = '';
         if (!initialCfgLoaded.sonioxLangHints) initialCfgLoaded.sonioxLangHints = 'zh,en';
+        if (!['jp', 'us', 'eu'].includes(initialCfgLoaded.sonioxRegion)) initialCfgLoaded.sonioxRegion = 'jp';
         if (!initialCfgLoaded.deepgramLang) initialCfgLoaded.deepgramLang = 'multi';
         if (initialCfgLoaded.uiLang !== 'zh' && initialCfgLoaded.uiLang !== 'en') initialCfgLoaded.uiLang = 'zh';
+        if (initialCfgLoaded.autoPauseSilenceMin === undefined || initialCfgLoaded.autoPauseSilenceMin === null) {
+          initialCfgLoaded.autoPauseSilenceMin = 5;
+        }
 
         const initialSessionSecrets = readSessionSecrets();
         const initialVault = readStoredVaultSync();
@@ -1199,6 +1256,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           filter: 'all',
           search: '',
           historySearch: '',
+          transcriptRenderLimit: 80,
           showTranslationFirst: false,
           manualRole: 'client',
           mobileTab: 'transcript',
@@ -1210,6 +1268,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           audioUrl: null,
           pendingJobs: 0,
         };
+
+        function getSonioxEndpoints(regionOverride = null) {
+          const r = regionOverride || state.cfg.sonioxRegion || 'jp';
+          if (r === 'jp') {
+            return { ws: 'wss://stt-rt.jp.soniox.com/transcribe-websocket', api: 'https://api.jp.soniox.com/v1', label: 'Japan (Tokyo)' };
+          }
+          if (r === 'eu') {
+            return { ws: 'wss://stt-rt.eu.soniox.com/transcribe-websocket', api: 'https://api.eu.soniox.com/v1', label: 'Europe' };
+          }
+          return { ws: 'wss://stt-rt.soniox.com/transcribe-websocket', api: 'https://api.soniox.com/v1', label: 'US' };
+        }
 
         // ---------- Bilingual UI Dictionary (Traditional Chinese / English) ----------
         const UI_I18N = {
@@ -1484,6 +1553,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btnAudioRetranscribe: '✨ 散會整場精轉正式版（Soniox Async / Gemini・轉完即刪檔）',
             retranscribeBusy: '整場精轉中...',
             audioBackupRestored: '💾 已從本機 IndexedDB 自動還原完整錄音檔（{mb} MB），可直接回放或點「✨ 散會精轉正式版」零漏句重轉！',
+            optSonioxRegionJp: '🇯🇵 日本東京節點（台灣推薦・最低延遲）',
+            optSonioxRegionUs: '🇺🇸 美國節點（Global Default）',
+            optSonioxRegionEu: '🇪🇺 歐洲節點（EU Data Residency）',
+            btnTestMic: '🎙 3 秒測音',
+            cfgAutoPauseLabel: '連續靜音自動暫停（防忘記關錄音）',
+            optAutoPause5: '連續靜音 5 分鐘自動暫停（推薦）',
+            optAutoPause3: '連續靜音 3 分鐘自動暫停',
+            optAutoPause0: '關閉自動暫停',
+            loadMoreTranscript: '載入更早的對話（還有 {n} 則）',
+            showAllTranscript: '顯示全部 ({n})',
+            micTestRunning: '🎙 請對著麥克風講句話測試（3 秒）...',
+            micTestOk: '✅ 麥克風收音正常！（峰值音量 {pct}%）',
+            micTestSilent: '⚠️ 偵測不到聲音（峰值 {pct}%），請檢查麥克風是否靜音或選錯裝置！',
+            extMicRawTip: '💡 偵測到外接專業麥克風「{name}」：建議上方「人聲加強模式」切為「原音純淨」以獲得最佳辨識度。',
+            silence15sWarn: '⚠️ 開錄 15 秒尚未偵測到任何聲音！請檢查麥克風硬體靜音鍵、瀏覽器權限或是否選錯收音裝置。',
+            autoPausedSilence: '⏸ 偵測到連續靜音已達 {m} 分鐘，已自動暫停錄音以節省 API 額度；需要繼續時請點上方「繼續」。',
+            micFallbackNotice: '🎙 外接麥克風已斷線，系統已自動無縫切換回內建預設麥克風繼續錄音（不斷錄）！',
+            settingsTabEngines: '🔑 引擎與金鑰',
+            settingsTabAudio: '🎙 收音與靜音',
+            settingsTabSecurity: '🔒 安全與備份',
           },
           en: {
             pageTitle: 'BridgeMeet: Live AI Interpreter & Transcription',
@@ -1756,6 +1845,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btnAudioRetranscribe: '✨ Full Lossless Re-Transcribe (Soniox Async / Gemini · Auto-Delete Cloud)',
             retranscribeBusy: 'Re-transcribing...',
             audioBackupRestored: '💾 Restored full local recording ({mb} MB) from IndexedDB — ready to play or click "✨ Full Re-Transcribe"!',
+            optSonioxRegionJp: '🇯🇵 Japan (Tokyo · Lowest Latency in Asia)',
+            optSonioxRegionUs: '🇺🇸 US (Global Default)',
+            optSonioxRegionEu: '🇪🇺 Europe (EU Data Residency)',
+            btnTestMic: '🎙 3s Mic Test',
+            cfgAutoPauseLabel: 'Auto-Pause on Silence (Saves API Quota)',
+            optAutoPause5: 'Auto-pause after 5 min silence (Recommended)',
+            optAutoPause3: 'Auto-pause after 3 min silence',
+            optAutoPause0: 'Disabled',
+            loadMoreTranscript: 'Load earlier lines ({n} more)',
+            showAllTranscript: 'Show All ({n})',
+            micTestRunning: '🎙 Speak into your microphone to test (3s)...',
+            micTestOk: '✅ Microphone signal looks good! (Peak {pct}%)',
+            micTestSilent: '⚠️ No audio detected (Peak {pct}%). Check mute switch or selected mic!',
+            extMicRawTip: '💡 External mic "{name}" detected: switching Voice Enhancement to "Raw Pure Audio" is recommended.',
+            silence15sWarn: '⚠️ No audio detected for the first 15 seconds! Please check if your mic is muted or wrong device is selected.',
+            autoPausedSilence: '⏸ Continuous silence reached {m} min — recording auto-paused to save quota. Click "Resume" anytime.',
+            micFallbackNotice: '🎙 External microphone disconnected — seamlessly switched to built-in default microphone without stopping!',
+            settingsTabEngines: '🔑 Engines & Keys',
+            settingsTabAudio: '🎙 Audio & Silence',
+            settingsTabSecurity: '🔒 Security & Backup',
           },
         };
 
@@ -1969,11 +2078,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         }
 
-        // ---------- Crash-Safe IndexedDB Full-Audio Backup (Flushes every ~10s for Post-Meeting Lossless Re-Transcription) ----------
+        // ---------- Crash-Safe Zero-RAM-Leak IndexedDB Full-Audio Backup (Flushes every 15s & releases RAM) ----------
         let pendingAudioBackupChunks = [];
         let audioBackupMime = 'audio/webm';
         let audioBackupWriteChain = Promise.resolve();
         let lastAudioBackupFlushAt = 0;
+        let audioBackupIndexedDbOk = false;
+
+        // Request persistent storage so iOS Safari / Chrome do not evict IndexedDB backups prematurely
+        try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 
         function openAudioBackupDb() {
           return new Promise((resolve, reject) => {
@@ -2015,6 +2128,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           pendingAudioBackupChunks = [];
           audioBackupMime = mimeType || 'audio/webm';
           lastAudioBackupFlushAt = Date.now();
+          audioBackupIndexedDbOk = false;
           audioBackupWriteChain = audioBackupWriteChain.then(async () => {
             try {
               const db = await openAudioBackupDb();
@@ -2031,7 +2145,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 tx.onerror = () => reject(tx.error);
               });
               db.close();
-            } catch {}
+              audioBackupIndexedDbOk = true;
+            } catch {
+              audioBackupIndexedDbOk = false;
+            }
           });
           return audioBackupWriteChain;
         }
@@ -2051,7 +2168,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 tx.onerror = () => reject(tx.error);
               });
               db.close();
-            } catch {}
+              audioBackupIndexedDbOk = true;
+              // Release duplicate RAM chunks once safely persisted to IndexedDB (prevents 2-4h OOM)
+              if (mixedChunks.length > 0) mixedChunks.length = 0;
+            } catch {
+              // IndexedDB write failed (e.g., private browsing quota) — keep fallback in RAM
+              audioBackupIndexedDbOk = false;
+              mixedChunks.push(mergedChunk);
+            }
           });
           return audioBackupWriteChain;
         }
@@ -2059,7 +2183,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function queueAudioBackupChunk(chunkBlob) {
           if (!chunkBlob || !chunkBlob.size) return;
           pendingAudioBackupChunks.push(chunkBlob);
-          if (pendingAudioBackupChunks.length >= 10 || Date.now() - lastAudioBackupFlushAt >= 10000) {
+          if (pendingAudioBackupChunks.length >= 15 || Date.now() - lastAudioBackupFlushAt >= 15000) {
             void flushPendingAudioBackup();
           }
         }
@@ -5356,7 +5480,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearInterval(keepaliveTimer);
             setupDone = false;
 
-            const wsUrl = 'wss://stt-rt.soniox.com/transcribe-websocket';
+            const wsUrl = getSonioxEndpoints().ws;
             ws = new WebSocket(wsUrl, ['soniox-api-key', apiKey]);
 
             ws.onopen = () => {
@@ -6014,6 +6138,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             micAnalyser.fftSize = 256;
             micEnhancer.output.connect(micAnalyser);
             micEnhancer.output.connect(dest);
+            activeAudioDest = dest;
+
+            // Attach seamless external mic disconnect hot-swap (e.g., Bluetooth battery dies / USB unplugged)
+            const primaryMicTrack = mediaStreamMic?.getAudioTracks?.()[0];
+            if (primaryMicTrack) {
+              primaryMicTrack.onended = () => {
+                void handleMicTrackDisconnected();
+              };
+            }
 
             let tabSrc = null;
             if (hasTab && mediaStreamTab) {
@@ -6031,7 +6164,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             mixedRecorder = new MediaRecorder(dest.stream, mime ? { mimeType: mime } : {});
             mixedRecorder.ondataavailable = (e) => {
               if (e.data && e.data.size > 0) {
-                mixedChunks.push(e.data);
+                if (!audioBackupIndexedDbOk) mixedChunks.push(e.data);
                 queueAudioBackupChunk(e.data);
               }
             };
@@ -6247,6 +6380,45 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           try { speechRec.start(); } catch {}
         }
 
+        let activeAudioDest = null;
+        let micFallbackInFlight = false;
+        let sessionStartWallAt = 0;
+        let lastAudibleWallAt = 0;
+        let anyAudioHeardInSession = false;
+        let silence15sWarned = false;
+
+        async function handleMicTrackDisconnected() {
+          if (!state.isRecording || !audioCtx || micFallbackInFlight) return;
+          micFallbackInFlight = true;
+          try {
+            const fallbackStream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            });
+            if (!state.isRecording || !audioCtx) {
+              fallbackStream.getTracks().forEach((tr) => tr.stop());
+              return;
+            }
+            if (micEnhancer) { try { micEnhancer.dispose(); } catch {} }
+            mediaStreamMic = fallbackStream;
+            micEnhancer = buildVoiceEnhancer(audioCtx, mediaStreamMic, state.cfg.voiceEnhance || 'laptop', state.cfg.extraGainDb ?? 0);
+            if (micAnalyser) micEnhancer.output.connect(micAnalyser);
+            if (activeAudioDest) micEnhancer.output.connect(activeAudioDest);
+            if (speakerMicProcessor) micEnhancer.output.connect(speakerMicProcessor);
+            if (livePcmProcessor && !tabAnalyser) micEnhancer.output.connect(livePcmProcessor);
+
+            const nextTrack = mediaStreamMic.getAudioTracks()[0];
+            if (nextTrack) {
+              nextTrack.onended = () => { void handleMicTrackDisconnected(); };
+            }
+            void refreshMicDevices();
+            showNotice(t('micFallbackNotice'));
+          } catch {
+            // Keep session alive even if no fallback mic is immediately available
+          } finally {
+            micFallbackInFlight = false;
+          }
+        }
+
         function startLevelMeter(hasTab) {
           $('meters-wrap').classList.remove('hidden');
           $('meters-wrap').classList.add('flex');
@@ -6256,6 +6428,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
           const bufMic = new Uint8Array(micAnalyser.frequencyBinCount);
           const bufTab = tabAnalyser ? new Uint8Array(tabAnalyser.frequencyBinCount) : null;
+          sessionStartWallAt = Date.now();
+          lastAudibleWallAt = Date.now();
+          anyAudioHeardInSession = false;
+          silence15sWarned = false;
 
           const rms = (an, buf) => {
             an.getByteTimeDomainData(buf);
@@ -6269,11 +6445,29 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           const loop = () => {
             const m = micAnalyser ? rms(micAnalyser, bufMic) : 0;
-            const t = tabAnalyser && bufTab ? rms(tabAnalyser, bufTab) : 0;
+            const tabLvl = tabAnalyser && bufTab ? rms(tabAnalyser, bufTab) : 0;
             $('meter-mic-bar').style.width = Math.round(m * 100) + '%';
-            if (hasTab) $('meter-tab-bar').style.width = Math.round(t * 100) + '%';
+            if (hasTab) $('meter-tab-bar').style.width = Math.round(tabLvl * 100) + '%';
             if (chunkTrackers[0]) chunkTrackers[0].markVoice(m);
-            if (chunkTrackers[1]) chunkTrackers[1].markVoice(t);
+            if (chunkTrackers[1]) chunkTrackers[1].markVoice(tabLvl);
+
+            if (state.isRecording && !state.isPaused) {
+              const now = Date.now();
+              if (m > 0.012 || tabLvl > 0.012) {
+                anyAudioHeardInSession = true;
+                lastAudibleWallAt = now;
+              } else {
+                if (!anyAudioHeardInSession && !silence15sWarned && now - sessionStartWallAt >= 15000) {
+                  silence15sWarned = true;
+                  showNotice(t('silence15sWarn'), true);
+                }
+                const autoPauseMin = Number(state.cfg.autoPauseSilenceMin || 0);
+                if (autoPauseMin > 0 && now - lastAudibleWallAt >= autoPauseMin * 60000) {
+                  togglePause();
+                  showNotice(t('autoPausedSilence', { m: autoPauseMin }));
+                }
+              }
+            }
             levelRaf = requestAnimationFrame(loop);
           };
           levelRaf = requestAnimationFrame(loop);
@@ -6291,6 +6485,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (speakerTabProcessor) { try { speakerTabProcessor.disconnect(); } catch {} speakerTabProcessor = null; }
           if (speakerTabMute) { try { speakerTabMute.disconnect(); } catch {} speakerTabMute = null; }
           speakerTracker = null;
+          activeAudioDest = null;
           if (micEnhancer) { try { micEnhancer.dispose(); } catch {} micEnhancer = null; }
           if (speechRec) {
             const recToStop = speechRec;
@@ -6299,7 +6494,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             try { recToStop.stop(); } catch {}
           }
 
-          const blob = await new Promise((resolve) => {
+          const ramBlob = await new Promise((resolve) => {
             if (!mixedRecorder || mixedRecorder.state === 'inactive') {
               resolve(mixedChunks.length ? new Blob(mixedChunks, { type: getAudioMime() || 'audio/webm' }) : null);
               return;
@@ -6311,8 +6506,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
           await flushPendingAudioBackup();
 
-          mediaStreamMic?.getTracks().forEach((t) => t.stop());
-          mediaStreamTab?.getTracks().forEach((t) => t.stop());
+          let blob = ramBlob;
+          if (audioBackupIndexedDbOk || !blob) {
+            const idbBackup = await loadAudioBackupSession();
+            if (idbBackup?.blob && idbBackup.blob.size > 0) {
+              blob = idbBackup.blob;
+            }
+          }
+
+          if (mediaStreamMic) {
+            mediaStreamMic.getTracks().forEach((tr) => { tr.onended = null; tr.stop(); });
+          }
+          mediaStreamTab?.getTracks().forEach((tr) => tr.stop());
           mediaStreamMic = null;
           mediaStreamTab = null;
           mixedRecorder = null;
@@ -6336,6 +6541,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (mixedRecorder && mixedRecorder.state === 'recording') mixedRecorder.pause();
             state.isPaused = true;
           } else {
+            lastAudibleWallAt = Date.now();
             startTimer();
             chunkTrackers.forEach((c) => c.setPaused(false));
             liveClient?.setPaused(false);
@@ -6973,12 +7179,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return out;
         }
 
-        async function deleteSonioxAsyncArtifactsQuietly(sonioxKey, transcriptionId, fileId) {
+        async function deleteSonioxAsyncArtifactsQuietly(sonioxKey, transcriptionId, fileId, apiBaseOverride = '') {
+          const apiBase = apiBaseOverride || getSonioxEndpoints().api;
           const headers = { Authorization: `Bearer ${sonioxKey}` };
           const tasks = [];
           if (transcriptionId) {
             tasks.push(
-              fetch(`https://api.soniox.com/v1/transcriptions/${encodeURIComponent(transcriptionId)}`, {
+              fetch(`${apiBase}/transcriptions/${encodeURIComponent(transcriptionId)}`, {
                 method: 'DELETE',
                 headers,
               }).catch(() => {})
@@ -6986,7 +7193,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
           if (fileId) {
             tasks.push(
-              fetch(`https://api.soniox.com/v1/files/${encodeURIComponent(fileId)}`, {
+              fetch(`${apiBase}/files/${encodeURIComponent(fileId)}`, {
                 method: 'DELETE',
                 headers,
               }).catch(() => {})
@@ -6996,7 +7203,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         async function retranscribeFullAudioWithSonioxAsync(audioBlob, sonioxKey) {
-          const apiBase = 'https://api.soniox.com/v1';
+          const ep = getSonioxEndpoints();
+          const apiBase = ep.api;
           const authHeader = { Authorization: `Bearer ${sonioxKey}` };
           const mime = (audioBlob.type || 'audio/webm').split(';')[0].trim().toLowerCase();
           const ext = mime.includes('mp4') ? 'm4a' : mime.includes('wav') ? 'wav' : mime.includes('mpeg') ? 'mp3' : mime.includes('ogg') ? 'ogg' : 'webm';
@@ -7093,7 +7301,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             return { segments, engineLabel: 'Soniox Async (stt-async-v6)', cloudDeleted: true };
           } finally {
             // Immediately delete both transcription job and audio file from Soniox servers (zero cloud retention!)
-            await deleteSonioxAsyncArtifactsQuietly(sonioxKey, jobId, fileId);
+            await deleteSonioxAsyncArtifactsQuietly(sonioxKey, jobId, fileId, apiBase);
           }
         }
 
@@ -7377,38 +7585,56 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           list.classList.add('flex');
           // Display newest dialogue on top for effortless live reading (data & exports stay strictly chronological!)
           const displayOrder = [...filtered].reverse();
-          list.innerHTML = displayOrder
-            .map((seg) => {
-              const sid = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
-              const accent = getSpeakerColor(sid, seg.role);
-              const displayLabel = getSpeakerDisplayName(sid, seg.label);
-              const hasTrans = Boolean(seg.translation && seg.translation.trim());
-              const origBlock = `<p class="${hasTrans || seg.translating ? 'text-xs sm:text-sm text-[var(--muted-foreground)]' : 'text-sm sm:text-base font-medium text-[var(--foreground)]'} m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
-              const transBlock = seg.translating
-                ? `<p class="text-xs text-[var(--muted-foreground)] m-0">${escHtml(t('translatingNow'))}</p>`
-                : hasTrans
-                  ? `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation)}</p>`
-                  : '';
+          const renderLimit = Math.max(40, Number(state.transcriptRenderLimit) || 80);
+          const visibleItems = displayOrder.slice(0, renderLimit);
+          const remainingCount = Math.max(0, displayOrder.length - visibleItems.length);
+          list.innerHTML =
+            visibleItems
+              .map((seg) => {
+                const sid = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
+                const accent = getSpeakerColor(sid, seg.role);
+                const displayLabel = getSpeakerDisplayName(sid, seg.label);
+                const hasTrans = Boolean(seg.translation && seg.translation.trim());
+                const origBlock = `<p class="${hasTrans || seg.translating ? 'text-xs sm:text-sm text-[var(--muted-foreground)]' : 'text-sm sm:text-base font-medium text-[var(--foreground)]'} m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
+                const transBlock = seg.translating
+                  ? `<p class="text-xs text-[var(--muted-foreground)] m-0">${escHtml(t('translatingNow'))}</p>`
+                  : hasTrans
+                    ? `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation)}</p>`
+                    : '';
 
-              return `
-                <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
-                  <span style="background:${accent}" class="absolute left-0 top-3 bottom-3 w-1 rounded-r"></span>
-                  <div class="flex items-center justify-between gap-2 mb-1.5 pl-1.5">
-                    <button type="button" data-edit-speaker="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="${escHtml(t('spkEditTip'))}">
-                      ${escHtml(displayLabel)} ✎
-                    </button>
-                    <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(seg.timestampMs)}</span>
-                  </div>
-                  <div class="pl-1.5 space-y-1.5">
-                    ${state.showTranslationFirst ? transBlock + origBlock : origBlock + transBlock}
-                  </div>
-                </article>
-              `;
-            })
-            .join('');
+                return `
+                  <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
+                    <span style="background:${accent}" class="absolute left-0 top-3 bottom-3 w-1 rounded-r"></span>
+                    <div class="flex items-center justify-between gap-2 mb-1.5 pl-1.5">
+                      <button type="button" data-edit-speaker="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="${escHtml(t('spkEditTip'))}">
+                        ${escHtml(displayLabel)} ✎
+                      </button>
+                      <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(seg.timestampMs)}</span>
+                    </div>
+                    <div class="pl-1.5 space-y-1.5">
+                      ${state.showTranslationFirst ? transBlock + origBlock : origBlock + transBlock}
+                    </div>
+                  </article>
+                `;
+              })
+              .join('') +
+            (remainingCount > 0
+              ? `<div class="flex items-center justify-center gap-2 pt-2">
+                  <button id="btn-load-more-transcript" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">${escHtml(t('loadMoreTranscript', { n: remainingCount }))}</button>
+                  <button id="btn-show-all-transcript" type="button" class="px-3 py-2 rounded-lg bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] text-xs cursor-pointer">${escHtml(t('showAllTranscript', { n: displayOrder.length }))}</button>
+                </div>`
+              : '');
 
           list.querySelectorAll('[data-edit-speaker]').forEach((btn) => {
             btn.addEventListener('click', () => openSpeakerModal(btn.dataset.editSpeaker));
+          });
+          $('btn-load-more-transcript')?.addEventListener('click', () => {
+            state.transcriptRenderLimit = renderLimit + 80;
+            renderTranscript();
+          });
+          $('btn-show-all-transcript')?.addEventListener('click', () => {
+            state.transcriptRenderLimit = Math.max(displayOrder.length, 2000);
+            renderTranscript();
           });
         }
 
@@ -7772,6 +7998,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.meeting = structuredClone(rec);
             if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
             state.filter = 'all';
+            state.transcriptRenderLimit = 80;
             $('meeting-title').value = state.meeting.title;
             state.elapsedMs = rec.durationMs || 0;
             $('timer-text').textContent = fmtTime(state.elapsedMs);
@@ -7906,25 +8133,148 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         }
 
+        let micTestTimer = null;
+        let micTestRaf = null;
+        let micTestStream = null;
+        let micTestCtx = null;
+
+        function stopMicLevelTest() {
+          if (micTestTimer) {
+            clearTimeout(micTestTimer);
+            micTestTimer = null;
+          }
+          if (micTestRaf) {
+            cancelAnimationFrame(micTestRaf);
+            micTestRaf = null;
+          }
+          if (micTestStream) {
+            try { micTestStream.getTracks().forEach((tr) => tr.stop()); } catch {}
+            micTestStream = null;
+          }
+          if (micTestCtx) {
+            try { micTestCtx.close(); } catch {}
+            micTestCtx = null;
+          }
+        }
+
+        function checkExternalMicTip() {
+          const sel = $('cfg-mic-device');
+          const tip = $('external-mic-tip');
+          const enh = $('cfg-enhance')?.value || state.cfg.voiceEnhance || 'laptop';
+          if (!sel || !tip) return;
+          const opt = sel.options[sel.selectedIndex];
+          const label = opt ? String(opt.textContent || '') : '';
+          const isExternalPro =
+            Boolean(sel.value) &&
+            /usb|shure|blue\b|yeti|rode|at2020|elgato|hyperx|jabra|poly|plantronics|sennheiser|sony|bose|airpods|wireless|headset|audio-technica|fifine|samson|focusrite|scarlett|anker|beyer|dji|hollyland/i.test(label);
+          if (isExternalPro && enh !== 'off') {
+            tip.textContent = t('extMicRawTip', { name: label });
+            tip.classList.remove('hidden');
+          } else {
+            tip.classList.add('hidden');
+          }
+        }
+
+        async function runMicLevelTest3s() {
+          const wrap = $('mic-test-wrap');
+          const statusEl = $('mic-test-status');
+          const pctEl = $('mic-test-pct');
+          const barEl = $('mic-test-bar');
+          if (!wrap || !statusEl || !pctEl || !barEl) return;
+          stopMicLevelTest();
+          wrap.classList.remove('hidden');
+          statusEl.textContent = t('micTestRunning');
+          statusEl.style.color = 'var(--foreground)';
+          pctEl.textContent = '0%';
+          barEl.style.width = '0%';
+
+          try {
+            const devId = $('cfg-mic-device')?.value || '';
+            const constraints = {
+              audio: devId ? { deviceId: { ideal: devId }, echoCancellation: false } : { echoCancellation: false },
+            };
+            micTestStream = await navigator.mediaDevices.getUserMedia(constraints);
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            micTestCtx = new AudioCtx();
+            const src = micTestCtx.createMediaStreamSource(micTestStream);
+            const analyser = micTestCtx.createAnalyser();
+            analyser.fftSize = 512;
+            src.connect(analyser);
+            const buf = new Float32Array(analyser.fftSize);
+            let peakPct = 0;
+
+            const tick = () => {
+              if (!micTestCtx) return;
+              analyser.getFloatTimeDomainData(buf);
+              let sum = 0;
+              for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+              const rms = Math.sqrt(sum / buf.length);
+              const pct = Math.min(100, Math.round(rms * 380));
+              if (pct > peakPct) peakPct = pct;
+              barEl.style.width = `${pct}%`;
+              pctEl.textContent = `${pct}%`;
+              micTestRaf = requestAnimationFrame(tick);
+            };
+            tick();
+
+            micTestTimer = setTimeout(() => {
+              stopMicLevelTest();
+              barEl.style.width = `${peakPct}%`;
+              pctEl.textContent = `${peakPct}%`;
+              if (peakPct >= 6) {
+                statusEl.textContent = t('micTestOk', { pct: peakPct });
+                statusEl.style.color = 'var(--success)';
+              } else {
+                statusEl.textContent = t('micTestSilent', { pct: peakPct });
+                statusEl.style.color = 'var(--warning)';
+              }
+              void refreshMicDevices();
+            }, 3000);
+          } catch (err) {
+            stopMicLevelTest();
+            statusEl.textContent = err?.message || t('micTestSilent', { pct: 0 });
+            statusEl.style.color = 'var(--error)';
+          }
+        }
+
         async function refreshMicDevices() {
           const sel = $('cfg-mic-device');
           if (!sel || !navigator.mediaDevices?.enumerateDevices) return;
           try {
             const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
-            const current = state.cfg.micDeviceId || '';
+            const current = sel.value || state.cfg.micDeviceId || '';
+            const defaultLbl = isEn() ? 'System Default Microphone' : '系統預設麥克風';
+            const fallbackPrefix = isEn() ? 'Microphone' : '麥克風裝置';
             sel.innerHTML =
-              '<option value="">系統預設麥克風</option>' +
+              `<option value="">${escHtml(defaultLbl)}</option>` +
               devs
                 .map(
                   (d, idx) =>
-                    `<option value="${escHtml(d.deviceId)}">${escHtml(d.label || `麥克風裝置 ${idx + 1}`)}</option>`
+                    `<option value="${escHtml(d.deviceId)}">${escHtml(d.label || `${fallbackPrefix} ${idx + 1}`)}</option>`
                 )
                 .join('');
-            sel.value = current;
+            sel.value = devs.some((d) => d.deviceId === current) ? current : '';
+            checkExternalMicTip();
           } catch {}
         }
 
         // ---------- Settings Modal ----------
+        let activeSettingsTab = 'engines';
+
+        function setSettingsTab(tab = 'engines') {
+          const valid = ['engines', 'audio', 'security'].includes(tab) ? tab : 'engines';
+          activeSettingsTab = valid;
+          ['engines', 'audio', 'security'].forEach((k) => {
+            $(`settings-pane-${k}`)?.classList.toggle('hidden', k !== valid);
+          });
+          document.querySelectorAll('.settings-tab-btn').forEach((btn) => {
+            const on = btn.dataset.settingsTab === valid;
+            btn.className = `settings-tab-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer ${
+              on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'
+            }`;
+          });
+        }
+
         function syncSttBoxHighlight() {
           const mode = $('cfg-stt-mode')?.value || state.cfg.sttMode;
           const sxBox = $('cfg-soniox-box');
@@ -7937,11 +8287,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
-        function openSettings() {
+        function openSettings(initialTab = 'engines') {
           $('cfg-gemini-key').value = state.cfg.geminiApiKey || '';
           $('cfg-gemini-model').value = state.cfg.geminiModel;
           if ($('cfg-soniox-key')) $('cfg-soniox-key').value = state.cfg.sonioxApiKey || '';
           if ($('cfg-soniox-langs')) $('cfg-soniox-langs').value = state.cfg.sonioxLangHints || 'zh,en';
+          if ($('cfg-soniox-region')) $('cfg-soniox-region').value = state.cfg.sonioxRegion || 'jp';
           if ($('cfg-deepgram-key')) $('cfg-deepgram-key').value = state.cfg.deepgramApiKey || '';
           if ($('cfg-deepgram-lang')) $('cfg-deepgram-lang').value = state.cfg.deepgramLang || 'multi';
           const kMode = ['device', 'passphrase', 'session'].includes(state.cfg.keyStorageMode) ? state.cfg.keyStorageMode : 'device';
@@ -7961,16 +8312,33 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const chunkSec = Math.max(6, Math.min(20, Number(state.cfg.chunkSec) || 10));
           $('cfg-chunk-sec').value = chunkSec;
           $('cfg-chunk-label').textContent = chunkSec + t('unitSec');
+          if ($('cfg-auto-pause-min')) $('cfg-auto-pause-min').value = String(state.cfg.autoPauseSilenceMin ?? 5);
           if ($('cfg-webspeech-lang')) $('cfg-webspeech-lang').value = state.cfg.webSpeechLang || 'zh-TW';
           $('gemini-test-msg').classList.add('hidden');
           $('soniox-test-msg')?.classList.add('hidden');
           $('deepgram-test-msg')?.classList.add('hidden');
+          $('settings-error-msg')?.classList.add('hidden');
+          $('mic-test-wrap')?.classList.add('hidden');
+          setSettingsTab(typeof initialTab === 'string' ? initialTab : 'engines');
           $('settings-modal').classList.remove('hidden');
           void refreshMicDevices();
         }
 
         function closeSettings() {
+          stopMicLevelTest();
           $('settings-modal').classList.add('hidden');
+        }
+
+        document.querySelectorAll('.settings-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setSettingsTab(btn.dataset.settingsTab));
+        });
+        $('btn-test-mic')?.addEventListener('click', () => { void runMicLevelTest3s(); });
+        $('cfg-mic-device')?.addEventListener('change', checkExternalMicTip);
+        $('cfg-enhance')?.addEventListener('change', checkExternalMicTip);
+        if (navigator.mediaDevices?.addEventListener) {
+          navigator.mediaDevices.addEventListener('devicechange', () => {
+            void refreshMicDevices();
+          });
         }
 
         // ---------- Event Bindings ----------
@@ -8226,7 +8594,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const clean = String(apiKey || '').replace(/\s+/g, '');
             if (!clean) return reject(new Error('請先貼上 Soniox API Key。'));
             let settled = false;
-            const ws = new WebSocket('wss://stt-rt.soniox.com/transcribe-websocket', ['soniox-api-key', clean]);
+            const ep = getSonioxEndpoints($('cfg-soniox-region')?.value || state.cfg.sonioxRegion);
+            const ws = new WebSocket(ep.ws, ['soniox-api-key', clean]);
             const timer = setTimeout(() => {
               if (!settled) {
                 settled = true;
@@ -8440,6 +8809,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.geminiModel = $('cfg-gemini-model').value;
           state.cfg.sttMode = $('cfg-stt-mode').value;
           state.cfg.sonioxLangHints = $('cfg-soniox-langs')?.value || 'zh,en';
+          state.cfg.sonioxRegion = ['jp', 'us', 'eu'].includes($('cfg-soniox-region')?.value) ? $('cfg-soniox-region').value : 'jp';
           state.cfg.deepgramLang = $('cfg-deepgram-lang')?.value || 'multi';
           state.cfg.direction = $('cfg-direction').value || 'en-to-zh';
           state.cfg.voiceEnhance = $('cfg-enhance').value || 'laptop';
@@ -8448,6 +8818,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.liveAudioOutput = Boolean($('cfg-live-audio').checked);
           state.cfg.pauseMs = Math.max(600, Math.min(3000, Number($('cfg-pause-ms')?.value) || 1100));
           state.cfg.chunkSec = Math.max(6, Math.min(20, Number($('cfg-chunk-sec').value) || 10));
+          const apMin = Number($('cfg-auto-pause-min')?.value);
+          state.cfg.autoPauseSilenceMin = Number.isFinite(apMin) ? Math.max(0, Math.min(30, apMin)) : 5;
           state.cfg.webSpeechLang = $('cfg-webspeech-lang')?.value || 'zh-TW';
           state.cfg.cfgVersion = 3;
 
@@ -8462,12 +8834,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               saveState();
             }
           } catch (err) {
-            const msg = $('gemini-test-msg');
+            const msg = $('settings-error-msg') || $('gemini-test-msg');
             if (msg) {
               msg.classList.remove('hidden');
               msg.textContent = err.message || '加密保存失敗';
               msg.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
             }
+            if (mode === 'passphrase') setSettingsTab('security');
             return;
           }
 
@@ -9275,6 +9648,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.audioUrl = null;
           state.filter = 'all';
           state.search = '';
+          state.transcriptRenderLimit = 80;
           $('search-input').value = '';
           $('interim-card').classList.add('hidden');
           renderFilterButtons();
@@ -9512,6 +9886,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             showNotice(t('audioBackupRestored', { mb }));
           } catch {}
         })();
+
+        // ---------- Global Non-Fatal Error Isolation (Never Crash Active Recording) ----------
+        window.addEventListener('error', (ev) => {
+          try {
+            console.error('[BridgeMeet Non-Fatal Error]', ev?.message || ev);
+            if (state.isRecording) saveCheckpointNow();
+          } catch {}
+        });
+        window.addEventListener('unhandledrejection', (ev) => {
+          try {
+            console.error('[BridgeMeet Non-Fatal Rejection]', ev?.reason || ev);
+            if (state.isRecording) saveCheckpointNow();
+            ev.preventDefault?.();
+          } catch {}
+        });
       })();
     
     </script>
