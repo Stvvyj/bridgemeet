@@ -125,6 +125,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <span id="lang-pill-en" class="text-[var(--muted-foreground)]">EN</span>
               </button>
 
+              <button id="btn-open-guide" type="button" data-i18n-title="guideBtnTip" title="全平台防呆使用教學（Windows / Mac / Android / iPhone）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">
+                <span aria-hidden="true">❓</span>
+                <span data-i18n="btnGuide" class="hidden sm:inline">使用教學</span>
+              </button>
+
               <button id="btn-settings" type="button" aria-label="開啟設定" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -952,6 +957,74 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         </div>
       </div>
     </div>
+<div id="guide-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+      <div class="bg-[var(--card)] border border-[var(--primary)] rounded-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl" style="max-width: 42rem;">
+        <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-[var(--card-border)]">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 data-i18n="guideTitle" class="text-sm font-bold text-[var(--foreground)] m-0">❓ LingoSpan 全平台防呆使用教學</h2>
+              <span id="guide-detected-badge" class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--link)] border border-[var(--border)] text-xs font-semibold"></span>
+            </div>
+            <div data-i18n="guideSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">3 步驟快速避開收音與權限地雷，開會零失誤</div>
+          </div>
+          <button id="btn-close-guide" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">關閉</button>
+        </div>
+
+        <!-- 4 Platform Switcher Tabs -->
+        <div class="px-4 pt-3">
+          <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+            <button type="button" data-guide-os="windows" class="guide-os-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">🪟 Windows</button>
+            <button type="button" data-guide-os="mac" class="guide-os-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">🍎 Mac</button>
+            <button type="button" data-guide-os="android" class="guide-os-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">🤖 Android</button>
+            <button type="button" data-guide-os="ios" class="guide-os-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">📱 iPhone</button>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3 text-xs">
+          <!-- 3-Step Visual Illustrated Platform Guide -->
+          <div id="guide-steps-body" class="space-y-2.5"></div>
+
+          <!-- Embedded Pre-Flight Toolkit: Live Mic Level Tester + Sample Glossary CSV Download -->
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+            <div data-i18n="guideToolsHeading" class="font-bold text-xs text-[var(--foreground)]">🛠 開會前必備自檢小工具（免離開本頁直接測試）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Live Mic Tester -->
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-i18n="guideMicTitle" class="font-semibold text-[var(--foreground)]">🎙 麥克風即時測音條</span>
+                  <button id="btn-guide-mic-test" type="button" data-i18n="btnGuideMicTest" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">開始 3 秒測試</button>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--border)]">
+                  <div id="guide-mic-bar" class="h-full bg-[var(--success)] rounded-full transition-all duration-75" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span id="guide-mic-status" data-i18n="guideMicIdle" class="text-[var(--muted-foreground)]">點擊測試並講句話，確認收音與權限正常</span>
+                  <span id="guide-mic-pct" class="font-mono text-[var(--muted-foreground)] shrink-0">0%</span>
+                </div>
+              </div>
+
+              <!-- Sample CSV Download -->
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-2">
+                <div class="space-y-1">
+                  <div data-i18n="guideCsvTitle" class="font-semibold text-[var(--foreground)]">📥 範例術語表 CSV 範本</div>
+                  <p data-i18n="guideCsvDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">下載標準 UTF-8 格式範本，用 Excel 編輯後直接匯入「術語表」立即強化專有名詞辨識。</p>
+                </div>
+                <button id="btn-download-sample-csv" type="button" data-i18n="btnDownloadSampleCsv" class="w-full py-1.5 px-3 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">⬇ 下載範例術語 (.csv)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer: Don't show automatically + Start button -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+            <label class="flex items-center gap-2 cursor-pointer text-[var(--muted-foreground)]">
+              <input id="guide-dont-show-again" type="checkbox" class="accent-[var(--primary)] cursor-pointer">
+              <span data-i18n="guideDontShow">下次開啟不再自動顯示（隨時可點上方「❓ 使用教學」）</span>
+            </label>
+            <button id="btn-guide-done" type="button" data-i18n="btnGuideDone" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">我知道了，開始使用</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <script id="lingospan-app-script">
 
       (() => {
@@ -1354,6 +1427,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           targetLang: 'zh-TW',
           translationMode: 'one-way',
           disabledGlossaryCats: [],
+          hideGuideAuto: false,
           uiLang: 'zh',
           pauseMs: 1100,
           chunkSec: 10,
@@ -1789,6 +1863,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             glossActiveSttWarn: '⚠️ 啟用術語已達 {active} 筆（語音引擎將取前 200 筆，建議關閉非本次會議的分類包以維持最高辨識率）',
             glossCatEnabledTip: '勾選以啟用此詞庫包注入語音辨識與翻譯',
             glossImportedNotice: '📥 已匯入 {added} 筆新術語（略過重複 {skipped} 筆）！',
+            btnGuide: '使用教學',
+            guideBtnTip: '全平台防呆使用教學（Windows / Mac / Android / iPhone）',
+            guideTitle: '❓ LingoSpan 全平台防呆使用教學',
+            guideSubtitle: '3 步驟快速避開收音與權限地雷，開會零失誤',
+            guideDetected: '已自動偵測：{os}',
+            guideToolsHeading: '🛠 開會前必備自檢小工具（免離開本頁直接測試）',
+            guideMicTitle: '🎙 麥克風即時測音條',
+            btnGuideMicTest: '開始 3 秒測試',
+            guideMicIdle: '點擊測試並講句話，確認收音與權限正常',
+            guideCsvTitle: '📥 範例術語表 CSV 範本',
+            guideCsvDesc: '下載標準 UTF-8 格式範本，用 Excel 編輯後直接匯入「術語表」立即強化專有名詞辨識。',
+            btnDownloadSampleCsv: '⬇ 下載範例術語 (.csv)',
+            guideSampleCsvDownloaded: '📥 已下載範例術語表 lingospan-glossary-sample.csv！可用 Excel 編輯後到「術語表」一鍵匯入。',
+            guideDontShow: '下次開啟不再自動顯示（隨時可點上方「❓ 使用教學」）',
+            btnGuideDone: '我知道了，開始使用',
           },
           en: {
             pageTitle: 'LingoSpan: Live AI Interpreter & Transcription',
@@ -2128,6 +2217,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             glossActiveSttWarn: '⚠️ {active} active terms (STT engine uses top 200 — disable unrelated packs for peak accuracy)',
             glossCatEnabledTip: 'Toggle this glossary pack on/off for ASR & translation',
             glossImportedNotice: '📥 Imported {added} new terms ({skipped} duplicates skipped)!',
+            btnGuide: 'Guide',
+            guideBtnTip: 'Quick-start & troubleshooting guide (Windows / Mac / Android / iPhone)',
+            guideTitle: '❓ LingoSpan Platform Quick-Start Guide',
+            guideSubtitle: '3-step foolproof setup to avoid mic, tab audio & mobile pitfalls',
+            guideDetected: 'Auto-detected: {os}',
+            guideToolsHeading: '🛠 Pre-Meeting Self-Check Tools (Test Right Here)',
+            guideMicTitle: '🎙 Live Microphone Level Test',
+            btnGuideMicTest: 'Start 3s Test',
+            guideMicIdle: 'Click to test and say a few words to verify mic permission & volume',
+            guideCsvTitle: '📥 Sample Glossary CSV Template',
+            guideCsvDesc: 'Download a ready-to-edit UTF-8 CSV template, customize in Excel, and import into the Glossary tab.',
+            btnDownloadSampleCsv: '⬇ Download Sample (.csv)',
+            guideSampleCsvDownloaded: '📥 Downloaded lingospan-glossary-sample.csv! Edit in Excel and import in the Glossary tab.',
+            guideDontShow: "Don't show automatically next time (re-open via '❓ Guide' anytime)",
+            btnGuideDone: "Got It, Let's Start",
           },
         };
 
@@ -2190,6 +2294,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
           if (typeof renderQuickTransModeButton === 'function') renderQuickTransModeButton();
           if (typeof renderComposerModeUI === 'function') renderComposerModeUI();
+          if (typeof renderGuidePlatform === 'function' && $('guide-modal') && !$('guide-modal').classList.contains('hidden')) {
+            renderGuidePlatform(activeGuideOs);
+          }
           if ($('cfg-chunk-label')) {
             const sec = Number($('cfg-chunk-sec')?.value || state.cfg.chunkSec || 10);
             $('cfg-chunk-label').textContent = sec + t('unitSec');
@@ -10683,10 +10790,428 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (e.target === $('catchup-modal')) closeCatchupModal();
         });
 
+        // ---------- Full-Platform Auto-Detected Onboarding Guide (Windows / Mac / Android / iPhone) ----------
+        function detectUserPlatform(uaStr, platformStr, touchPts) {
+          const ua = String(uaStr ?? navigator.userAgent ?? '');
+          const plat = String(platformStr ?? navigator.platform ?? '');
+          const pts = Number(touchPts ?? navigator.maxTouchPoints ?? 0);
+          if (/iPhone|iPad|iPod/i.test(ua) || (plat === 'MacIntel' && pts > 1)) return 'ios';
+          if (/Android/i.test(ua)) return 'android';
+          if (/Mac|Macintosh/i.test(ua) || /Mac/i.test(plat)) return 'mac';
+          return 'windows';
+        }
+
+        const detectedGuideOs = detectUserPlatform();
+        let activeGuideOs = detectedGuideOs;
+        let guideMicTimer = null;
+        let guideMicRaf = null;
+        let guideMicStream = null;
+        let guideMicCtx = null;
+
+        function stopGuideMicTest() {
+          if (guideMicTimer) { clearTimeout(guideMicTimer); guideMicTimer = null; }
+          if (guideMicRaf) { cancelAnimationFrame(guideMicRaf); guideMicRaf = null; }
+          if (guideMicStream) {
+            try { guideMicStream.getTracks().forEach((tr) => tr.stop()); } catch {}
+            guideMicStream = null;
+          }
+          if (guideMicCtx) {
+            try { guideMicCtx.close(); } catch {}
+            guideMicCtx = null;
+          }
+        }
+
+        async function runGuideMicTest() {
+          const statusEl = $('guide-mic-status');
+          const pctEl = $('guide-mic-pct');
+          const barEl = $('guide-mic-bar');
+          if (!statusEl || !pctEl || !barEl) return;
+          stopGuideMicTest();
+          statusEl.textContent = t('micTestRunning');
+          statusEl.style.color = 'var(--foreground)';
+          pctEl.textContent = '0%';
+          barEl.style.width = '0%';
+
+          try {
+            const devId = state.cfg.micDeviceId || '';
+            guideMicStream = await navigator.mediaDevices.getUserMedia({
+              audio: devId ? { deviceId: { ideal: devId }, echoCancellation: false } : { echoCancellation: false },
+            });
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            guideMicCtx = new AudioCtx();
+            const src = guideMicCtx.createMediaStreamSource(guideMicStream);
+            const analyser = guideMicCtx.createAnalyser();
+            analyser.fftSize = 512;
+            src.connect(analyser);
+            const buf = new Float32Array(analyser.fftSize);
+            let peakPct = 0;
+
+            const tick = () => {
+              if (!guideMicCtx) return;
+              analyser.getFloatTimeDomainData(buf);
+              let sum = 0;
+              for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+              const rms = Math.sqrt(sum / buf.length);
+              const pct = Math.min(100, Math.round(rms * 380));
+              if (pct > peakPct) peakPct = pct;
+              barEl.style.width = `${pct}%`;
+              pctEl.textContent = `${pct}%`;
+              guideMicRaf = requestAnimationFrame(tick);
+            };
+            tick();
+
+            guideMicTimer = setTimeout(() => {
+              stopGuideMicTest();
+              barEl.style.width = `${peakPct}%`;
+              pctEl.textContent = `${peakPct}%`;
+              if (peakPct >= 6) {
+                statusEl.textContent = t('micTestOk', { pct: peakPct });
+                statusEl.style.color = 'var(--success)';
+              } else {
+                statusEl.textContent = t('micTestSilent', { pct: peakPct });
+                statusEl.style.color = 'var(--warning)';
+              }
+            }, 3000);
+          } catch (err) {
+            stopGuideMicTest();
+            statusEl.textContent = err?.message || t('micTestSilent', { pct: 0 });
+            statusEl.style.color = 'var(--error)';
+          }
+        }
+
+        function buildSampleGlossaryCsv() {
+          const rows = [
+            ['原文', '譯名', '備註', '分類'],
+            ['CAPA', '矯正與預防措施 (CAPA)', '品保異常與改善追蹤', '藥廠品保範例'],
+            ['IQ/OQ/PQ', '安裝／操作／效能確效', '設備驗證三階段', '藥廠品保範例'],
+            ['CoWoS', '基板上晶圓封裝 (CoWoS)', '半導體先進封裝', '科技製造範例'],
+            ['HBM3E', '高頻寬記憶體 HBM3E', 'AI 伺服器關鍵零組件', '科技製造範例'],
+            ['Incoterms FOB', '起運港船上交貨條件 (FOB)', '國際貿易與報關條款', '商務報關範例'],
+            ['Cold Chain', '冷鏈物流', '冷凍／冷藏溫控運輸', '商務報關範例'],
+            ['SLA', '服務等級協議 (SLA)', '客戶交付與維運承諾', '商務報關範例'],
+            ['BOM', '物料清單 (BOM)', '研發與採購零件明細', '科技製造範例'],
+          ];
+          return '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+        }
+
+        function downloadSampleGlossaryCsv() {
+          const csv = buildSampleGlossaryCsv();
+          try {
+            downloadFile(csv, 'lingospan-glossary-sample.csv', 'text/csv;charset=utf-8');
+          } catch {}
+          showNotice(t('guideSampleCsvDownloaded'));
+        }
+
+        function getGuideOsDisplayName(os) {
+          const en = isEn();
+          const map = {
+            windows: en ? 'Windows PC' : 'Windows 電腦',
+            mac: en ? 'Mac (macOS)' : 'Mac 電腦',
+            android: en ? 'Android' : 'Android 手機／平板',
+            ios: en ? 'iPhone / iPad (iOS)' : 'iPhone / iPad (iOS)',
+          };
+          return map[os] || map.windows;
+        }
+
+        function getGuideStepsForPlatform(os) {
+          const en = isEn();
+          if (os === 'windows') {
+            return en
+              ? [
+                  {
+                    step: 1,
+                    title: 'Paste Free Gemini API Key (1-Min Setup)',
+                    desc: 'Paste your Google AI Studio key once on the home screen or Settings → Engines & Keys. Stored locally with AES-256-GCM encryption (never sent to third-party servers).',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs"><span>🔑 <strong class="text-[var(--foreground)]">Settings → 🔑 Engines & Keys</strong></span><span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] font-mono">AES-256 Local</span></div>`,
+                  },
+                  {
+                    step: 2,
+                    title: 'Online Meetings (Teams / Meet / Zoom): MUST Check "Share Tab Audio"!',
+                    desc: 'Wearing headphones? Switch top mode to "Dual-Track" → click Start → pick the meeting Chrome/Edge Tab → turn ON the bottom-right "Also share tab audio" toggle.',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] space-y-1.5 text-xs">
+                      <div class="flex items-center justify-between text-[var(--muted-foreground)]"><span>Chrome / Edge Share Dialog</span><span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Chrome Tab</span></div>
+                      <div class="flex items-center justify-between p-2 rounded-md bg-[var(--card)] border border-[var(--success)]">
+                        <span class="font-bold text-[var(--foreground)]">🔊 Also share tab audio</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[var(--success)] text-white font-bold">ON ✓</span>
+                      </div>
+                    </div>`,
+                  },
+                  {
+                    step: 3,
+                    title: 'External USB Mic & Post-Meeting Lossless Export',
+                    desc: 'If using a USB/conference mic, switch Voice Boost to "Raw" for peak clarity. After the meeting, click "⬇ Download .txt" or "✨ Full Re-Transcribe" (Soniox Async) for a lossless transcript.',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 Hot-plug supported: if a Bluetooth/USB mic disconnects mid-meeting, LingoSpan seamlessly falls back to your built-in mic without stopping!</div>`,
+                  },
+                ]
+              : [
+                  {
+                    step: 1,
+                    title: '貼上免費 Gemini API Key（首次 1 分鐘設定）',
+                    desc: '在首頁或「設定 → 🔑 引擎與金鑰」貼上 Google AI Studio 金鑰；系統採本機 AES-256-GCM 加密保存，絕不經過第三方伺服器。',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs"><span>🔑 <strong class="text-[var(--foreground)]">設定 → 🔑 引擎與金鑰</strong></span><span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] font-mono">本機 AES-256 加密</span></div>`,
+                  },
+                  {
+                    step: 2,
+                    title: '線上會議（Teams / Meet / Zoom）必看：一定要勾「分享分頁音訊」！',
+                    desc: '戴耳機開會時，上方切到「雙軌會議」→ 點「開始錄音」→ 選擇會議的 Chrome/Edge 分頁 → 務必把右下角「同時分享分頁音訊」開關打開，否則收不到對方聲音！',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] space-y-1.5 text-xs">
+                      <div class="flex items-center justify-between text-[var(--muted-foreground)]"><span>Chrome / Edge 分享視窗示意</span><span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">分頁 (Tab)</span></div>
+                      <div class="flex items-center justify-between p-2 rounded-md bg-[var(--card)] border border-[var(--success)]">
+                        <span class="font-bold text-[var(--foreground)]">🔊 同時分享分頁音訊</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[var(--success)] text-white font-bold">務必開啟 ✓</span>
+                      </div>
+                    </div>`,
+                  },
+                  {
+                    step: 3,
+                    title: '外接 USB 麥克風建議＆散會一鍵存檔',
+                    desc: '使用外接專業麥克風時建議將人聲加強切為「原音」；散會後可點「⬇ 下載逐字稿」或「✨ 散會精轉正式版」用本機完整錄音產出零漏句版本。',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 支援熱插拔不斷錄：若外接藍牙／USB 麥克風沒電斷線，系統會自動無縫切回筆電內建麥克風繼續錄！</div>`,
+                  },
+                ];
+          }
+          if (os === 'mac') {
+            return en
+              ? [
+                  {
+                    step: 1,
+                    title: 'Check macOS System Settings → Microphone Permission',
+                    desc: 'If mic shows 0% below, open macOS System Settings → Privacy & Security → Microphone and ensure Google Chrome (or Safari) is toggled ON, then restart browser.',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1 text-xs">
+                      <div class="font-semibold text-[var(--foreground)]">⚙️ System Settings → Privacy & Security → Microphone</div>
+                      <div class="flex items-center justify-between p-1.5 rounded bg-[var(--card)] border border-[var(--success)]"><span>Google Chrome / Edge</span><span class="px-2 py-0.5 rounded-full bg-[var(--success)] text-white font-bold">ON ✓</span></div>
+                    </div>`,
+                  },
+                  {
+                    step: 2,
+                    title: 'macOS Desktop App Audio Limitation (Important!)',
+                    desc: 'macOS browsers CANNOT directly capture audio from native Teams / Zoom desktop apps. For Dual-Track recording, join the meeting via Chrome Web Tab and check "Share tab audio" — OR use speakerphone + Mic mode.',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)] leading-relaxed">
+                      ⚠️ <strong>Mac Pitfall:</strong> Sharing a Zoom/Teams <em>Desktop Window</em> captures NO remote audio on macOS.<br>
+                      ✅ <strong>Best Fix:</strong> Open Teams / Meet / Zoom in a <strong>Chrome Tab</strong> → Dual-Track → enable <strong>Also share tab audio</strong>.
+                    </div>`,
+                  },
+                  {
+                    step: 3,
+                    title: 'Bluetooth / USB-C Mic & Post-Meeting Export',
+                    desc: 'AirPods and USB-C mics auto-sync via hot-plug. After the call, export your chronological .txt transcript or run Full Re-Transcribe from the local recording.',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 Tip: Use the 3s Mic Test bar below to verify your MacBook / AirPods input right now!</div>`,
+                  },
+                ]
+              : [
+                  {
+                    step: 1,
+                    title: '先確認 macOS 系統權限：開啟瀏覽器「麥克風權限」',
+                    desc: '若下方測音條不動，請開啟 Mac「系統設定 → 隱私權與安全性 → 麥克風」，確認 Google Chrome / Edge 開關已開啟，並重啟瀏覽器。',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1 text-xs">
+                      <div class="font-semibold text-[var(--foreground)]">⚙️ 系統設定 → 隱私權與安全性 → 麥克風</div>
+                      <div class="flex items-center justify-between p-1.5 rounded bg-[var(--card)] border border-[var(--success)]"><span>Google Chrome / Edge</span><span class="px-2 py-0.5 rounded-full bg-[var(--success)] text-white font-bold">已開啟 ✓</span></div>
+                    </div>`,
+                  },
+                  {
+                    step: 2,
+                    title: 'Mac 桌面 App 限制提醒（最常踩雷！）',
+                    desc: 'macOS 系統限制瀏覽器無法直接抓取 Teams / Zoom「桌面 App 視窗」的聲音！雙軌錄音請改用 Chrome 開啟「網頁版會議」並勾選分享分頁音訊；若必須用桌面 App，請開外放並使用「麥克風」模式。',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)] leading-relaxed">
+                      ⚠️ <strong>Mac 常見地雷：</strong>分享 Zoom / Teams 桌面 App 視窗會「錄不到對方聲音」。<br>
+                      ✅ <strong>最佳解法：</strong>用 <strong>Chrome 網頁版</strong>開會 → 選「雙軌會議」→ 勾選「同時分享分頁音訊」。
+                    </div>`,
+                  },
+                  {
+                    step: 3,
+                    title: '外接耳麥與散會存檔',
+                    desc: '支援 AirPods、USB-C 外接麥克風熱插拔不斷錄；散會後直接下載逐字稿 `.txt` 或點「✨ 散會精轉正式版」取得高精度會議紀錄。',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 開會前建議直接點下方「🎙 麥克風即時測音條」確認 Mac 麥克風音量正常！</div>`,
+                  },
+                ];
+          }
+          if (os === 'android') {
+            return en
+              ? [
+                  {
+                    step: 1,
+                    title: 'Add to Home Screen (PWA Fullscreen Experience)',
+                    desc: 'In Chrome, tap the top-right "⋮" menu → "Add to Home screen" (or Install app) so LingoSpan runs fullscreen like a native app with zero accidental back-swipe exits.',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                      <span>Chrome Top-Right <strong class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">⋮</strong></span>
+                      <span>→</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📲 Add to Home screen</span>
+                    </div>`,
+                  },
+                  {
+                    step: 2,
+                    title: 'Conference Room Mic Placement & USB-C / Bluetooth Mics',
+                    desc: 'Use "Mic" mode + "Laptop Boost" (or "Far-field" in large rooms) and place phone near the center of the table. Plugging in a USB-C clip-on mic boosts clarity dramatically.',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 Keep Chrome in foreground during recording so Android battery saver does not throttle audio capture.</div>`,
+                  },
+                  {
+                    step: 3,
+                    title: 'Save Transcript & Recording to Personal Cloud After Meeting',
+                    desc: 'After stopping, open the Export tab to download your .txt transcript and audio recording, then upload or share directly to Google Drive, OneDrive, or LINE.',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--success)] text-xs text-[var(--success)]">☁️ Local audio backup auto-saves every 15s to IndexedDB — even a page refresh won’t lose your recording!</div>`,
+                  },
+                ]
+              : [
+                  {
+                    step: 1,
+                    title: '加入主畫面（PWA 全螢幕，像原生 App 一樣順）',
+                    desc: '用 Android Chrome 開啟本頁 → 點右上角「⋮」選單 → 選「加到主畫面 / 安裝應用程式」，開會時全螢幕不占網址列、不怕誤觸返回鍵！',
+                    visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                      <span>Chrome 右上角 <strong class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">⋮</strong></span>
+                      <span>→</span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📲 加到主畫面</span>
+                    </div>`,
+                  },
+                  {
+                    step: 2,
+                    title: '會議室收音＆外接 USB-C / 藍牙麥克風',
+                    desc: '實體會議請用「麥克風」模式並開「筆電增強」（大會議室切「遠距強效」）；若有外接 USB-C 領夾麥或藍牙麥克風，系統會自動偵測並防斷線！',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 錄音時請保持畫面在前景，避免 Android 省電模式限制背景收音；下方測音條可立即確認收音音量。</div>`,
+                  },
+                  {
+                    step: 3,
+                    title: '散會一鍵匯出並存入個人雲端',
+                    desc: '結束錄音後，可點「⬇ 下載逐字稿」或到「匯出」分頁下載完整錄音檔，直接存進 Google Drive、OneDrive 或分享到 LINE。',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--success)] text-xs text-[var(--success)]">☁️ 錄音每 15 秒自動備份至本機 IndexedDB，不怕長會議當機或 RAM 爆掉！</div>`,
+                  },
+                ];
+          }
+          // iOS (iPhone / iPad)
+          return en
+            ? [
+                {
+                  step: 1,
+                  title: 'Add to Home Screen via Safari (Recommended PWA)',
+                  desc: 'Open LingoSpan in Safari → tap the bottom Share icon (↑) → scroll down and tap "Add to Home Screen" for a cleaner fullscreen experience and better local storage retention.',
+                  visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                    <span>Safari Bottom <strong class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">↑ Share</strong></span>
+                    <span>→</span>
+                    <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📲 Add to Home Screen</span>
+                  </div>`,
+                },
+                {
+                  step: 2,
+                  title: 'Keep Screen Awake & Do NOT Lock iPhone During Recording!',
+                  desc: 'iOS Safari pauses microphone capture immediately if you lock the screen or switch apps. Plug into power and keep LingoSpan open on screen (Wake Lock is requested automatically).',
+                  visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)] leading-relaxed">
+                    🔆 <strong>iPhone Screen-On Reminder:</strong> Do NOT press the lock button or switch to LINE/Mail while recording — iOS will pause the mic!
+                  </div>`,
+                },
+                {
+                  step: 3,
+                  title: 'iOS 7-Day Storage Notice: Export to iCloud / Drive Right After Meeting',
+                  desc: 'iOS Safari may clear local IndexedDB storage if unused for 7 days. Always tap "⬇ Download .txt" & save your recording to iCloud Files / Google Drive / OneDrive / LINE right after the meeting!',
+                  visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--error)] text-xs text-[var(--foreground)] leading-relaxed">
+                    💾 <strong>Save Immediately After Meeting:</strong> Export → Save to Files (iCloud Drive / Google Drive / OneDrive) so nothing is ever lost by iOS 7-day cleanup.
+                  </div>`,
+                },
+              ]
+            : [
+                {
+                  step: 1,
+                  title: '透過 Safari「加入主畫面」（強烈建議 PWA 模式）',
+                  desc: '請務必使用 Safari 開啟本頁 → 點底部中間「↑ 分享」→ 往下滑點選「加入主畫面」，不僅全螢幕更好讀，也能提高本機資料留存穩定度！',
+                  visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                    <span>Safari 底部 <strong class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">↑ 分享</strong></span>
+                    <span>→</span>
+                    <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📲 加入主畫面</span>
+                  </div>`,
+                },
+                {
+                  step: 2,
+                  title: 'iOS 螢幕常亮提醒：錄音中切勿鎖屏或跳出背景！',
+                  desc: 'iPhone 系統只要按下鎖屏鍵或切到其他 App，iOS 就會立刻中止瀏覽器收音！長會議建議接上充電線並保持本畫面常亮（系統會自動請求防休眠）。',
+                  visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)] leading-relaxed">
+                    🔆 <strong>iPhone 螢幕常亮警告：</strong>開會錄音期間請勿鎖定螢幕或切去回 LINE，避免 iOS 強制中斷收音！
+                  </div>`,
+                },
+                {
+                  step: 3,
+                  title: 'iOS 7 天清理提醒：散會務必立刻存到 iCloud / 雲端！',
+                  desc: 'Safari 若 7 天未開啟可能會自動清除本機 IndexedDB 暫存；散會後請立刻點「⬇ 下載逐字稿」與下載錄音檔，透過系統分享存到「檔案 / iCloud / Google Drive / OneDrive / LINE」。',
+                  visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--error)] text-xs text-[var(--foreground)] leading-relaxed">
+                    💾 <strong>防呆習慣：</strong>散會立刻匯出存入個人雲端，不怕 iOS 7 天自動清快取！
+                  </div>`,
+                },
+              ];
+        }
+
+        function renderGuidePlatform(os = activeGuideOs) {
+          const valid = ['windows', 'mac', 'android', 'ios'].includes(os) ? os : 'windows';
+          activeGuideOs = valid;
+          const badge = $('guide-detected-badge');
+          if (badge) badge.textContent = t('guideDetected', { os: getGuideOsDisplayName(detectedGuideOs) });
+
+          document.querySelectorAll('.guide-os-btn').forEach((btn) => {
+            const on = btn.dataset.guideOs === valid;
+            btn.className = `guide-os-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer ${
+              on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'
+            }`;
+          });
+
+          const container = $('guide-steps-body');
+          if (!container) return;
+          const steps = getGuideStepsForPlatform(valid);
+          container.innerHTML = steps
+            .map(
+              (s) => `
+              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-2">
+                <div class="flex items-start gap-2">
+                  <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold shrink-0">${s.step}</span>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="font-bold text-[var(--foreground)] text-xs sm:text-sm">${escHtml(s.title)}</div>
+                    <p class="text-[var(--muted-foreground)] leading-relaxed m-0">${escHtml(s.desc)}</p>
+                  </div>
+                </div>
+                ${s.visual || ''}
+              </div>`
+            )
+            .join('');
+        }
+
+        function openGuideModal(osOverride) {
+          const targetOs = typeof osOverride === 'string' ? osOverride : detectedGuideOs;
+          if ($('guide-dont-show-again')) $('guide-dont-show-again').checked = Boolean(state.cfg.hideGuideAuto);
+          if ($('guide-mic-bar')) $('guide-mic-bar').style.width = '0%';
+          if ($('guide-mic-pct')) $('guide-mic-pct').textContent = '0%';
+          if ($('guide-mic-status')) {
+            $('guide-mic-status').textContent = t('guideMicIdle');
+            $('guide-mic-status').style.color = '';
+          }
+          renderGuidePlatform(targetOs);
+          $('guide-modal')?.classList.remove('hidden');
+        }
+
+        function closeGuideModal() {
+          stopGuideMicTest();
+          if ($('guide-dont-show-again')) {
+            state.cfg.hideGuideAuto = Boolean($('guide-dont-show-again').checked);
+            saveState();
+          }
+          $('guide-modal')?.classList.add('hidden');
+        }
+
+        $('btn-open-guide')?.addEventListener('click', () => openGuideModal());
+        $('btn-close-guide')?.addEventListener('click', closeGuideModal);
+        $('btn-guide-done')?.addEventListener('click', closeGuideModal);
+        $('guide-dont-show-again')?.addEventListener('change', (e) => {
+          state.cfg.hideGuideAuto = Boolean(e.target.checked);
+          saveState();
+        });
+        document.querySelectorAll('.guide-os-btn').forEach((btn) => {
+          btn.addEventListener('click', () => renderGuidePlatform(btn.dataset.guideOs));
+        });
+        $('btn-guide-mic-test')?.addEventListener('click', () => { void runGuideMicTest(); });
+        $('btn-download-sample-csv')?.addEventListener('click', downloadSampleGlossaryCsv);
+        $('guide-modal')?.addEventListener('click', (e) => {
+          if (e.target === $('guide-modal')) closeGuideModal();
+        });
+
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             if (pendingDeleteHistoryId) closeDeleteHistoryModal();
             if ($('catchup-modal') && !$('catchup-modal').classList.contains('hidden')) closeCatchupModal();
+            if ($('guide-modal') && !$('guide-modal').classList.contains('hidden')) closeGuideModal();
           }
         });
 
@@ -10726,6 +11251,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         renderTranscript();
         setActiveTab('transcript');
         void hydrateFromIdbIfNeeded();
+        if (!state.cfg.hideGuideAuto && !state.vaultLocked && !state.isRecording) {
+          setTimeout(() => {
+            if (!state.cfg.hideGuideAuto && !state.isRecording && $('guide-modal')?.classList.contains('hidden')) {
+              openGuideModal(detectedGuideOs);
+            }
+          }, 350);
+        }
 
         // ---------- 2+ Hour Reliability: Screen Wake Lock & 20s Auto-Checkpoint Crash Recovery ----------
         const STORAGE_AUTOSAVE = 'lingospan.autosave.v1';
