@@ -11,9 +11,11 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23101318%27/%3E%3Cpath d=%27M14 36h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V32a18 18 0 0 1 36 0v14a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4h6%27 fill=%27none%27 stroke=%27%232b8be6%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
     <style id="standalone-css">
 html{color-scheme:dark;line-height:1.5;-webkit-text-size-adjust:100%}
+html[data-theme="light"]{color-scheme:light}
 *,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:var(--border)}
 html,body{height:100%;margin:0;padding:0}
 body{--background:#101318;--content:#161a22;--card:#1a1f29;--sidebar:#151921;--card-border:rgba(255,255,255,0.10);--border:rgba(255,255,255,0.14);--foreground:#eef2f6;--muted-foreground:#9ca7b8;--placeholder:#6b7688;--primary:#2b8be6;--primary-foreground:#ffffff;--secondary:#242b38;--secondary-foreground:#e2e8f0;--link:#5cb3ff;--success:#2ec27e;--warning:#e5a93c;--error:#e05a47;--chart-1:#4da3ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background-color:var(--background);color:var(--foreground)}
+html[data-theme="light"] body{--background:#f3f6fa;--content:#ffffff;--card:#ffffff;--sidebar:#eef2f7;--card-border:rgba(15,23,42,0.11);--border:rgba(15,23,42,0.18);--foreground:#0f172a;--muted-foreground:#475569;--placeholder:#94a3b8;--primary:#1d6fd1;--primary-foreground:#ffffff;--secondary:#e6edf6;--secondary-foreground:#1e293b;--link:#1d6fd1;--success:#168a52;--warning:#b7791f;--error:#c83e2b;--chart-1:#2563eb}
 button,input,select,textarea{font-family:inherit;font-size:inherit;line-height:inherit;color:inherit;background-color:transparent;margin:0;padding:0}
 button:disabled,input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
 select option{background-color:var(--card);color:var(--foreground)}
@@ -40,8 +42,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .p-0{padding:0}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}
 .px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}
 .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}
-.pt-1{padding-top:.25rem}.pt-1\.5{padding-top:.375rem}.pt-2{padding-top:.5rem}.pl-1\.5{padding-left:.375rem}.pl-4{padding-left:1rem}
-.m-0{margin:0}.mx-auto{margin-left:auto;margin-right:auto}.-ml-1{margin-left:-.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}
+.pt-1{padding-top:.25rem}.pt-1\.5{padding-top:.375rem}.pt-2{padding-top:.5rem}.pb-2{padding-bottom:.5rem}.pl-1\.5{padding-left:.375rem}.pl-4{padding-left:1rem}
+.m-0{margin:0}.mx-auto{margin-left:auto;margin-right:auto}.-ml-1{margin-left:-.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.text-center{text-align:center}
 .space-y-1>:not([hidden])~:not([hidden]){margin-top:.25rem}.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:.375rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:.5rem}.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:.625rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
 .w-1{width:.25rem}.w-2{width:.5rem}.w-8{width:2rem}.w-10{width:2.5rem}.w-full{width:100%}
 .min-w-0{min-width:0}.min-w-\[160px\]{min-width:160px}.max-w-md{max-width:28rem}.max-w-lg{max-width:32rem}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}
@@ -89,8 +91,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
             </div>
 
-            <!-- Utility Buttons: Language + Guide + Settings (ALWAYS visible with clear text on mobile & desktop) -->
+            <!-- Utility Buttons: Theme + Language + Guide + Settings (ALWAYS visible with clear text on mobile & desktop) -->
             <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-theme-toggle" type="button" data-i18n-title="themeToggleTip" title="切換介面主題（深色 / 淺色 / 跟隨系統）" aria-label="切換深淺主題" class="inline-flex items-center justify-center px-2 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer whitespace-nowrap">
+                <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+              </button>
+
               <button id="btn-lang-toggle" type="button" data-i18n-title="langToggleTooltip" title="切換介面語言（繁體中文 / English）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)] whitespace-nowrap">
                 <span id="lang-pill-zh" class="text-[var(--primary)]">繁中</span>
                 <span class="text-[var(--muted-foreground)] opacity-70">/</span>
@@ -243,6 +249,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </button>
               <button id="btn-flip-order" type="button" data-i18n-title="flipOrderTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer" title="切換原文或譯文置頂">
                 原文優先
+              </button>
+              <button id="btn-sort-order" type="button" data-i18n-title="sortOrderTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="切換「最新對話在上」或「舊對話在上」閱讀順序（匯出永遠依時間正序）">
+                ⬇ 最新在上
+              </button>
+              <button id="btn-presentation-mode" type="button" data-i18n="btnPresentMode" data-i18n-title="btnPresentModeTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="開啟全螢幕會議室投影大字模式（雙語高對比，按 Esc 退出）">
+                📺 投影大字
+              </button>
+              <button id="btn-pip-captions" type="button" data-i18n="btnPipCaptions" data-i18n-title="btnPipCaptionsTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--link)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="開啟置頂浮動字幕小視窗（桌面版 Chrome / Edge 支援，可浮在簡報與視訊軟體上方）">
+                🪟 浮動字幕
               </button>
               <button id="btn-catchup" type="button" data-i18n="btnCatchup" data-i18n-title="btnCatchupTip" class="px-2.5 py-1 rounded-lg bg-[var(--warning)]/20 text-[var(--warning)] border border-[var(--warning)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="快速摘要最近 3–5 分鐘討論重點，10 秒跟上目前進度">
                 ⚡ 分神速覽
@@ -1159,6 +1174,32 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         </div>
       </div>
     </div>
+    <!-- Floating Smart Auto-Scroll Return Pill -->
+    <button id="btn-scroll-latest" type="button" class="hidden fixed z-20 px-3.5 py-2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shadow-xl cursor-pointer hover:opacity-90 transition" style="right: 16px; bottom: 20px; border: 2px solid rgba(255,255,255,0.75);">
+      ↑ 回到最新對話
+    </button>
+
+    <!-- Conference Room Fullscreen Presentation Mode Overlay -->
+    <div id="presentation-overlay" class="fixed inset-0 z-50 hidden flex-col bg-[var(--background)] text-[var(--foreground)]">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[var(--card)] border-b border-[var(--card-border)] shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shrink-0">📺 LIVE</span>
+          <span id="present-title" class="text-sm font-bold truncate">LingoSpan</span>
+          <span id="present-timer" class="font-mono text-xs text-[var(--muted-foreground)] shrink-0">00:00</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <label class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+            <span data-i18n="presentFontLabel">字級</span>
+            <input id="present-font-slider" type="range" min="24" max="56" step="2" value="36" class="accent-[var(--primary)]" style="width: 96px;">
+            <span id="present-font-val" class="font-mono text-[var(--foreground)]" style="min-width: 38px;">36px</span>
+          </label>
+          <button id="btn-present-theme" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">🌙 / ☀️</button>
+          <button id="btn-present-exit" type="button" data-i18n="btnPresentExit" class="px-3 py-1 rounded-lg bg-[var(--error)] text-white text-xs font-semibold cursor-pointer">✕ 退出投影</button>
+        </div>
+      </div>
+      <div id="present-stage" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col justify-end gap-4 max-w-7xl w-full mx-auto"></div>
+    </div>
+
     <script id="lingospan-app-script">
 
       (() => {
@@ -1564,6 +1605,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           minutesTemplateId: 'enterprise',
           customMinutesTemplates: [],
           minutesTemplateOverrides: {},
+          themeMode: 'dark',
+          sortOrder: 'newest-first',
+          presentFontPx: 36,
           hideGuideAuto: false,
           uiLang: 'zh',
           pauseMs: 1100,
@@ -1616,6 +1660,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         if (!initialCfgLoaded.minutesTemplateOverrides || typeof initialCfgLoaded.minutesTemplateOverrides !== 'object') {
           initialCfgLoaded.minutesTemplateOverrides = {};
         }
+        if (!['dark', 'light', 'system'].includes(initialCfgLoaded.themeMode)) {
+          initialCfgLoaded.themeMode = 'dark';
+        }
+        if (initialCfgLoaded.sortOrder !== 'newest-first' && initialCfgLoaded.sortOrder !== 'oldest-first') {
+          initialCfgLoaded.sortOrder = 'newest-first';
+        }
+        initialCfgLoaded.presentFontPx = Math.max(24, Math.min(56, Number(initialCfgLoaded.presentFontPx) || 36));
 
         const initialSessionSecrets = readSessionSecrets();
         const initialVault = readStoredVaultSync();
@@ -2054,6 +2105,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             summaryMetaHeading: '📋 會議基本資訊',
             summaryTopicsHeading: '🗂 分議題討論重點',
             summaryDeptUnassigned: '未指派部門',
+            themeToggleTip: '切換介面主題（深色 / 淺色 / 跟隨系統）',
+            themeDarkNotice: '🌙 已切換為深色主題',
+            themeLightNotice: '☀️ 已切換為淺色主題',
+            themeSystemNotice: '💻 已切換為跟隨系統深淺主題',
+            sortOrderTip: '切換「最新對話在上」或「舊對話在上」閱讀順序（匯出永遠依時間正序）',
+            sortNewestFirst: '⬇ 最新在上',
+            sortOldestFirst: '⬆ 舊對話在上',
+            btnPresentMode: '📺 投影大字',
+            btnPresentModeTip: '開啟全螢幕會議室投影大字模式（雙語高對比，按 Esc 退出）',
+            presentFontLabel: '字級',
+            btnPresentExit: '✕ 退出投影',
+            presentEmptyHint: '開始錄音或輸入對話後，大字雙語字幕將即時同步顯示於此...',
+            btnPipCaptions: '🪟 浮動字幕',
+            btnPipCaptionsClose: '🪟 關閉浮動',
+            btnPipCaptionsTip: '開啟置頂浮動字幕小視窗（桌面版 Chrome / Edge 支援，可浮在簡報與視訊軟體上方）',
+            scrollBackTop: '↑ 回到最新對話',
+            scrollBackBottom: '↓ 回到最新對話',
           },
           en: {
             pageTitle: 'LingoSpan: Live AI Interpreter & Transcription',
@@ -2440,6 +2508,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             summaryMetaHeading: '📋 Meeting Details',
             summaryTopicsHeading: '🗂 Discussion by Topic',
             summaryDeptUnassigned: 'General / Unassigned',
+            themeToggleTip: 'Switch theme (Dark / Light / Follow System)',
+            themeDarkNotice: '🌙 Switched to Dark theme',
+            themeLightNotice: '☀️ Switched to Light theme',
+            themeSystemNotice: '💻 Theme set to Follow System',
+            sortOrderTip: 'Toggle newest-on-top or chronological reading order (exports are always chronological)',
+            sortNewestFirst: '⬇ Newest Top',
+            sortOldestFirst: '⬆ Oldest Top',
+            btnPresentMode: '📺 Present',
+            btnPresentModeTip: 'Open fullscreen high-contrast bilingual presentation mode (Esc to exit)',
+            presentFontLabel: 'Size',
+            btnPresentExit: '✕ Exit',
+            presentEmptyHint: 'Start recording or type a line — large live bilingual captions will appear here...',
+            btnPipCaptions: '🪟 Float PiP',
+            btnPipCaptionsClose: '🪟 Close PiP',
+            btnPipCaptionsTip: 'Open always-on-top floating caption window (Desktop Chrome / Edge)',
+            scrollBackTop: '↑ Back to Latest',
+            scrollBackBottom: '↓ Back to Latest',
           },
         };
 
@@ -2504,6 +2589,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (typeof renderComposerModeUI === 'function') renderComposerModeUI();
           if (typeof renderMinutesTemplateSelect === 'function') renderMinutesTemplateSelect();
           if (typeof renderAttendeeDeptsUI === 'function') renderAttendeeDeptsUI();
+          if (typeof updatePhase4ToolbarLabels === 'function') updatePhase4ToolbarLabels();
           if (typeof renderGuidePlatform === 'function' && $('guide-modal') && !$('guide-modal').classList.contains('hidden')) {
             renderGuidePlatform(activeGuideOs);
           }
@@ -8925,53 +9011,55 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             list.classList.add('hidden');
             list.classList.remove('flex');
             if (empty) empty.classList.remove('hidden');
+            if (typeof syncLiveCaptionViews === 'function') syncLiveCaptionViews();
             return;
           }
 
           if (empty) empty.classList.add('hidden');
           list.classList.remove('hidden');
           list.classList.add('flex');
-          // Display newest dialogue on top for effortless live reading (data & exports stay strictly chronological!)
-          const displayOrder = [...filtered].reverse();
+          const isOldestFirst = state.cfg.sortOrder === 'oldest-first';
           const renderLimit = Math.max(40, Number(state.transcriptRenderLimit) || 80);
-          const visibleItems = displayOrder.slice(0, renderLimit);
+          const displayOrder = isOldestFirst ? filtered : [...filtered].reverse();
+          const visibleItems = isOldestFirst ? displayOrder.slice(-renderLimit) : displayOrder.slice(0, renderLimit);
           const remainingCount = Math.max(0, displayOrder.length - visibleItems.length);
-          list.innerHTML =
-            visibleItems
-              .map((seg) => {
-                const sid = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
-                const accent = getSpeakerColor(sid, seg.role);
-                const displayLabel = getSpeakerDisplayName(sid, seg.label);
-                const hasTrans = Boolean(seg.translation && seg.translation.trim());
-                const origBlock = `<p class="${hasTrans || seg.translating ? 'text-xs sm:text-sm text-[var(--muted-foreground)]' : 'text-sm sm:text-base font-medium text-[var(--foreground)]'} m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
-                const transBlock = seg.translating
-                  ? `<p class="text-xs text-[var(--muted-foreground)] m-0">${escHtml(t('translatingNow'))}</p>`
-                  : hasTrans
-                    ? `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation)}</p>`
-                    : '';
-
-                return `
-                  <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
-                    <span style="background:${accent}" class="absolute left-0 top-3 bottom-3 w-1 rounded-r"></span>
-                    <div class="flex items-center justify-between gap-2 mb-1.5 pl-1.5">
-                      <button type="button" data-edit-speaker="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="${escHtml(t('spkEditTip'))}">
-                        ${escHtml(displayLabel)} ✎
-                      </button>
-                      <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(seg.timestampMs)}</span>
-                    </div>
-                    <div class="pl-1.5 space-y-1.5">
-                      ${state.showTranslationFirst ? transBlock + origBlock : origBlock + transBlock}
-                    </div>
-                  </article>
-                `;
-              })
-              .join('') +
-            (remainingCount > 0
-              ? `<div class="flex items-center justify-center gap-2 pt-2">
+          const loadMoreHtml =
+            remainingCount > 0
+              ? `<div class="flex items-center justify-center gap-2 ${isOldestFirst ? 'pb-2' : 'pt-2'}">
                   <button id="btn-load-more-transcript" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">${escHtml(t('loadMoreTranscript', { n: remainingCount }))}</button>
                   <button id="btn-show-all-transcript" type="button" class="px-3 py-2 rounded-lg bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] text-xs cursor-pointer">${escHtml(t('showAllTranscript', { n: displayOrder.length }))}</button>
                 </div>`
-              : '');
+              : '';
+          const cardsHtml = visibleItems
+            .map((seg) => {
+              const sid = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
+              const accent = getSpeakerColor(sid, seg.role);
+              const displayLabel = getSpeakerDisplayName(sid, seg.label);
+              const hasTrans = Boolean(seg.translation && seg.translation.trim());
+              const origBlock = `<p class="${hasTrans || seg.translating ? 'text-xs sm:text-sm text-[var(--muted-foreground)]' : 'text-sm sm:text-base font-medium text-[var(--foreground)]'} m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
+              const transBlock = seg.translating
+                ? `<p class="text-xs text-[var(--muted-foreground)] m-0">${escHtml(t('translatingNow'))}</p>`
+                : hasTrans
+                  ? `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation)}</p>`
+                  : '';
+
+              return `
+                <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
+                  <span style="background:${accent}" class="absolute left-0 top-3 bottom-3 w-1 rounded-r"></span>
+                  <div class="flex items-center justify-between gap-2 mb-1.5 pl-1.5">
+                    <button type="button" data-edit-speaker="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="${escHtml(t('spkEditTip'))}">
+                      ${escHtml(displayLabel)} ✎
+                    </button>
+                    <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(seg.timestampMs)}</span>
+                  </div>
+                  <div class="pl-1.5 space-y-1.5">
+                    ${state.showTranslationFirst ? transBlock + origBlock : origBlock + transBlock}
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+          list.innerHTML = isOldestFirst ? loadMoreHtml + cardsHtml : cardsHtml + loadMoreHtml;
 
           list.querySelectorAll('[data-edit-speaker]').forEach((btn) => {
             btn.addEventListener('click', () => openSpeakerModal(btn.dataset.editSpeaker));
@@ -8984,6 +9072,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.transcriptRenderLimit = Math.max(displayOrder.length, 2000);
             renderTranscript();
           });
+          if (typeof onTranscriptRenderedPhase4 === 'function') onTranscriptRenderedPhase4();
         }
 
         function renderSummary() {
@@ -12495,6 +12584,338 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             void runLiveAiSpeakerCalibration();
           }
         }, 10000);
+
+        // ---------- Phase 4: Theme Switcher, Sort/Smart-Scroll, Presentation Mode & Document PiP ----------
+        let pipWindow = null;
+        let pipFontPx = 18;
+        let userScrolledAway = false;
+        let lastRenderedSegCount = 0;
+
+        function resolveEffectiveTheme(mode = state.cfg.themeMode || 'dark') {
+          if (mode === 'light') return 'light';
+          if (mode === 'system') {
+            return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          }
+          return 'dark';
+        }
+
+        function applyThemeMode(mode = state.cfg.themeMode || 'dark') {
+          const effective = resolveEffectiveTheme(mode);
+          document.documentElement.dataset.theme = effective;
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', effective === 'light' ? '#f3f6fa' : '#101318');
+          const icon = mode === 'light' ? '☀️' : mode === 'system' ? '💻' : '🌙';
+          if ($('theme-toggle-icon')) $('theme-toggle-icon').textContent = icon;
+          if ($('btn-present-theme')) $('btn-present-theme').textContent = effective === 'light' ? '🌙 深色' : '☀️ 淺色';
+          if (pipWindow && !pipWindow.closed) renderPipWindow();
+        }
+
+        function cycleThemeMode(notify = true) {
+          const order = ['dark', 'light', 'system'];
+          const next = order[(order.indexOf(state.cfg.themeMode || 'dark') + 1) % order.length];
+          state.cfg.themeMode = next;
+          saveState();
+          applyThemeMode(next);
+          if (notify) {
+            const key = next === 'light' ? 'themeLightNotice' : next === 'system' ? 'themeSystemNotice' : 'themeDarkNotice';
+            showNotice(t(key));
+          }
+        }
+
+        function updatePhase4ToolbarLabels() {
+          const isOldest = state.cfg.sortOrder === 'oldest-first';
+          if ($('btn-sort-order')) {
+            $('btn-sort-order').textContent = isOldest ? t('sortOldestFirst') : t('sortNewestFirst');
+          }
+          if ($('btn-scroll-latest')) {
+            $('btn-scroll-latest').textContent = isOldest ? t('scrollBackBottom') : t('scrollBackTop');
+          }
+          if ($('btn-pip-captions')) {
+            $('btn-pip-captions').textContent = pipWindow && !pipWindow.closed ? t('btnPipCaptionsClose') : t('btnPipCaptions');
+          }
+        }
+
+        function updateScrollLatestButton() {
+          const btn = $('btn-scroll-latest');
+          if (!btn) return;
+          if (state.meeting.segments.length < 3 || $('pane-transcript')?.classList.contains('hidden')) {
+            userScrolledAway = false;
+            btn.classList.add('hidden');
+            return;
+          }
+          const isOldest = state.cfg.sortOrder === 'oldest-first';
+          if (isOldest) {
+            const distFromBottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+            userScrolledAway = distFromBottom > 220;
+          } else {
+            userScrolledAway = window.scrollY > 220;
+          }
+          btn.textContent = isOldest ? t('scrollBackBottom') : t('scrollBackTop');
+          btn.classList.toggle('hidden', !userScrolledAway);
+        }
+
+        function scrollToLatestDialogue() {
+          const isOldest = state.cfg.sortOrder === 'oldest-first';
+          if (isOldest) {
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          userScrolledAway = false;
+          $('btn-scroll-latest')?.classList.add('hidden');
+        }
+
+        function getLiveCaptionSnapshot(maxFinal = 3) {
+          const segs = state.meeting.segments.slice(-maxFinal);
+          const interimCard = $('interim-card');
+          const hasInterim = Boolean(interimCard && !interimCard.classList.contains('hidden'));
+          const interimText = hasInterim ? String($('interim-text')?.textContent || '').trim() : '';
+          const interimTrans =
+            hasInterim && !$('interim-trans')?.classList.contains('hidden')
+              ? String($('interim-trans')?.textContent || '').trim()
+              : '';
+          return { segs, hasInterim: hasInterim && Boolean(interimText || interimTrans), interimText, interimTrans };
+        }
+
+        function renderPresentationOverlay() {
+          const overlay = $('presentation-overlay');
+          if (!overlay || overlay.classList.contains('hidden')) return;
+          if ($('present-title')) $('present-title').textContent = getEffectiveMeetingTitle();
+          if ($('present-timer')) $('present-timer').textContent = $('timer-text')?.textContent || '00:00';
+          const fontPx = Math.max(24, Math.min(56, Number(state.cfg.presentFontPx) || 36));
+          const subPx = Math.max(16, Math.round(fontPx * 0.62));
+          if ($('present-font-val')) $('present-font-val').textContent = fontPx + 'px';
+          if ($('present-font-slider')) $('present-font-slider').value = String(fontPx);
+
+          const stage = $('present-stage');
+          if (!stage) return;
+          const { segs, hasInterim, interimText, interimTrans } = getLiveCaptionSnapshot(3);
+          if (!segs.length && !hasInterim) {
+            stage.innerHTML = `<div class="text-center text-[var(--muted-foreground)]" style="font-size: ${subPx}px; margin: auto 0;">${escHtml(t('presentEmptyHint'))}</div>`;
+            return;
+          }
+
+          const blocks = segs.map((seg, idx) => {
+            const sid = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
+            const accent = getSpeakerColor(sid, seg.role);
+            const label = getSpeakerDisplayName(sid, seg.label);
+            const isLatest = idx === segs.length - 1 && !hasInterim;
+            const mainText = state.showTranslationFirst ? (seg.translation || seg.original) : seg.original;
+            const secText = state.showTranslationFirst ? (seg.translation ? seg.original : '') : (seg.translation || '');
+            return `
+              <div class="rounded-2xl p-4 sm:p-5 bg-[var(--card)] border border-[var(--card-border)]" style="border-left: 6px solid ${accent}; opacity: ${isLatest ? '1' : '0.78'};">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-bold" style="font-size: ${Math.max(14, Math.round(subPx * 0.72))}px;">${escHtml(label)}</span>
+                  <span class="font-mono text-[var(--muted-foreground)]" style="font-size: 14px;">${fmtTime(seg.timestampMs)}</span>
+                </div>
+                <p class="m-0 font-bold text-[var(--foreground)]" style="font-size: ${fontPx}px; line-height: 1.38;">${escHtml(mainText)}</p>
+                ${secText ? `<p class="m-0 mt-2 text-[var(--muted-foreground)]" style="font-size: ${subPx}px; line-height: 1.45;">${escHtml(secText)}</p>` : ''}
+              </div>`;
+          });
+
+          if (hasInterim) {
+            blocks.push(`
+              <div class="rounded-2xl p-4 sm:p-5 bg-[var(--card)] border border-dashed border-[var(--primary)]">
+                <div class="text-xs font-bold text-[var(--link)] mb-1.5">● LIVE</div>
+                ${interimTrans ? `<p class="m-0 font-bold text-[var(--foreground)]" style="font-size: ${fontPx}px; line-height: 1.38;">${escHtml(interimTrans)}</p>` : ''}
+                ${interimText ? `<p class="m-0 ${interimTrans ? 'mt-2 text-[var(--muted-foreground)]' : 'font-bold text-[var(--foreground)]'}" style="font-size: ${interimTrans ? subPx : fontPx}px; line-height: 1.4;">${escHtml(interimText)}</p>` : ''}
+              </div>`);
+          }
+          stage.innerHTML = blocks.join('');
+          stage.scrollTop = stage.scrollHeight;
+        }
+
+        function renderPipWindow() {
+          if (!pipWindow || pipWindow.closed) return;
+          const doc = pipWindow.document;
+          const light = resolveEffectiveTheme() === 'light';
+          const bg = light ? '#f3f6fa' : '#101318';
+          const card = light ? '#ffffff' : '#1a1f29';
+          const fg = light ? '#0f172a' : '#eef2f6';
+          const muted = light ? '#475569' : '#9ca7b8';
+          const border = light ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.14)';
+          const accent = light ? '#1d6fd1' : '#5cb3ff';
+
+          if (!doc.getElementById('bm-pip-root')) {
+            doc.body.style.margin = '0';
+            doc.body.style.fontFamily = '-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif';
+            doc.body.innerHTML = `
+              <div id="bm-pip-root" style="min-height:100vh;display:flex;flex-direction:column;box-sizing:border-box;">
+                <div id="bm-pip-bar" style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;font-size:12px;font-weight:700;border-bottom:1px solid ${border};">
+                  <span>🎙 LingoSpan Live</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button id="pip-dec" type="button" style="padding:2px 7px;border-radius:6px;cursor:pointer;">A-</button>
+                    <button id="pip-inc" type="button" style="padding:2px 7px;border-radius:6px;cursor:pointer;">A+</button>
+                  </div>
+                </div>
+                <div id="bm-pip-body" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;justify-content:flex-end;"></div>
+              </div>`;
+            doc.getElementById('pip-dec')?.addEventListener('click', () => {
+              pipFontPx = Math.max(12, pipFontPx - 2);
+              renderPipWindow();
+            });
+            doc.getElementById('pip-inc')?.addEventListener('click', () => {
+              pipFontPx = Math.min(34, pipFontPx + 2);
+              renderPipWindow();
+            });
+          }
+          const root = doc.getElementById('bm-pip-root');
+          const bar = doc.getElementById('bm-pip-bar');
+          const body = doc.getElementById('bm-pip-body');
+          if (!root || !body) return;
+          root.style.background = bg;
+          root.style.color = fg;
+          if (bar) {
+            bar.style.background = card;
+            bar.style.borderBottomColor = border;
+            bar.querySelectorAll('button').forEach((b) => {
+              b.style.background = bg;
+              b.style.color = fg;
+              b.style.border = `1px solid ${border}`;
+            });
+          }
+
+          const { segs, hasInterim, interimText, interimTrans } = getLiveCaptionSnapshot(3);
+          const subPx = Math.max(12, Math.round(pipFontPx * 0.78));
+          const items = segs.map((seg) => {
+            const sid = seg.speakerId || (seg.role === 'me' ? 'spk-me' : 'spk-1');
+            const label = getSpeakerDisplayName(sid, seg.label);
+            const mainText = state.showTranslationFirst ? (seg.translation || seg.original) : seg.original;
+            const secText = state.showTranslationFirst ? (seg.translation ? seg.original : '') : (seg.translation || '');
+            return `<div style="background:${card};border:1px solid ${border};border-radius:10px;padding:8px 10px;">
+              <div style="font-size:11px;font-weight:700;color:${accent};margin-bottom:3px;">${escHtml(label)} · ${fmtTime(seg.timestampMs)}</div>
+              <div style="font-size:${pipFontPx}px;font-weight:700;line-height:1.35;">${escHtml(mainText)}</div>
+              ${secText ? `<div style="font-size:${subPx}px;color:${muted};margin-top:3px;line-height:1.35;">${escHtml(secText)}</div>` : ''}
+            </div>`;
+          });
+          if (hasInterim) {
+            items.push(`<div style="background:${card};border:1px dashed ${accent};border-radius:10px;padding:8px 10px;">
+              <div style="font-size:11px;font-weight:700;color:${accent};margin-bottom:3px;">● LIVE</div>
+              ${interimTrans ? `<div style="font-size:${pipFontPx}px;font-weight:700;line-height:1.35;">${escHtml(interimTrans)}</div>` : ''}
+              ${interimText ? `<div style="font-size:${interimTrans ? subPx : pipFontPx}px;color:${interimTrans ? muted : fg};line-height:1.35;">${escHtml(interimText)}</div>` : ''}
+            </div>`);
+          }
+          body.innerHTML = items.length
+            ? items.join('')
+            : `<div style="color:${muted};font-size:13px;text-align:center;margin:auto 0;">${escHtml(t('presentEmptyHint'))}</div>`;
+          body.scrollTop = body.scrollHeight;
+        }
+
+        function syncLiveCaptionViews() {
+          renderPresentationOverlay();
+          if (pipWindow && !pipWindow.closed) renderPipWindow();
+        }
+
+        function onTranscriptRenderedPhase4() {
+          syncLiveCaptionViews();
+          const newCount = state.meeting.segments.length;
+          if (state.cfg.sortOrder === 'oldest-first' && newCount > lastRenderedSegCount && !userScrolledAway) {
+            requestAnimationFrame(() => {
+              window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'auto' });
+            });
+          }
+          lastRenderedSegCount = newCount;
+          updateScrollLatestButton();
+        }
+
+        async function togglePipCaptions() {
+          if (pipWindow && !pipWindow.closed) {
+            pipWindow.close();
+            pipWindow = null;
+            updatePhase4ToolbarLabels();
+            return;
+          }
+          if (!('documentPictureInPicture' in window)) {
+            showNotice(isEn() ? 'Floating Picture-in-Picture requires desktop Chrome / Edge 116+.' : '浮動字幕視窗需要桌面版 Chrome 或 Edge 瀏覽器支援。', true);
+            return;
+          }
+          try {
+            pipWindow = await window.documentPictureInPicture.requestWindow({ width: 480, height: 270 });
+            pipWindow.addEventListener('pagehide', () => {
+              pipWindow = null;
+              updatePhase4ToolbarLabels();
+            });
+            updatePhase4ToolbarLabels();
+            renderPipWindow();
+          } catch (err) {
+            showNotice((isEn() ? 'Could not open floating window: ' : '無法開啟浮動字幕視窗：') + (err?.message || err), true);
+          }
+        }
+
+        function openPresentationMode() {
+          const ov = $('presentation-overlay');
+          if (!ov) return;
+          ov.classList.remove('hidden');
+          ov.classList.add('flex');
+          renderPresentationOverlay();
+        }
+
+        function closePresentationMode() {
+          const ov = $('presentation-overlay');
+          if (!ov) return;
+          ov.classList.add('hidden');
+          ov.classList.remove('flex');
+        }
+
+        // Bind Phase 4 Controls
+        $('btn-theme-toggle')?.addEventListener('click', () => cycleThemeMode(true));
+        $('btn-present-theme')?.addEventListener('click', () => {
+          const next = resolveEffectiveTheme() === 'light' ? 'dark' : 'light';
+          state.cfg.themeMode = next;
+          saveState();
+          applyThemeMode(next);
+        });
+        window.matchMedia?.('(prefers-color-scheme: light)')?.addEventListener?.('change', () => {
+          if (state.cfg.themeMode === 'system') applyThemeMode('system');
+        });
+        $('btn-sort-order')?.addEventListener('click', () => {
+          state.cfg.sortOrder = state.cfg.sortOrder === 'oldest-first' ? 'newest-first' : 'oldest-first';
+          saveState();
+          updatePhase4ToolbarLabels();
+          renderTranscript();
+          scrollToLatestDialogue();
+        });
+        $('btn-scroll-latest')?.addEventListener('click', scrollToLatestDialogue);
+        window.addEventListener('scroll', updateScrollLatestButton, { passive: true });
+        $('btn-presentation-mode')?.addEventListener('click', openPresentationMode);
+        $('btn-present-exit')?.addEventListener('click', closePresentationMode);
+        $('present-font-slider')?.addEventListener('input', (e) => {
+          state.cfg.presentFontPx = Math.max(24, Math.min(56, Number(e.target.value) || 36));
+          saveState();
+          renderPresentationOverlay();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && $('presentation-overlay') && !$('presentation-overlay').classList.contains('hidden')) {
+            closePresentationMode();
+          }
+        });
+        if ('documentPictureInPicture' in window && !window.AndroidBridge) {
+          $('btn-pip-captions')?.classList.remove('hidden');
+        }
+        $('btn-pip-captions')?.addEventListener('click', togglePipCaptions);
+
+        // Live MutationObserver on #interim-card & #timer-text to mirror into Presentation Mode & PiP automatically
+        if (typeof MutationObserver !== 'undefined') {
+          const interimNode = $('interim-card');
+          if (interimNode) {
+            new MutationObserver(() => syncLiveCaptionViews()).observe(interimNode, {
+              attributes: true,
+              childList: true,
+              characterData: true,
+              subtree: true,
+            });
+          }
+          const timerNode = $('timer-text');
+          if (timerNode) {
+            new MutationObserver(() => {
+              if ($('present-timer') && $('presentation-overlay') && !$('presentation-overlay').classList.contains('hidden')) {
+                $('present-timer').textContent = timerNode.textContent || '00:00';
+              }
+            }).observe(timerNode, { childList: true, characterData: true, subtree: true });
+          }
+        }
+        applyThemeMode(state.cfg.themeMode);
+        updatePhase4ToolbarLabels();
 
         window.__lingospanIsRecording = () => Boolean(state.isRecording);
         if (window.AndroidBridge) {
