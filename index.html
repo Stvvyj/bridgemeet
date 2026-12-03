@@ -119,7 +119,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <span id="timer-text">00:00</span>
               </div>
 
-              <button id="btn-start" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 transition shrink-0">
+              <button id="btn-start" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer hover:opacity-90 transition shrink-0" style="border: 2px solid rgba(255,255,255,0.88); box-shadow: 0 0 0 2px rgba(92,179,255,0.45), 0 4px 12px rgba(43,139,230,0.42);">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
                 <span id="btn-start-label" data-i18n="btnStart">開始錄音</span>
               </button>
@@ -225,28 +225,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       <main class="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] gap-4 p-3 sm:p-5">
         <!-- Left / Primary Column: Live Bilingual Transcript -->
         <section id="pane-transcript" class="flex flex-col gap-3 min-w-0 hidden">
-          <!-- Filter & Search Bar -->
-          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent"><span data-i18n="filterAll">全部</span> (<span id="count-all">0</span>)</button>
-              <button type="button" data-filter="client" data-i18n="filterRemote" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅客戶</button>
-              <button type="button" data-filter="me" data-i18n="filterMe" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅我方</button>
-              <div id="speaker-filter-chips" class="flex items-center gap-1.5"></div>
+          <!-- Filter, Transcript Search & Action Bar (Clean 2-row responsive layout; zero mobile clipping) -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+                <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent"><span data-i18n="filterAll">全部</span> (<span id="count-all">0</span>)</button>
+                <button type="button" data-filter="client" data-i18n="filterRemote" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅客戶</button>
+                <button type="button" data-filter="me" data-i18n="filterMe" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅我方</button>
+                <div id="speaker-filter-chips" class="flex items-center gap-1.5"></div>
+              </div>
+              <input id="search-input" type="text" data-i18n-placeholder="searchTranscriptPlaceholder" placeholder="🔍 搜尋逐字稿內容..." class="w-full sm:w-40 px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-none justify-end min-w-[160px]">
-              <input id="search-input" type="text" data-i18n-placeholder="searchTranscriptPlaceholder" placeholder="搜尋原文或中文..." class="w-full sm:w-40 px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-quick-trans-mode" type="button" data-i18n-title="quickTransModeTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--link)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold whitespace-nowrap cursor-pointer" title="一鍵切換「→ 單向翻譯」或「⇄ 雙向翻譯」">
-                自動 → 繁中
+            <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[var(--card-border)]">
+              <button id="btn-quick-trans-mode" type="button" data-i18n-title="quickTransModeTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--link)] border border-[var(--primary)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="點此選擇 70 國語言與切換單向／雙向翻譯">
+                🌍 自動 → 繁中 ▾
               </button>
               <button id="btn-flip-order" type="button" data-i18n-title="flipOrderTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer" title="切換原文或譯文置頂">
                 原文優先
               </button>
-              <button id="btn-retranscribe-final" type="button" data-i18n="btnRetranscribeFinal" data-i18n-title="btnRetranscribeFinalTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用本機完整錄音檔透過 Soniox Async ($0.10/hr) 或 Gemini 整場零漏句重轉（語者分離更準、轉完立刻刪除雲端檔）">
-                ✨ 散會精轉正式版
-              </button>
               <button id="btn-catchup" type="button" data-i18n="btnCatchup" data-i18n-title="btnCatchupTip" class="px-2.5 py-1 rounded-lg bg-[var(--warning)]/20 text-[var(--warning)] border border-[var(--warning)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="快速摘要最近 3–5 分鐘討論重點，10 秒跟上目前進度">
                 ⚡ 分神速覽
+              </button>
+              <button id="btn-retranscribe-final" type="button" data-i18n="btnRetranscribeFinal" data-i18n-title="btnRetranscribeFinalTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用本機完整錄音檔透過 Soniox Async ($0.10/hr) 或 Gemini 整場零漏句重轉（語者分離更準、轉完立刻刪除雲端檔）">
+                ✨ 散會精轉正式版
               </button>
               <button id="btn-quick-download-transcript" type="button" data-i18n="btnQuickDownload" data-i18n-title="btnQuickDownloadTip" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="一鍵下載完整原語言逐字稿（依時間順序 .txt）">
                 ⬇ 下載逐字稿
@@ -293,7 +295,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
 
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button id="btn-empty-start" type="button" data-i18n="btnEmptyStart" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shadow-xs">
+                <button id="btn-empty-start" type="button" data-i18n="btnEmptyStart" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer hover:opacity-90" style="border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 2px rgba(92,179,255,0.4), 0 4px 12px rgba(43,139,230,0.35);">
                   🎙 立即開始錄音
                 </button>
                 <button id="btn-empty-upload" type="button" data-i18n="btnEmptyUpload" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
@@ -424,17 +426,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           </div>
 
           <!-- Quick Manual Translation & Emergency Rescue Composer -->
-          <div id="manual-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2 flex items-center gap-2">
-            <button id="btn-composer-mode" type="button" data-i18n-title="composerModeTip" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer" title="切換「💬 筆記翻譯」或「🆘 救場大字發言」">
-              💬 筆記
-            </button>
-            <button id="manual-role-btn" type="button" data-i18n-title="manualRoleTip" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer" title="點擊切換客戶/我方">
-              客戶
-            </button>
-            <input id="manual-input" type="text" data-i18n-placeholder="manualInputPlaceholder" placeholder="輸入英文或中文句子按翻譯，立即測試口譯與術語表..." class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none px-1">
-            <button id="btn-manual-submit" type="button" data-i18n="btnManualSubmit" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 cursor-pointer hover:opacity-90">
-              翻譯
-            </button>
+          <div id="manual-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2 flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-composer-mode" type="button" data-i18n-title="composerModeTip" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer" title="切換「💬 筆記翻譯」或「🆘 救場大字發言」">
+                💬 筆記
+              </button>
+              <button id="manual-role-btn" type="button" data-i18n-title="manualRoleTip" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer" title="點擊切換客戶/我方">
+                客戶
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
+              <input id="manual-input" type="text" data-i18n-placeholder="manualInputPlaceholder" placeholder="輸入英文或中文句子按翻譯，立即測試口譯與術語表..." class="flex-1 min-w-0 bg-[var(--content)] border border-[var(--border)] rounded-lg text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] px-2.5 py-1.5">
+              <button id="btn-manual-submit" type="button" data-i18n="btnManualSubmit" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 cursor-pointer hover:opacity-90">
+                翻譯
+              </button>
+            </div>
           </div>
         </section>
 
@@ -623,10 +629,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
 
               <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span data-i18n="cfgLangPairHeading" class="font-semibold text-xs">🌍 多國語言設定（支援 60+ 語言）</span>
-                  <input id="cfg-lang-search" type="text" data-i18n-placeholder="cfgLangSearchPh" placeholder="搜尋語言（例：日文、German、vi）..." class="w-40 px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span data-i18n="cfgLangPairHeading" class="font-semibold text-xs">🌍 多國語言設定（支援 70 國語言）</span>
+                  <input id="cfg-lang-search" type="text" data-i18n-placeholder="cfgLangSearchPh" placeholder="🔍 搜尋語言（例：日文、英文、vi）..." class="w-full sm:w-40 px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
                 </div>
+                <div id="cfg-lang-search-results" class="hidden p-2 rounded-lg bg-[var(--card)] border border-[var(--primary)] space-y-1.5 overflow-y-auto" style="max-height: 160px;"></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div class="space-y-1">
                     <label for="cfg-source-mode" data-i18n="cfgSourceModeLabel" class="text-[var(--muted-foreground)] block">對方外語偵測方式</label>
@@ -958,20 +965,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       </div>
     </div>
 <div id="guide-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
-      <div class="bg-[var(--card)] border border-[var(--primary)] rounded-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl" style="max-width: 42rem;">
+      <div class="bg-[var(--card)] border border-[var(--primary)] rounded-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl" style="max-width: 40rem;">
         <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-[var(--card-border)]">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h2 data-i18n="guideTitle" class="text-sm font-bold text-[var(--foreground)] m-0">❓ BridgeMeet 全平台防呆使用教學</h2>
+              <h2 data-i18n="guideTitle" class="text-sm font-bold text-[var(--foreground)] m-0">❓ 使用前 3 步驟快速指南</h2>
               <span id="guide-detected-badge" class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--link)] border border-[var(--border)] text-xs font-semibold"></span>
+              <button id="btn-toggle-guide-os" type="button" data-i18n="btnSwitchGuideOs" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">切換其他平台 ▾</button>
             </div>
-            <div data-i18n="guideSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">3 步驟快速避開收音與權限地雷，開會零失誤</div>
+            <div data-i18n="guideSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">只顯示你目前裝置的重點步驟，避開收音與權限地雷</div>
           </div>
           <button id="btn-close-guide" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">關閉</button>
         </div>
 
-        <!-- 4 Platform Switcher Tabs -->
-        <div class="px-4 pt-3">
+        <!-- Hidden by default: Only expanded if user clicks '切換其他平台' -->
+        <div id="guide-os-switcher" class="hidden px-4 pt-3">
           <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--content)] border border-[var(--border)]">
             <button type="button" data-guide-os="windows" class="guide-os-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">🪟 Windows</button>
             <button type="button" data-guide-os="mac" class="guide-os-btn py-1.5 px-2 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">🍎 Mac</button>
@@ -981,12 +989,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         </div>
 
         <div class="p-4 space-y-3 text-xs">
-          <!-- 3-Step Visual Illustrated Platform Guide -->
+          <!-- 3-Step Visual Illustrated Platform Guide (Only active platform shown!) -->
           <div id="guide-steps-body" class="space-y-2.5"></div>
 
           <!-- Embedded Pre-Flight Toolkit: Live Mic Level Tester + Sample Glossary CSV Download -->
           <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-            <div data-i18n="guideToolsHeading" class="font-bold text-xs text-[var(--foreground)]">🛠 開會前必備自檢小工具（免離開本頁直接測試）</div>
+            <div data-i18n="guideToolsHeading" class="font-bold text-xs text-[var(--foreground)]">🛠 開會前自檢小工具</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Live Mic Tester -->
               <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
@@ -1007,20 +1015,62 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-2">
                 <div class="space-y-1">
                   <div data-i18n="guideCsvTitle" class="font-semibold text-[var(--foreground)]">📥 範例術語表 CSV 範本</div>
-                  <p data-i18n="guideCsvDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">下載標準 UTF-8 格式範本，用 Excel 編輯後直接匯入「術語表」立即強化專有名詞辨識。</p>
+                  <p data-i18n="guideCsvDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">下載 UTF-8 範本，用 Excel 編輯後直接匯入「術語表」。</p>
                 </div>
                 <button id="btn-download-sample-csv" type="button" data-i18n="btnDownloadSampleCsv" class="w-full py-1.5 px-3 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">⬇ 下載範例術語 (.csv)</button>
               </div>
             </div>
           </div>
 
-          <!-- Footer: Don't show automatically + Start button -->
+          <!-- Footer: Explicit 'Don't Show Again' + 'Start Using' buttons (auto-shown once only!) -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
-            <label class="flex items-center gap-2 cursor-pointer text-[var(--muted-foreground)]">
-              <input id="guide-dont-show-again" type="checkbox" class="accent-[var(--primary)] cursor-pointer">
-              <span data-i18n="guideDontShow">下次開啟不再自動顯示（隨時可點上方「❓ 使用教學」）</span>
-            </label>
+            <button id="btn-guide-dont-show" type="button" data-i18n="btnGuideDontShow" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">不再自動顯示</button>
             <button id="btn-guide-done" type="button" data-i18n="btnGuideDone" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">我知道了，開始使用</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive 70-Language & Translation Direction Quick Picker Modal (Mobile & Desktop) -->
+    <div id="lang-picker-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+      <div class="bg-[var(--card)] border border-[var(--primary)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
+        <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-[var(--card-border)]">
+          <h2 data-i18n="lpTitle" class="text-sm font-bold text-[var(--foreground)] m-0">🌍 選擇翻譯語言與方向（70 國語言）</h2>
+          <button id="btn-close-lang-picker" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">關閉</button>
+        </div>
+
+        <div class="p-4 space-y-3 text-xs">
+          <!-- Translation Direction Toggle -->
+          <div class="space-y-1.5">
+            <div data-i18n="cfgTransModeLabel" class="font-semibold text-[var(--foreground)]">翻譯方向模式</div>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <button type="button" data-lp-dir="one-way" data-i18n="lpDirOneWay" class="lp-dir-btn py-2 px-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">→ 單向翻譯（只翻外語）</button>
+              <button type="button" data-lp-dir="two-way" data-i18n="lpDirTwoWay" class="lp-dir-btn py-2 px-2 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">⇄ 雙向互譯</button>
+            </div>
+          </div>
+
+          <!-- Source Foreign Language (Searchable Live Dropdown List) -->
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span data-i18n="lpSourceHeading" class="font-semibold text-[var(--foreground)]">對方外語（可自動偵測或鎖定特定語種）</span>
+              <span id="lp-source-selected-badge" class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0">自動偵測</span>
+            </div>
+            <input id="lp-source-search" type="text" data-i18n-placeholder="cfgLangSearchPh" placeholder="🔍 搜尋語言（例：日文、英文、vi）..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+            <div id="lp-source-list" class="space-y-1 overflow-y-auto" style="max-height: 175px;"></div>
+          </div>
+
+          <!-- Target Output Language (Searchable Live Dropdown List) -->
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span data-i18n="lpTargetHeading" class="font-semibold text-[var(--foreground)]">我的目標輸出語言（譯文顯示）</span>
+              <span id="lp-target-selected-badge" class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0">繁體中文（台灣）</span>
+            </div>
+            <input id="lp-target-search" type="text" data-i18n-placeholder="cfgLangSearchPh" placeholder="🔍 搜尋語言（例：日文、英文、vi）..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+            <div id="lp-target-list" class="space-y-1 overflow-y-auto" style="max-height: 155px;"></div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+            <button id="btn-lp-done" type="button" data-i18n="btnLpApply" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">完成並套用</button>
           </div>
         </div>
       </div>
@@ -1589,7 +1639,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             filterAll: '全部',
             filterRemote: '僅客戶',
             filterMe: '僅我方',
-            searchTranscriptPlaceholder: '搜尋原文或中文...',
+            searchTranscriptPlaceholder: '🔍 搜尋逐字稿內容...',
             flipOrderOrigFirst: '原文優先',
             flipOrderTransFirst: '譯文優先',
             flipOrderTip: '切換原文或譯文置頂',
@@ -1833,21 +1883,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             settingsTabEngines: '🔑 引擎與金鑰',
             settingsTabAudio: '🎙 收音與靜音',
             settingsTabSecurity: '🔒 安全與備份',
-            quickTransModeTip: '一鍵切換「→ 單向翻譯」或「⇄ 雙向翻譯」',
+            quickTransModeTip: '點此選擇 70 國語言與切換單向／雙向翻譯',
             cfgTransModeLabel: '翻譯方向模式',
             optTransOneWay: '→ 單向翻譯（只翻外語，不回翻我方語言）',
             optTransTwoWay: '⇄ 雙向互譯（外語 ⇄ 目標語言）',
-            cfgLangPairHeading: '🌍 多國語言設定（支援 60+ 語言）',
-            cfgLangSearchPh: '搜尋語言（例：日文、German、vi）...',
+            cfgLangPairHeading: '🌍 多國語言設定（支援 70 國語言）',
+            cfgLangSearchPh: '🔍 搜尋語言（例：日文、英文、vi）...',
             cfgSourceModeLabel: '對方外語偵測方式',
-            optSourceAuto: '自動偵測所有外語（60+ 語）',
+            optSourceAuto: '自動偵測所有外語（70 語）',
             optSourceFixed: '鎖定指定外語（重口音／特定語種準度↑）',
             cfgSourceLangLabel: '指定外語／雙向對方語言',
             cfgTargetLangLabel: '我的目標輸出語言（譯文顯示語言）',
             langGroupPinned: '常用語言（置頂）',
-            langGroupAll: '全部語言（60+）',
-            transModeSwitchedOneWay: '已切換為「→ 單向翻譯」（只翻譯對方外語，省畫面與額度）。',
-            transModeSwitchedTwoWay: '已切換為「⇄ 雙向互譯」（外語與目標語言雙向即時互譯）。',
+            langGroupAll: '全部語言（70 語）',
+            lpTitle: '🌍 選擇翻譯語言與方向（70 國語言）',
+            lpDirOneWay: '→ 單向翻譯（只翻外語）',
+            lpDirTwoWay: '⇄ 雙向互譯',
+            lpSourceHeading: '對方外語（可自動偵測或鎖定特定語種）',
+            lpTargetHeading: '我的目標輸出語言（譯文顯示）',
+            lpAutoOption: '✨ 自動偵測所有外語（70 國語言）',
+            btnLpApply: '完成並套用',
+            lpUpdatedNotice: '🌍 已套用語言設定：{label}',
+            lpNoMatch: '找不到符合「{q}」的語言',
+            lpSetAsSource: '設為對方外語',
+            lpSetAsTarget: '設為目標譯文',
             composerModeTip: '切換「💬 筆記翻譯」或「🆘 救場大字發言」',
             composerModeNote: '💬 筆記',
             composerModeRescue: '🆘 救場',
@@ -1881,19 +1940,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             glossCatEnabledTip: '勾選以啟用此詞庫包注入語音辨識與翻譯',
             glossImportedNotice: '📥 已匯入 {added} 筆新術語（略過重複 {skipped} 筆）！',
             btnGuide: '使用教學',
-            guideBtnTip: '全平台防呆使用教學（Windows / Mac / Android / iPhone）',
-            guideTitle: '❓ BridgeMeet 全平台防呆使用教學',
-            guideSubtitle: '3 步驟快速避開收音與權限地雷，開會零失誤',
-            guideDetected: '已自動偵測：{os}',
-            guideToolsHeading: '🛠 開會前必備自檢小工具（免離開本頁直接測試）',
+            guideBtnTip: '裝置快速上手與防呆指南',
+            guideTitle: '❓ 使用前 3 步驟快速指南',
+            guideSubtitle: '只顯示你目前裝置的重點步驟，避開收音與權限地雷',
+            btnSwitchGuideOs: '切換其他平台 ▾',
+            guideDetected: '目前裝置：{os}',
+            guideToolsHeading: '🛠 開會前自檢小工具',
             guideMicTitle: '🎙 麥克風即時測音條',
             btnGuideMicTest: '開始 3 秒測試',
             guideMicIdle: '點擊測試並講句話，確認收音與權限正常',
             guideCsvTitle: '📥 範例術語表 CSV 範本',
-            guideCsvDesc: '下載標準 UTF-8 格式範本，用 Excel 編輯後直接匯入「術語表」立即強化專有名詞辨識。',
+            guideCsvDesc: '下載 UTF-8 範本，用 Excel 編輯後直接匯入「術語表」。',
             btnDownloadSampleCsv: '⬇ 下載範例術語 (.csv)',
             guideSampleCsvDownloaded: '📥 已下載範例術語表 bridgemeet-glossary-sample.csv！可用 Excel 編輯後到「術語表」一鍵匯入。',
-            guideDontShow: '下次開啟不再自動顯示（隨時可點上方「❓ 使用教學」）',
+            btnGuideDontShow: '不再自動顯示',
             btnGuideDone: '我知道了，開始使用',
           },
           en: {
@@ -1937,7 +1997,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             filterAll: 'All',
             filterRemote: 'Remote',
             filterMe: 'Me',
-            searchTranscriptPlaceholder: 'Search transcript...',
+            searchTranscriptPlaceholder: '🔍 Search transcript...',
             flipOrderOrigFirst: 'Original First',
             flipOrderTransFirst: 'Translation First',
             flipOrderTip: 'Toggle whether original or translation appears on top',
@@ -2181,21 +2241,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             settingsTabEngines: '🔑 Engines & Keys',
             settingsTabAudio: '🎙 Audio & Silence',
             settingsTabSecurity: '🔒 Security & Backup',
-            quickTransModeTip: 'One-click toggle between "→ One-Way" and "⇄ Two-Way" translation',
+            quickTransModeTip: 'Click to pick from 70 languages and switch One-Way / Two-Way translation',
             cfgTransModeLabel: 'Translation Direction Mode',
             optTransOneWay: '→ One-Way (Translate foreign speech only; skip my language)',
             optTransTwoWay: '⇄ Two-Way (Translate both directions)',
-            cfgLangPairHeading: '🌍 Multi-Language Setup (60+ Languages)',
-            cfgLangSearchPh: 'Search languages (e.g. Japanese, German, vi)...',
+            cfgLangPairHeading: '🌍 Multi-Language Setup (70 Languages)',
+            cfgLangSearchPh: '🔍 Search languages (e.g. Japanese, English, vi)...',
             cfgSourceModeLabel: 'Foreign Language Detection',
-            optSourceAuto: 'Auto-Detect Any Foreign Language (60+)',
+            optSourceAuto: 'Auto-Detect Any Foreign Language (70)',
             optSourceFixed: 'Lock Specific Foreign Language (Higher accuracy for accents)',
             cfgSourceLangLabel: 'Foreign / Partner Language',
             cfgTargetLangLabel: 'My Target Output Language',
             langGroupPinned: 'Common Languages (Pinned)',
-            langGroupAll: 'All Languages (60+)',
-            transModeSwitchedOneWay: 'Switched to "→ One-Way" translation (foreign speech only).',
-            transModeSwitchedTwoWay: 'Switched to "⇄ Two-Way" translation (both directions).',
+            langGroupAll: 'All Languages (70)',
+            lpTitle: '🌍 Choose Translation Languages & Mode (70 Languages)',
+            lpDirOneWay: '→ One-Way (Foreign Only)',
+            lpDirTwoWay: '⇄ Two-Way',
+            lpSourceHeading: 'Foreign Language (Auto-Detect or Lock Specific)',
+            lpTargetHeading: 'My Target Output Language',
+            lpAutoOption: '✨ Auto-Detect Any Foreign Language (70)',
+            btnLpApply: 'Apply & Close',
+            lpUpdatedNotice: '🌍 Updated translation languages: {label}',
+            lpNoMatch: 'No languages match "{q}"',
+            lpSetAsSource: 'Set as Foreign',
+            lpSetAsTarget: 'Set as Output',
             composerModeTip: 'Toggle "💬 Note Translate" or "🆘 Rescue Speak"',
             composerModeNote: '💬 Note',
             composerModeRescue: '🆘 Rescue',
@@ -2229,19 +2298,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             glossCatEnabledTip: 'Toggle this glossary pack on/off for ASR & translation',
             glossImportedNotice: '📥 Imported {added} new terms ({skipped} duplicates skipped)!',
             btnGuide: 'Guide',
-            guideBtnTip: 'Quick-start & troubleshooting guide (Windows / Mac / Android / iPhone)',
-            guideTitle: '❓ BridgeMeet Platform Quick-Start Guide',
-            guideSubtitle: '3-step foolproof setup to avoid mic, tab audio & mobile pitfalls',
-            guideDetected: 'Auto-detected: {os}',
-            guideToolsHeading: '🛠 Pre-Meeting Self-Check Tools (Test Right Here)',
+            guideBtnTip: 'Quick-start & troubleshooting guide for your device',
+            guideTitle: '❓ 3-Step Quick-Start Guide',
+            guideSubtitle: 'Tailored to your current device to prevent mic & permission pitfalls',
+            btnSwitchGuideOs: 'Other devices ▾',
+            guideDetected: 'Your device: {os}',
+            guideToolsHeading: '🛠 Pre-Meeting Self-Check Tools',
             guideMicTitle: '🎙 Live Microphone Level Test',
             btnGuideMicTest: 'Start 3s Test',
             guideMicIdle: 'Click to test and say a few words to verify mic permission & volume',
             guideCsvTitle: '📥 Sample Glossary CSV Template',
-            guideCsvDesc: 'Download a ready-to-edit UTF-8 CSV template, customize in Excel, and import into the Glossary tab.',
+            guideCsvDesc: 'Download a UTF-8 CSV template, edit in Excel, and import into Glossary.',
             btnDownloadSampleCsv: '⬇ Download Sample (.csv)',
             guideSampleCsvDownloaded: '📥 Downloaded bridgemeet-glossary-sample.csv! Edit in Excel and import in the Glossary tab.',
-            guideDontShow: "Don't show automatically next time (re-open via '❓ Guide' anytime)",
+            btnGuideDontShow: "Don't Show Again",
             btnGuideDone: "Got It, Let's Start",
           },
         };
@@ -8807,9 +8877,70 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
-        function renderQuickTransModeButton() {
-          const btn = $('btn-quick-trans-mode');
-          if (!btn) return;
+        function filterSupportedLanguages(filterText = '') {
+          const q = String(filterText || '').trim().toLowerCase();
+          if (!q) return SUPPORTED_LANGUAGES;
+          return SUPPORTED_LANGUAGES.filter(
+            (l) =>
+              l.code.toLowerCase().includes(q) ||
+              l.zh.toLowerCase().includes(q) ||
+              l.en.toLowerCase().includes(q) ||
+              l.shortZh.toLowerCase().includes(q) ||
+              l.shortEn.toLowerCase().includes(q)
+          );
+        }
+
+        function renderCfgLangSearchResults(filterText = '') {
+          const box = $('cfg-lang-search-results');
+          if (!box) return;
+          const q = String(filterText || '').trim();
+          if (!q) {
+            box.classList.add('hidden');
+            box.innerHTML = '';
+            return;
+          }
+          const matches = filterSupportedLanguages(q);
+          box.classList.remove('hidden');
+          if (!matches.length) {
+            box.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] p-1">${escHtml(t('lpNoMatch', { q }))}</div>`;
+            return;
+          }
+          const en = isEn();
+          box.innerHTML = matches
+            .slice(0, 12)
+            .map((l) => {
+              const label = en ? `${l.en} · ${l.zh} (${l.code})` : `${l.zh} · ${l.en} (${l.code})`;
+              return `<div class="flex items-center justify-between gap-2 p-1.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-xs">
+                <span class="truncate font-medium text-[var(--foreground)]">${escHtml(label)}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-cfg-pick-src="${escHtml(l.code)}" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--link)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">${escHtml(t('lpSetAsSource'))}</button>
+                  <button type="button" data-cfg-pick-tgt="${escHtml(l.code)}" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">${escHtml(t('lpSetAsTarget'))}</button>
+                </div>
+              </div>`;
+            })
+            .join('');
+          box.querySelectorAll('[data-cfg-pick-src]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const code = btn.dataset.cfgPickSrc;
+              if ($('cfg-lang-search')) $('cfg-lang-search').value = '';
+              populateLanguageSelects('');
+              if ($('cfg-source-mode')) $('cfg-source-mode').value = 'fixed';
+              if ($('cfg-source-lang')) $('cfg-source-lang').value = code;
+              box.classList.add('hidden');
+            });
+          });
+          box.querySelectorAll('[data-cfg-pick-tgt]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const code = btn.dataset.cfgPickTgt;
+              if ($('cfg-lang-search')) $('cfg-lang-search').value = '';
+              populateLanguageSelects('');
+              if ($('cfg-target-lang')) $('cfg-target-lang').value = code;
+              box.classList.add('hidden');
+            });
+          });
+        }
+
+        function formatActiveLangPairSummary() {
           const en = isEn();
           const srcMode = state.cfg.sourceLangMode || 'auto';
           const srcMeta = getLangMeta(state.cfg.sourceLang || 'en');
@@ -8818,7 +8949,122 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const srcTxt = srcMode === 'fixed' ? (en ? srcMeta.shortEn : srcMeta.shortZh) : (en ? 'Auto' : '自動');
           const tgtTxt = en ? tgtMeta.shortEn : tgtMeta.shortZh;
           const arrow = tMode === 'two-way' ? '⇄' : '→';
-          btn.textContent = `${srcTxt} ${arrow} ${tgtTxt}`;
+          return `${srcTxt} ${arrow} ${tgtTxt}`;
+        }
+
+        function renderQuickTransModeButton() {
+          const btn = $('btn-quick-trans-mode');
+          if (!btn) return;
+          btn.textContent = `🌍 ${formatActiveLangPairSummary()} ▾`;
+        }
+
+        function renderLangPickerModal() {
+          const en = isEn();
+          const tMode = state.cfg.translationMode || 'one-way';
+          const srcMode = state.cfg.sourceLangMode || 'auto';
+          const srcCode = state.cfg.sourceLang || 'en';
+          const tgtCode = state.cfg.targetLang || 'zh-TW';
+
+          document.querySelectorAll('.lp-dir-btn').forEach((btn) => {
+            const on = btn.dataset.lpDir === tMode;
+            btn.className = `lp-dir-btn py-2 px-2 rounded-lg text-xs font-semibold cursor-pointer ${
+              on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'
+            }`;
+          });
+
+          const srcBadge = $('lp-source-selected-badge');
+          if (srcBadge) {
+            const sm = getLangMeta(srcCode);
+            srcBadge.textContent = srcMode === 'fixed' ? (en ? sm.en : sm.zh) : (en ? 'Auto (70)' : '自動偵測');
+          }
+          const tgtBadge = $('lp-target-selected-badge');
+          if (tgtBadge) {
+            const tm = getLangMeta(tgtCode);
+            tgtBadge.textContent = en ? tm.en : tm.zh;
+          }
+
+          // Render live searchable Source Language dropdown list
+          const srcList = $('lp-source-list');
+          if (srcList) {
+            const q = ($('lp-source-search')?.value || '').trim();
+            const matches = filterSupportedLanguages(q);
+            const autoSelected = srcMode === 'auto';
+            const showAuto = !q || /auto|自動|全部|70|60/i.test(q);
+            const autoRow = showAuto
+              ? `<button type="button" data-lp-src="__auto__" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer ${
+                  autoSelected
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+                    : 'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)]'
+                }"><span>${escHtml(t('lpAutoOption'))}</span><span>${autoSelected ? '✓' : ''}</span></button>`
+              : '';
+            const rows = matches
+              .map((l) => {
+                const active = srcMode === 'fixed' && srcCode === l.code;
+                const label = en ? `${l.en} · ${l.zh} (${l.code})` : `${l.zh} · ${l.en} (${l.code})`;
+                return `<button type="button" data-lp-src="${escHtml(l.code)}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer ${
+                  active
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+                    : 'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)]'
+                }"><span class="truncate">${escHtml(label)}</span><span class="shrink-0">${active ? '✓' : ''}</span></button>`;
+              })
+              .join('');
+            srcList.innerHTML = autoRow + rows || `<div class="p-2 text-xs text-[var(--muted-foreground)]">${escHtml(t('lpNoMatch', { q }))}</div>`;
+            srcList.querySelectorAll('[data-lp-src]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const v = btn.dataset.lpSrc;
+                if (v === '__auto__') {
+                  state.cfg.sourceLangMode = 'auto';
+                } else {
+                  state.cfg.sourceLangMode = 'fixed';
+                  state.cfg.sourceLang = v;
+                }
+                saveState();
+                renderQuickTransModeButton();
+                renderLangPickerModal();
+              });
+            });
+          }
+
+          // Render live searchable Target Output Language dropdown list
+          const tgtList = $('lp-target-list');
+          if (tgtList) {
+            const q = ($('lp-target-search')?.value || '').trim();
+            const matches = filterSupportedLanguages(q);
+            const rows = matches
+              .map((l) => {
+                const active = tgtCode === l.code;
+                const label = en ? `${l.en} · ${l.zh} (${l.code})` : `${l.zh} · ${l.en} (${l.code})`;
+                return `<button type="button" data-lp-tgt="${escHtml(l.code)}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer ${
+                  active
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+                    : 'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)]'
+                }"><span class="truncate">${escHtml(label)}</span><span class="shrink-0">${active ? '✓' : ''}</span></button>`;
+              })
+              .join('');
+            tgtList.innerHTML = rows || `<div class="p-2 text-xs text-[var(--muted-foreground)]">${escHtml(t('lpNoMatch', { q }))}</div>`;
+            tgtList.querySelectorAll('[data-lp-tgt]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                state.cfg.targetLang = btn.dataset.lpTgt;
+                saveState();
+                renderQuickTransModeButton();
+                renderLangPickerModal();
+              });
+            });
+          }
+        }
+
+        function openLangPickerModal() {
+          if ($('lp-source-search')) $('lp-source-search').value = '';
+          if ($('lp-target-search')) $('lp-target-search').value = '';
+          renderLangPickerModal();
+          $('lang-picker-modal')?.classList.remove('hidden');
+        }
+
+        function closeLangPickerModal(showToast = false) {
+          $('lang-picker-modal')?.classList.add('hidden');
+          if (showToast) {
+            showNotice(t('lpUpdatedNotice', { label: formatActiveLangPairSummary() }));
+          }
         }
 
         function openSettings(initialTab = 'engines') {
@@ -8836,6 +9082,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('cfg-stt-mode').value = state.cfg.sttMode || 'gemini-transcribe-live';
           syncSttBoxHighlight();
           if ($('cfg-lang-search')) $('cfg-lang-search').value = '';
+          renderCfgLangSearchResults('');
           populateLanguageSelects('');
           if ($('cfg-source-mode')) $('cfg-source-mode').value = state.cfg.sourceLangMode || 'auto';
           if ($('cfg-source-lang')) $('cfg-source-lang').value = state.cfg.sourceLang || 'en';
@@ -8869,15 +9116,27 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         $('cfg-lang-search')?.addEventListener('input', (e) => {
-          populateLanguageSelects(e.target.value || '');
+          const val = e.target.value || '';
+          populateLanguageSelects(val);
+          renderCfgLangSearchResults(val);
         });
-        $('btn-quick-trans-mode')?.addEventListener('click', () => {
-          state.cfg.translationMode = state.cfg.translationMode === 'two-way' ? 'one-way' : 'two-way';
-          state.cfg.direction = state.cfg.translationMode === 'two-way' ? 'auto-bilingual' : 'en-to-zh';
-          saveState();
-          renderQuickTransModeButton();
-          showNotice(state.cfg.translationMode === 'two-way' ? t('transModeSwitchedTwoWay') : t('transModeSwitchedOneWay'));
+        $('btn-quick-trans-mode')?.addEventListener('click', openLangPickerModal);
+        $('btn-close-lang-picker')?.addEventListener('click', () => closeLangPickerModal(false));
+        $('btn-lp-done')?.addEventListener('click', () => closeLangPickerModal(true));
+        $('lang-picker-modal')?.addEventListener('click', (e) => {
+          if (e.target === $('lang-picker-modal')) closeLangPickerModal(false);
         });
+        document.querySelectorAll('.lp-dir-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.cfg.translationMode = btn.dataset.lpDir === 'two-way' ? 'two-way' : 'one-way';
+            state.cfg.direction = state.cfg.translationMode === 'two-way' ? 'auto-bilingual' : 'en-to-zh';
+            saveState();
+            renderQuickTransModeButton();
+            renderLangPickerModal();
+          });
+        });
+        $('lp-source-search')?.addEventListener('input', renderLangPickerModal);
+        $('lp-target-search')?.addEventListener('input', renderLangPickerModal);
 
         document.querySelectorAll('.settings-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => setSettingsTab(btn.dataset.settingsTab));
@@ -10955,49 +11214,47 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               ? [
                   {
                     step: 1,
-                    title: 'Add to Home Screen (PWA Fullscreen Experience)',
-                    desc: 'In Chrome, tap the top-right "⋮" menu → "Add to Home screen" (or Install app) so BridgeMeet runs fullscreen like a native app with zero accidental back-swipe exits.',
+                    title: 'Use Chrome & Keep Capture Mode on "Mic" (Not Dual-Track)',
+                    desc: 'Mobile browsers cannot capture system audio from other apps, so always keep capture mode set to "Mic". Add this page to your Home screen via Chrome "⋮" for 1-tap launch.',
                     visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
-                      <span>Chrome Top-Right <strong class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">⋮</strong></span>
-                      <span>→</span>
-                      <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📲 Add to Home screen</span>
+                      <span>Capture Mode: <strong class="text-[var(--foreground)]">🎙 Mic</strong></span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--link)] font-semibold">⋮ → Add shortcut</span>
                     </div>`,
                   },
                   {
                     step: 2,
-                    title: 'Conference Room Mic Placement & USB-C / Bluetooth Mics',
-                    desc: 'Use "Mic" mode + "Laptop Boost" (or "Far-field" in large rooms) and place phone near the center of the table. Plugging in a USB-C clip-on mic boosts clarity dramatically.',
-                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 Keep Chrome in foreground during recording so Android battery saver does not throttle audio capture.</div>`,
+                    title: 'Room Mic Placement & Keep Screen On While Recording',
+                    desc: 'Place your phone near the center of the table with "Laptop Boost" (or "Far-field" in large rooms), or plug in a USB-C / Bluetooth mic. Keep Chrome in foreground so Android does not pause the mic.',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)]">🔆 Keep Chrome open in foreground while recording so Android battery saver will not pause audio capture.</div>`,
                   },
                   {
                     step: 3,
-                    title: 'Save Transcript & Recording to Personal Cloud After Meeting',
-                    desc: 'After stopping, open the Export tab to download your .txt transcript and audio recording, then upload or share directly to Google Drive, OneDrive, or LINE.',
-                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--success)] text-xs text-[var(--success)]">☁️ Local audio backup auto-saves every 15s to IndexedDB — even a page refresh won’t lose your recording!</div>`,
+                    title: 'Download Transcript & Audio After Meeting',
+                    desc: 'After stopping, tap "⬇ Download .txt" or open the Export tab to save the full .webm recording to your phone, then upload it to Google Drive / OneDrive / LINE if needed.',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--success)] text-xs text-[var(--success)]">💾 Local audio backup auto-saves every 15s to IndexedDB to prevent long-meeting crashes.</div>`,
                   },
                 ]
               : [
                   {
                     step: 1,
-                    title: '加入主畫面（PWA 全螢幕，像原生 App 一樣順）',
-                    desc: '用 Android Chrome 開啟本頁 → 點右上角「⋮」選單 → 選「加到主畫面 / 安裝應用程式」，開會時全螢幕不占網址列、不怕誤觸返回鍵！',
+                    title: '用 Chrome 開啟，收音模式請固定選「麥克風」（勿選雙軌）',
+                    desc: '手機瀏覽器不支援抓取其他 App 的系統音訊，因此手機開會請固定使用「麥克風」模式；可點 Chrome 右上角「⋮ → 加到主畫面」建立捷徑方便下次一鍵開啟。',
                     visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
-                      <span>Chrome 右上角 <strong class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">⋮</strong></span>
-                      <span>→</span>
-                      <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📲 加到主畫面</span>
+                      <span>收音模式：<strong class="text-[var(--foreground)]">🎙 麥克風</strong></span>
+                      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--link)] font-semibold">⋮ → 建立桌面捷徑</span>
                     </div>`,
                   },
                   {
                     step: 2,
-                    title: '會議室收音＆外接 USB-C / 藍牙麥克風',
-                    desc: '實體會議請用「麥克風」模式並開「筆電增強」（大會議室切「遠距強效」）；若有外接 USB-C 領夾麥或藍牙麥克風，系統會自動偵測並防斷線！',
-                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 錄音時請保持畫面在前景，避免 Android 省電模式限制背景收音；下方測音條可立即確認收音音量。</div>`,
+                    title: '會議室收音建議＆錄音中保持畫面在前景',
+                    desc: '將手機置於桌面中央並開「筆電增強」（大會議室切「遠距強效」），或外接 USB-C／藍牙麥克風；錄音時請維持 Chrome 在前景，避免 Android 省電機制中斷收音。',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)]">🔆 錄音期間請保持螢幕在前景不要鎖屏；下方測音條可立即確認手機收音音量。</div>`,
                   },
                   {
                     step: 3,
-                    title: '散會一鍵匯出並存入個人雲端',
-                    desc: '結束錄音後，可點「⬇ 下載逐字稿」或到「匯出」分頁下載完整錄音檔，直接存進 Google Drive、OneDrive 或分享到 LINE。',
-                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--success)] text-xs text-[var(--success)]">☁️ 錄音每 15 秒自動備份至本機 IndexedDB，不怕長會議當機或 RAM 爆掉！</div>`,
+                    title: '散會下載逐字稿與錄音檔備份',
+                    desc: '結束錄音後，點「⬇ 下載逐字稿」或切至「匯出」分頁下載完整錄音檔，即可從手機檔案管理存入 Google Drive、OneDrive 或轉傳 LINE。',
+                    visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--success)] text-xs text-[var(--success)]">💾 錄音每 15 秒自動寫入本機 IndexedDB，長會議不怕當機或記憶體不足！</div>`,
                   },
                 ];
           }
@@ -11006,56 +11263,54 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ? [
                 {
                   step: 1,
-                  title: 'Add to Home Screen via Safari (Recommended PWA)',
-                  desc: 'Open BridgeMeet in Safari → tap the bottom Share icon (↑) → scroll down and tap "Add to Home Screen" for a cleaner fullscreen experience and better local storage retention.',
+                  title: 'Open in Safari & Keep Capture Mode on "Mic" Only',
+                  desc: 'iPhone / iPad browsers do not support Dual-Track tab audio capture — always use "Mic" mode in Safari and tap "Allow" when prompted for Microphone permission.',
                   visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
-                    <span>Safari Bottom <strong class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">↑ Share</strong></span>
-                    <span>→</span>
-                    <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📲 Add to Home Screen</span>
+                    <span>Browser: <strong class="text-[var(--foreground)]">Safari</strong></span>
+                    <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">🎙 Mic Mode Only</span>
                   </div>`,
                 },
                 {
                   step: 2,
                   title: 'Keep Screen Awake & Do NOT Lock iPhone During Recording!',
-                  desc: 'iOS Safari pauses microphone capture immediately if you lock the screen or switch apps. Plug into power and keep BridgeMeet open on screen (Wake Lock is requested automatically).',
+                  desc: 'iOS immediately pauses microphone capture if you lock the screen or switch to another app (like LINE or Mail). Plug in power and keep BridgeMeet open on screen.',
                   visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)] leading-relaxed">
-                    🔆 <strong>iPhone Screen-On Reminder:</strong> Do NOT press the lock button or switch to LINE/Mail while recording — iOS will pause the mic!
+                    🔆 <strong>iPhone Screen-On Warning:</strong> Do NOT lock your screen or switch apps while recording — iOS will stop the mic immediately!
                   </div>`,
                 },
                 {
                   step: 3,
-                  title: 'iOS 7-Day Storage Notice: Export to iCloud / Drive Right After Meeting',
-                  desc: 'iOS Safari may clear local IndexedDB storage if unused for 7 days. Always tap "⬇ Download .txt" & save your recording to iCloud Files / Google Drive / OneDrive / LINE right after the meeting!',
+                  title: 'iOS 7-Day Cleanup Notice: Download Files Right After Meeting',
+                  desc: 'iOS Safari may clear local IndexedDB storage if unused for 7 days. Immediately tap "⬇ Download .txt" and save your recording from the Export tab into Apple Files / iCloud Drive.',
                   visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--error)] text-xs text-[var(--foreground)] leading-relaxed">
-                    💾 <strong>Save Immediately After Meeting:</strong> Export → Save to Files (iCloud Drive / Google Drive / OneDrive) so nothing is ever lost by iOS 7-day cleanup.
+                    💾 <strong>Best Habit:</strong> Save transcript & audio to iPhone "Files / iCloud" right after the meeting ends.
                   </div>`,
                 },
               ]
             : [
                 {
                   step: 1,
-                  title: '透過 Safari「加入主畫面」（強烈建議 PWA 模式）',
-                  desc: '請務必使用 Safari 開啟本頁 → 點底部中間「↑ 分享」→ 往下滑點選「加入主畫面」，不僅全螢幕更好讀，也能提高本機資料留存穩定度！',
+                  title: '請用 Safari 開啟，並固定選擇「麥克風」模式',
+                  desc: 'iPhone / iPad 不支援「雙軌會議」抓系統音訊，請固定選「麥克風」模式；首次點擊「開始錄音」或下方測音條時，請按「允許」開啟麥克風權限。',
                   visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
-                    <span>Safari 底部 <strong class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">↑ 分享</strong></span>
-                    <span>→</span>
-                    <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">📲 加入主畫面</span>
+                    <span>建議瀏覽器：<strong class="text-[var(--foreground)]">Safari</strong></span>
+                    <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">🎙 固定使用「麥克風」</span>
                   </div>`,
                 },
                 {
                   step: 2,
-                  title: 'iOS 螢幕常亮提醒：錄音中切勿鎖屏或跳出背景！',
-                  desc: 'iPhone 系統只要按下鎖屏鍵或切到其他 App，iOS 就會立刻中止瀏覽器收音！長會議建議接上充電線並保持本畫面常亮（系統會自動請求防休眠）。',
+                  title: 'iOS 螢幕常亮警告：錄音中切勿鎖屏或切去回 LINE！',
+                  desc: 'iPhone 系統只要鎖屏或切換到其他 App，iOS 就會立刻中斷網頁收音！長會議建議接上充電線並讓畫面保持常亮（系統也會自動請求防休眠）。',
                   visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)] leading-relaxed">
-                    🔆 <strong>iPhone 螢幕常亮警告：</strong>開會錄音期間請勿鎖定螢幕或切去回 LINE，避免 iOS 強制中斷收音！
+                    🔆 <strong>iPhone 最易踩雷：</strong>錄音期間請勿按電源鎖屏或切換 App，避免收音中斷！
                   </div>`,
                 },
                 {
                   step: 3,
-                  title: 'iOS 7 天清理提醒：散會務必立刻存到 iCloud / 雲端！',
-                  desc: 'Safari 若 7 天未開啟可能會自動清除本機 IndexedDB 暫存；散會後請立刻點「⬇ 下載逐字稿」與下載錄音檔，透過系統分享存到「檔案 / iCloud / Google Drive / OneDrive / LINE」。',
+                  title: 'iOS 7 天清理提醒：散會請立刻下載存檔！',
+                  desc: 'Safari 若 7 天未開啟可能清空本機暫存；散會後請立刻點「⬇ 下載逐字稿」與至「匯出」分頁下載錄音，存在 iPhone「檔案 / iCloud」或上傳雲端。',
                   visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--error)] text-xs text-[var(--foreground)] leading-relaxed">
-                    💾 <strong>防呆習慣：</strong>散會立刻匯出存入個人雲端，不怕 iOS 7 天自動清快取！
+                    💾 <strong>防呆習慣：</strong>散會立即下載檔案至 iPhone「檔案 / iCloud」，不怕 7 天自動清理！
                   </div>`,
                 },
               ];
@@ -11065,7 +11320,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const valid = ['windows', 'mac', 'android', 'ios'].includes(os) ? os : 'windows';
           activeGuideOs = valid;
           const badge = $('guide-detected-badge');
-          if (badge) badge.textContent = t('guideDetected', { os: getGuideOsDisplayName(detectedGuideOs) });
+          if (badge) badge.textContent = t('guideDetected', { os: getGuideOsDisplayName(valid) });
 
           document.querySelectorAll('.guide-os-btn').forEach((btn) => {
             const on = btn.dataset.guideOs === valid;
@@ -11096,7 +11351,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         function openGuideModal(osOverride) {
           const targetOs = typeof osOverride === 'string' ? osOverride : detectedGuideOs;
-          if ($('guide-dont-show-again')) $('guide-dont-show-again').checked = Boolean(state.cfg.hideGuideAuto);
+          $('guide-os-switcher')?.classList.add('hidden');
           if ($('guide-mic-bar')) $('guide-mic-bar').style.width = '0%';
           if ($('guide-mic-pct')) $('guide-mic-pct').textContent = '0%';
           if ($('guide-mic-status')) {
@@ -11107,21 +11362,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('guide-modal')?.classList.remove('hidden');
         }
 
-        function closeGuideModal() {
+        function closeGuideModal(markDismissed = true) {
           stopActiveMicProbe();
-          if ($('guide-dont-show-again')) {
-            state.cfg.hideGuideAuto = Boolean($('guide-dont-show-again').checked);
+          if (markDismissed && !state.cfg.hideGuideAuto) {
+            state.cfg.hideGuideAuto = true;
             saveState();
           }
           $('guide-modal')?.classList.add('hidden');
         }
 
         $('btn-open-guide')?.addEventListener('click', () => openGuideModal());
-        $('btn-close-guide')?.addEventListener('click', closeGuideModal);
-        $('btn-guide-done')?.addEventListener('click', closeGuideModal);
-        $('guide-dont-show-again')?.addEventListener('change', (e) => {
-          state.cfg.hideGuideAuto = Boolean(e.target.checked);
+        $('btn-toggle-guide-os')?.addEventListener('click', () => {
+          $('guide-os-switcher')?.classList.toggle('hidden');
+        });
+        $('btn-close-guide')?.addEventListener('click', () => closeGuideModal(true));
+        $('btn-guide-done')?.addEventListener('click', () => closeGuideModal(true));
+        $('btn-guide-dont-show')?.addEventListener('click', () => {
+          state.cfg.hideGuideAuto = true;
           saveState();
+          closeGuideModal(true);
+          showNotice(isEn() ? "Guide won't pop up automatically again (re-open via ❓ anytime)." : '已設定不再自動跳出教學（需要時隨時可點上方「❓」查看）。');
         });
         document.querySelectorAll('.guide-os-btn').forEach((btn) => {
           btn.addEventListener('click', () => renderGuidePlatform(btn.dataset.guideOs));
@@ -11129,14 +11389,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('btn-guide-mic-test')?.addEventListener('click', () => { void runGuideMicTest(); });
         $('btn-download-sample-csv')?.addEventListener('click', downloadSampleGlossaryCsv);
         $('guide-modal')?.addEventListener('click', (e) => {
-          if (e.target === $('guide-modal')) closeGuideModal();
+          if (e.target === $('guide-modal')) closeGuideModal(true);
         });
 
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             if (pendingDeleteHistoryId) closeDeleteHistoryModal();
             if ($('catchup-modal') && !$('catchup-modal').classList.contains('hidden')) closeCatchupModal();
-            if ($('guide-modal') && !$('guide-modal').classList.contains('hidden')) closeGuideModal();
+            if ($('guide-modal') && !$('guide-modal').classList.contains('hidden')) closeGuideModal(true);
+            if ($('lang-picker-modal') && !$('lang-picker-modal').classList.contains('hidden')) closeLangPickerModal(false);
           }
         });
 
