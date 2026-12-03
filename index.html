@@ -361,7 +361,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
               <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
                 <div class="font-semibold text-[var(--foreground)]">💊 藥廠 PIC/S GMP 術語表</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">內建 90 筆製藥工廠與跨國商務常用術語（可折疊搜尋、隨時自訂），即時注入語音辨識與翻譯。</div>
+                <div class="text-[var(--muted-foreground)] leading-relaxed">內建 200+ 筆藥廠術語、專案人名與設備商清單（含易錯詞校正，可搜尋自訂），即時注入語音辨識與翻譯。</div>
               </div>
               <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
                 <div class="font-semibold text-[var(--foreground)]">📄 一鍵匯出原語言逐字稿</div>
@@ -570,7 +570,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <option value="auto">60+ 語言全自動偵測</option>
               </select>
               <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
-                自動載入 90 筆內建藥廠術語；若同時填入 Gemini Key 會自動即時繁中翻譯。
+                自動載入內建藥廠術語、人名與設備商清單；若同時填入 Gemini Key 會自動即時繁中翻譯。
               </p>
             </div>
             <div id="soniox-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
@@ -741,107 +741,254 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       (() => {
         // ---------- Default Data ----------
         const PHARMA_FACTORY_GLOSSARY = [
-          // 法規與品質系統
-          { id: 'pf01', category: '藥廠法規與品保', term: 'GMP', translation: '藥品優良製造規範 (GMP)', note: 'Good Manufacturing Practice' },
-          { id: 'pf02', category: '藥廠法規與品保', term: 'cGMP', translation: '現行藥品優良製造規範 (cGMP)', note: 'Current Good Manufacturing Practice' },
-          { id: 'pf03', category: '藥廠法規與品保', term: 'PIC/S GMP', translation: '國際醫藥品稽查協約組織優良製造規範 (PIC/S GMP)', note: '台灣 TFDA 與歐盟採行標準' },
-          { id: 'pf04', category: '藥廠法規與品保', term: 'GDP', translation: '藥品優良運銷規範 (GDP)', note: 'Good Distribution Practice 倉儲與冷鏈物流' },
-          { id: 'pf05', category: '藥廠法規與品保', term: 'GLP', translation: '優良實驗室操作規範 (GLP)', note: 'Good Laboratory Practice' },
-          { id: 'pf06', category: '藥廠法規與品保', term: 'GAMP 5', translation: '優良自動化製造規範第 5 版 (GAMP 5)', note: '製藥電腦化系統驗證指引' },
-          { id: 'pf07', category: '藥廠法規與品保', term: '21 CFR Part 11', translation: '美國 FDA 電子紀錄與電子簽章法規 (21 CFR Part 11)', note: '電子紀錄合規核心法規' },
-          { id: 'pf08', category: '藥廠法規與品保', term: 'ALCOA+', translation: '資料完整性原則 (ALCOA+)', note: '可歸屬、清晰、即時、原始、準確、完整、一致、持久、可用' },
-          { id: 'pf09', category: '藥廠法規與品保', term: 'Data Integrity', translation: '資料完整性 (DI)', note: '藥廠稽查最核心項目' },
-          { id: 'pf10', category: '藥廠法規與品保', term: 'Annex 1', translation: '歐盟／PIC/S 無菌藥品製造附則一 (Annex 1)', note: '無菌製劑與潔淨室核心法規' },
-          { id: 'pf11', category: '藥廠法規與品保', term: 'CCS', translation: '汙染控制策略 (CCS)', note: 'Contamination Control Strategy' },
-          { id: 'pf12', category: '藥廠法規與品保', term: 'QRM', translation: '品質風險管理 (QRM)', note: 'Quality Risk Management (ICH Q9)' },
-          { id: 'pf13', category: '藥廠法規與品保', term: 'FMEA', translation: '失效模式與效應分析 (FMEA)', note: '品質風險評估常用工具' },
-          { id: 'pf14', category: '藥廠法規與品保', term: 'QMS', translation: '品質管理系統 (QMS)', note: 'Quality Management System' },
-          { id: 'pf15', category: '藥廠法規與品保', term: 'eQMS', translation: '電子品質管理系統 (eQMS)', note: 'Electronic QMS' },
-          { id: 'pf16', category: '藥廠法規與品保', term: 'APQR', translation: '年度產品品質檢討 (APQR)', note: 'Annual Product Quality Review' },
-          { id: 'pf17', category: '藥廠法規與品保', term: 'SMF', translation: '工廠基本資料 (SMF)', note: 'Site Master File' },
-          { id: 'pf18', category: '藥廠法規與品保', term: 'QP', translation: '品質授權人 (QP)', note: 'Qualified Person 負責批次放行' },
-          { id: 'pf19', category: '藥廠法規與品保', term: 'Audit Trail', translation: '稽核軌跡', note: '系統操作與修改歷程紀錄' },
-          { id: 'pf20', category: '藥廠法規與品保', term: 'ICH', translation: '國際醫藥法規協和會 (ICH)', note: 'ICH Q7/Q8/Q9/Q10 品質指引' },
+          // 人名與專案團隊
+          { id: 'xl001', category: '人名與專案團隊', term: '吳博士', translation: '吳博士（祥翊製藥 CEO｜公司經營層）', note: '「Dr. Wu」「吳博」；常在會議中途以電話或線上加入' },
+          { id: 'xl002', category: '人名與專案團隊', term: 'FC（郭豐榤）', translation: 'FC（郭豐榤）（工程處經理｜EN）', note: '「豐榤」「郭經理」「FC Kuo」「郭sir」；即本記錄的使用者' },
+          { id: 'xl003', category: '人名與專案團隊', term: 'Terry Wang', translation: 'Terry Wang（專案負責人（Baxter 新產線建廠專案主要負責人）｜TS）', note: '「Terry」；常向吳博士統整製程，並負責與 DEC 聯繫' },
+          { id: 'xl004', category: '人名與專案團隊', term: 'Johnny', translation: 'Johnny（廠內工程團隊｜EN）', note: '常出現在廠內團隊的中文內部討論' },
+          { id: 'xl005', category: '人名與專案團隊', term: 'Jason', translation: 'Jason（廠內工程團隊｜EN）', note: '常出現在廠內團隊的中文內部討論' },
+          { id: 'xl006', category: '人名與專案團隊', term: 'Jonathan', translation: 'Jonathan（SKAN 代理商代表｜外部：暢鴻（SKAN））', note: '「Scan 原廠代表」；負責向 SKAN 總部確認設計與資料' },
+          { id: 'xl007', category: '人名與專案團隊', term: 'YK（Goh Yong Keng）', translation: 'YK（Goh Yong Keng）（外部工程技術顧問｜外部：顧問）', note: '以英文發言；常提到自己在新加坡裝過約 20 台 PTS；常說「engineering control」「Tri-clamp」' },
+          { id: 'xl008', category: '人名與專案團隊', term: 'Martin', translation: 'Martin（DEC（德國）工程師｜外部：DEC）', note: '原廠技術聯絡窗口，通常只被提及，不在會議中' },
+          { id: 'xl009', category: '人名與專案團隊', term: 'Dr. Wu / 吳博', translation: '吳博士（祥翊製藥 CEO）', note: '吳博士常見稱呼' },
+          { id: 'xl010', category: '人名與專案團隊', term: 'FC Kuo / 郭豐榤 / 郭經理 / 郭sir', translation: 'FC（郭豐榤，工程處經理 EN）', note: 'FC 常見稱呼' },
+          { id: 'xl011', category: '人名與專案團隊', term: 'Goh Yong Keng', translation: 'YK（Goh Yong Keng，外部工程技術顧問）', note: '英文發言，PTS 與 Tri-clamp 顧問' },
+          { id: 'xl012', category: '人名與專案團隊', term: '祥翊製藥', translation: '祥翊製藥（公司名稱）', note: '會議主體公司' },
+          { id: 'xl013', category: '人名與專案團隊', term: 'Baxter', translation: 'Baxter（新產線建廠專案）', note: 'Terry Wang 負責之建廠專案' },
+          { id: 'xl014', category: '人名與專案團隊', term: '暢鴻', translation: '暢鴻（SKAN 台灣代理商）', note: 'Jonathan 所屬單位' },
 
-          // 異常與變更管制
-          { id: 'pf21', category: '異常與變更管制', term: 'CAPA', translation: '矯正與預防措施 (CAPA)', note: 'Corrective and Preventive Action' },
-          { id: 'pf22', category: '異常與變更管制', term: 'Deviation', translation: '偏差／偏離事件', note: '偏離核准程序或規格之異常紀錄' },
-          { id: 'pf23', category: '異常與變更管制', term: 'OOS', translation: '檢驗結果超標 (OOS)', note: 'Out of Specification' },
-          { id: 'pf24', category: '異常與變更管制', term: 'OOT', translation: '檢驗結果超趨勢 (OOT)', note: 'Out of Trend' },
-          { id: 'pf25', category: '異常與變更管制', term: 'Change Control', translation: '變更管制', note: '設備、製程、原物料或文件變更審查' },
-          { id: 'pf26', category: '異常與變更管制', term: 'RCA', translation: '根本原因分析 (RCA)', note: 'Root Cause Analysis' },
-          { id: 'pf27', category: '異常與變更管制', term: 'Recall', translation: '產品回收', note: '藥品異常下架與召回作業' },
-          { id: 'pf28', category: '異常與變更管制', term: 'Quarantine', translation: '隔離／待驗區', note: '尚未檢驗放行前之物理或系統隔離狀態' },
+          // 部門代號
+          { id: 'xl015', category: '部門代號', term: 'PD', translation: '生產部 (PD)', note: '廠內部門代號' },
+          { id: 'xl016', category: '部門代號', term: 'TS', translation: '技轉部 (TS)', note: '廠內部門代號' },
+          { id: 'xl017', category: '部門代號', term: 'EN', translation: '工程部 (EN)', note: '廠內部門代號' },
+          { id: 'xl018', category: '部門代號', term: 'WH', translation: '倉庫／倉儲部 (WH)', note: '廠內部門代號' },
+          { id: 'xl019', category: '部門代號', term: 'BD', translation: '事業發展部 (BD)', note: '廠內部門代號' },
+          { id: 'xl020', category: '部門代號', term: 'QA', translation: '品保部 (QA)', note: '廠內部門代號' },
+          { id: 'xl021', category: '部門代號', term: 'QC', translation: '品管部 (QC)', note: '廠內部門代號' },
+          { id: 'xl022', category: '部門代號', term: 'IT', translation: '資訊部 (IT)', note: '廠內部門代號' },
+          { id: 'xl023', category: '部門代號', term: 'EHS', translation: '環安衛 (EHS)', note: '廠內部門代號' },
+          { id: 'xl024', category: '部門代號', term: 'RD', translation: '研發部 (RD)', note: '廠內部門代號' },
 
-          // 驗證與確效
-          { id: 'pf29', category: '驗證與確效', term: 'URS', translation: '使用者需求規格書 (URS)', note: 'User Requirement Specification' },
-          { id: 'pf30', category: '驗證與確效', term: 'DQ', translation: '設計驗證 (DQ)', note: 'Design Qualification' },
-          { id: 'pf31', category: '驗證與確效', term: 'FAT', translation: '出廠驗收測試 (FAT)', note: 'Factory Acceptance Testing 供應商端測試' },
-          { id: 'pf32', category: '驗證與確效', term: 'SAT', translation: '現場驗收測試 (SAT)', note: 'Site Acceptance Testing 藥廠現場測試' },
-          { id: 'pf33', category: '驗證與確效', term: 'IQ', translation: '安裝驗證 (IQ)', note: 'Installation Qualification' },
-          { id: 'pf34', category: '驗證與確效', term: 'OQ', translation: '操作驗證 (OQ)', note: 'Operational Qualification' },
-          { id: 'pf35', category: '驗證與確效', term: 'PQ', translation: '效能驗證 (PQ)', note: 'Performance Qualification' },
-          { id: 'pf36', category: '驗證與確效', term: 'PPQ', translation: '製程效能確效 (PPQ)', note: 'Process Performance Qualification 商業量產確效' },
-          { id: 'pf37', category: '驗證與確效', term: 'CPV', translation: '持續製程查證 (CPV)', note: 'Continued Process Verification' },
-          { id: 'pf38', category: '驗證與確效', term: 'CSV', translation: '電腦化系統確效 (CSV)', note: 'Computer System Validation' },
-          { id: 'pf39', category: '驗證與確效', term: 'Cleaning Validation', translation: '清潔確效', note: '確認設備清洗後殘留低於允收標準' },
-          { id: 'pf40', category: '驗證與確效', term: 'Media Fill', translation: '培養基充填試驗／無菌製程模擬 (APS)', note: '驗證無菌充填線無菌保證能力' },
-          { id: 'pf41', category: '驗證與確效', term: 'CCIT', translation: '容器密閉完整性測試 (CCIT)', note: 'Container Closure Integrity Testing' },
+          // 設備與服務廠商
+          { id: 'xl025', category: '設備與服務廠商', term: 'SKAN（瑞士）', translation: 'SKAN（瑞士）（隔離器）', note: '易錯寫法：Scan、Scar、SCAT、SK、Scott、scan zero' },
+          { id: 'xl026', category: '設備與服務廠商', term: 'DEC Group', translation: 'DEC Group（PTS 粉體輸送、密閉系統）', note: '易錯寫法：Deck、Tank、DC、TEC、tag' },
+          { id: 'xl027', category: '設備與服務廠商', term: 'Sartorius', translation: 'Sartorius（單次使用系統、過濾）', note: '易錯寫法：Sarius、Sartorious' },
+          { id: 'xl028', category: '設備與服務廠商', term: 'Getinge / Fedegari / Steris', translation: 'Getinge / Fedegari / Steris（滅菌釜、VHP）', note: '' },
+          { id: 'xl029', category: '設備與服務廠商', term: 'Syntegon (Bosch) / Groninger / Bausch+Ströbel', translation: 'Syntegon (Bosch) / Groninger / Bausch+Ströbel（充填線）', note: '' },
+          { id: 'xl030', category: '設備與服務廠商', term: 'GEA / Glatt / Fette / Korsch', translation: 'GEA / Glatt / Fette / Korsch（OSD 造粒、打錠）', note: '' },
+          { id: 'xl031', category: '設備與服務廠商', term: 'Pall / Merck Millipore', translation: 'Pall / Merck Millipore（過濾器）', note: '' },
+          { id: 'xl032', category: '設備與服務廠商', term: 'TSI', translation: 'TSI（微粒計數器）', note: '' },
+          { id: 'xl033', category: '設備與服務廠商', term: 'Comber / FD1301 / FD1401', translation: 'Comber 過濾乾燥機（廠內 FD1301、FD1401）', note: '易錯寫法：combo dryer、comb dryer' },
 
-          // 生產製造與批次
-          { id: 'pf42', category: '生產製造與批次', term: 'API', translation: '原料藥／有效藥用成分 (API)', note: 'Active Pharmaceutical Ingredient' },
-          { id: 'pf43', category: '生產製造與批次', term: 'Excipient', translation: '賦形劑', note: '製劑中非活性成分輔料' },
-          { id: 'pf44', category: '生產製造與批次', term: 'SOP', translation: '標準作業程序 (SOP)', note: 'Standard Operating Procedure' },
-          { id: 'pf45', category: '生產製造與批次', term: 'BMR', translation: '批次製造紀錄 (BMR)', note: 'Batch Manufacturing Record' },
-          { id: 'pf46', category: '生產製造與批次', term: 'eBMR', translation: '電子批次製造紀錄 (eBMR)', note: 'Electronic Batch Manufacturing Record' },
-          { id: 'pf47', category: '生產製造與批次', term: 'BPR', translation: '批次包裝紀錄 (BPR)', note: 'Batch Packaging Record' },
-          { id: 'pf48', category: '生產製造與批次', term: 'MBR', translation: '主製造紀錄 (MBR)', note: 'Master Batch Record' },
-          { id: 'pf49', category: '生產製造與批次', term: 'IPC', translation: '製程中管制 (IPC)', note: 'In-Process Control 線上抽驗控制' },
-          { id: 'pf50', category: '生產製造與批次', term: 'Line Clearance', translation: '清場作業', note: '換批生產前清除前批物料與標籤防混批' },
-          { id: 'pf51', category: '生產製造與批次', term: 'Batch Release', translation: '批次放行', note: '品保審核批次紀錄與檢驗結果後核准出貨' },
-          { id: 'pf52', category: '生產製造與批次', term: 'Reconciliation', translation: '物料平衡／收率核對', note: '理論量與實際投入／產出量核對' },
-          { id: 'pf53', category: '生產製造與批次', term: 'Yield', translation: '收率／良率', note: '批次產出與理論產量比率' },
-          { id: 'pf54', category: '生產製造與批次', term: 'MES', translation: '製造執行系統 (MES)', note: 'Manufacturing Execution System' },
-          { id: 'pf55', category: '生產製造與批次', term: 'CDMO', translation: '委託開發暨製造服務商 (CDMO)', note: 'Contract Development and Manufacturing Organization' },
-          { id: 'pf56', category: '生產製造與批次', term: 'CMC', translation: '化學、製造與管制 (CMC)', note: 'Chemistry, Manufacturing, and Controls' },
-          { id: 'pf57', category: '生產製造與批次', term: 'Bulk Product', translation: '散裝半成品', note: '已完成製程但尚未最終包裝之產品' },
-          { id: 'pf58', category: '生產製造與批次', term: 'Finished Product', translation: '成品', note: '完成製造與最終包裝之藥品' },
-          { id: 'pf59', category: '生產製造與批次', term: 'Granulation', translation: '造粒', note: '固體製劑濕式／乾式造粒製程' },
-          { id: 'pf60', category: '生產製造與批次', term: 'Compression', translation: '打錠／壓片', note: '錠劑壓製成型工序' },
-          { id: 'pf61', category: '生產製造與批次', term: 'Coating', translation: '膜衣／包衣', note: '錠劑膜衣或腸溶衣塗佈工序' },
-          { id: 'pf62', category: '生產製造與批次', term: 'Lyophilization', translation: '冷凍乾燥 (凍乾)', note: '無菌注射劑凍乾製程' },
-          { id: 'pf63', category: '生產製造與批次', term: 'Fill-Finish', translation: '無菌充填與封裝', note: '針劑／生物藥無菌分裝壓蓋製程' },
+          // 法規、主管機關與查核
+          { id: 'xl034', category: '法規、主管機關與查核', term: 'GMP / cGMP', translation: '優良製造規範／現行優良製造規範', note: '易錯寫法：GNP、CGNP' },
+          { id: 'xl035', category: '法規、主管機關與查核', term: 'PIC/S GMP', translation: '國際醫藥品稽查協約組織 GMP', note: '易錯寫法：PICS、pick s' },
+          { id: 'xl036', category: '法規、主管機關與查核', term: 'TFDA / FDA / EMA / PMDA / MHRA', translation: '台灣食藥署／美國 FDA／歐盟藥品管理局／日本 PMDA／英國 MHRA', note: '' },
+          { id: 'xl037', category: '法規、主管機關與查核', term: 'ICH Q7 / Q8 / Q9 / Q10', translation: 'ICH 原料藥 GMP／製劑開發／品質風險管理／製藥品質系統', note: '易錯寫法：IHC、Q seven' },
+          { id: 'xl038', category: '法規、主管機關與查核', term: 'EU GMP Annex 1', translation: '附則 1 無菌藥品製造', note: '易錯寫法：LS1、Annex one、an X1' },
+          { id: 'xl039', category: '法規、主管機關與查核', term: 'Annex 11 / Annex 15', translation: '附則 11 電腦化系統／附則 15 驗證與確效', note: '' },
+          { id: 'xl040', category: '法規、主管機關與查核', term: '21 CFR Part 11 / 210 / 211', translation: '美國聯邦法規第 11 部（電子紀錄電子簽章）／210、211（藥品 cGMP）', note: '易錯寫法：part eleven' },
+          { id: 'xl041', category: '法規、主管機關與查核', term: 'Form 483 / Warning Letter (WL)', translation: 'FDA 483 缺失表／警告信', note: '易錯寫法：4 8 3' },
+          { id: 'xl042', category: '法規、主管機關與查核', term: 'OAI / VAI / NAI', translation: '官方行動指示／自願行動指示／無需行動（FDA 查核分類）', note: '易錯寫法：OI、VI' },
+          { id: 'xl043', category: '法規、主管機關與查核', term: 'PAI', translation: '上市前查核', note: '' },
+          { id: 'xl044', category: '法規、主管機關與查核', term: 'Observation', translation: '查核缺失／觀察項', note: '' },
+          { id: 'xl045', category: '法規、主管機關與查核', term: 'DMF / CEP / ASMF', translation: '藥物主檔案／歐洲藥典適用性證書／原料藥主檔案', note: '易錯寫法：DNF' },
+          { id: 'xl046', category: '法規、主管機關與查核', term: 'NDA / ANDA / CTD / CMC', translation: '新藥申請／學名藥申請／通用技術文件／化學製造管制', note: '' },
+          { id: 'xl047', category: '法規、主管機關與查核', term: 'USP / EP / JP', translation: '美國／歐洲／日本藥典', note: '' },
 
-          // 廠務與潔淨室
-          { id: 'pf64', category: '廠務與潔淨室', term: 'HVAC', translation: '暖通空調系統 (HVAC)', note: '潔淨室溫濕度、換氣次數與壓差控制' },
-          { id: 'pf65', category: '廠務與潔淨室', term: 'HEPA', translation: '高效微粒空氣過濾網 (HEPA)', note: '潔淨室末端高效濾網與 PAO 洩漏測試' },
-          { id: 'pf66', category: '廠務與潔淨室', term: 'WFI', translation: '注射用水 (WFI)', note: 'Water for Injection 最高等級製藥用水' },
-          { id: 'pf67', category: '廠務與潔淨室', term: 'PW', translation: '純化水 (PW)', note: 'Purified Water 製程與清洗用水' },
-          { id: 'pf68', category: '廠務與潔淨室', term: 'Clean Steam', translation: '潔淨蒸汽／純蒸汽', note: '用於設備與滅菌釜之無熱原蒸汽' },
-          { id: 'pf69', category: '廠務與潔淨室', term: 'CIP', translation: '原位清洗 (CIP)', note: 'Clean-in-Place 不拆機自動循環清洗' },
-          { id: 'pf70', category: '廠務與潔淨室', term: 'SIP', translation: '原位滅菌 (SIP)', note: 'Sterilize-in-Place 不拆機純蒸汽滅菌' },
-          { id: 'pf71', category: '廠務與潔淨室', term: 'RABS', translation: '限制進出隔離系統 (RABS)', note: 'Restricted Access Barrier System' },
-          { id: 'pf72', category: '廠務與潔淨室', term: 'Isolator', translation: '無菌隔離器', note: '全密閉正壓／負壓無菌操作隔離艙' },
-          { id: 'pf73', category: '廠務與潔淨室', term: 'VHP', translation: '汽化過氧化氫滅菌 (VHP)', note: 'Vaporized Hydrogen Peroxide 空間去汙滅菌' },
-          { id: 'pf74', category: '廠務與潔淨室', term: 'Airlock', translation: '氣閘室', note: '人員更衣室 (PAL) 與物料緩衝室 (MAL)' },
-          { id: 'pf75', category: '廠務與潔淨室', term: 'Pressure Cascade', translation: '壓差梯度', note: '潔淨區相鄰房間之正負壓差控制' },
-          { id: 'pf76', category: '廠務與潔淨室', term: 'EM', translation: '環境監測 (EM)', note: 'Environmental Monitoring 微粒與落菌監測' },
-          { id: 'pf77', category: '廠務與潔淨室', term: 'Autoclave', translation: '高壓蒸汽滅菌釜', note: '濕熱滅菌設備' },
-          { id: 'pf78', category: '廠務與潔淨室', term: 'Calibration', translation: '儀器校正', note: '量測儀表定期校正與追溯' },
+          // 品質系統（QA）
+          { id: 'xl048', category: '品質系統（QA）', term: 'PQS / QMS', translation: '製藥品質系統／品質管理系統', note: '' },
+          { id: 'xl049', category: '品質系統（QA）', term: 'QA / QC / QU', translation: '品保／品管／品質單位', note: '' },
+          { id: 'xl050', category: '品質系統（QA）', term: 'SOP / WI / Form', translation: '標準作業程序／作業指導書／表單', note: '' },
+          { id: 'xl051', category: '品質系統（QA）', term: 'Deviation / Incident', translation: '偏差／異常事件', note: '易錯寫法：division' },
+          { id: 'xl052', category: '品質系統（QA）', term: 'CAPA', translation: '矯正預防措施', note: '易錯寫法：CAPPA、copper、卡帕' },
+          { id: 'xl053', category: '品質系統（QA）', term: 'Change Control (CC)', translation: '變更管制', note: '' },
+          { id: 'xl054', category: '品質系統（QA）', term: 'RCA / 5 Why / Fishbone', translation: '根本原因分析／五個為什麼／魚骨圖', note: '' },
+          { id: 'xl055', category: '品質系統（QA）', term: 'QRM / Risk Assessment (RA)', translation: '品質風險管理／風險評估', note: '' },
+          { id: 'xl056', category: '品質系統（QA）', term: 'FMEA / RPN', translation: '失效模式與效應分析／風險優先數', note: '易錯寫法：FMA' },
+          { id: 'xl057', category: '品質系統（QA）', term: 'APQR / PQR', translation: '年度產品品質檢討', note: '' },
+          { id: 'xl058', category: '品質系統（QA）', term: 'BMR / BPR / eBR', translation: '批次製造紀錄／批次包裝紀錄／電子批紀錄', note: '' },
+          { id: 'xl059', category: '品質系統（QA）', term: 'Batch Release / QP', translation: '批次放行／授權人員', note: '' },
+          { id: 'xl060', category: '品質系統（QA）', term: 'CCS', translation: '污染管制策略', note: '易錯寫法：CSS' },
+          { id: 'xl061', category: '品質系統（QA）', term: 'SMF / VMP', translation: '工廠基本資料／確效主計畫', note: '' },
+          { id: 'xl062', category: '品質系統（QA）', term: 'Self-inspection / Audit', translation: '自我查核／稽核', note: '' },
+          { id: 'xl063', category: '品質系統（QA）', term: 'Supplier Qualification / Quality Agreement', translation: '供應商資格認可／品質協議', note: '' },
+          { id: 'xl064', category: '品質系統（QA）', term: 'Complaint / Recall', translation: '客訴／回收', note: '' },
+          { id: 'xl065', category: '品質系統（QA）', term: 'Like-for-Like', translation: '同等性更換', note: '易錯寫法：like for light' },
 
-          // 品管檢驗室
-          { id: 'pf79', category: '品管檢驗室', term: 'CoA', translation: '檢驗成績書／分析證明書 (CoA)', note: 'Certificate of Analysis' },
-          { id: 'pf80', category: '品管檢驗室', term: 'LIMS', translation: '實驗室資訊管理系統 (LIMS)', note: 'Laboratory Information Management System' },
-          { id: 'pf81', category: '品管檢驗室', term: 'HPLC', translation: '高效液相層析儀 (HPLC)', note: '品管含量與不純物分析核心儀器' },
-          { id: 'pf82', category: '品管檢驗室', term: 'Bioburden', translation: '生物負荷量／微生物總數', note: '滅菌前產品或原料之活菌含量檢測' },
-          { id: 'pf83', category: '品管檢驗室', term: 'Endotoxin', translation: '細菌內毒素', note: 'LAL 鱟試劑熱原／內毒素檢測' },
-          { id: 'pf84', category: '品管檢驗室', term: 'Stability Study', translation: '安定性試驗', note: '長期與加速架儲期穩定性測試' },
-          { id: 'pf85', category: '品管檢驗室', term: 'Dissolution', translation: '溶離度試驗', note: '固體製劑藥物釋放速率檢驗' },
-          { id: 'pf86', category: '品管檢驗室', term: 'Assay', translation: '含量測定', note: '有效成分效價／含量定量分析' },
-          { id: 'pf87', category: '品管檢驗室', term: 'Reference Standard', translation: '標準品／對照品', note: '分析檢驗比對用一級／二級標準品' },
-          { id: 'pf88', category: '品管檢驗室', term: 'Retention Sample', translation: '留樣／保存樣品', note: '批次放行後依規定年限留存備查樣品' },
-          { id: 'pf89', category: '品管檢驗室', term: 'OEL', translation: '職業暴露限值 (OEL)', note: 'Occupational Exposure Limit 高活性藥廠防護指標' },
-          { id: 'pf90', category: '品管檢驗室', term: 'OEB', translation: '職業暴露分級 (OEB)', note: 'Occupational Exposure Band 高活性密閉防護等級' },
+          // 資料完整性與電腦化系統（QA／IT）
+          { id: 'xl066', category: '資料完整性與電腦化系統（QA／IT）', term: 'DI / ALCOA+', translation: '資料完整性', note: '易錯寫法：alcohol、Al Coa' },
+          { id: 'xl067', category: '資料完整性與電腦化系統（QA／IT）', term: 'Audit Trail (AT)', translation: '稽核軌跡', note: '易錯寫法：auto trail、audit trial' },
+          { id: 'xl068', category: '資料完整性與電腦化系統（QA／IT）', term: 'E-record / E-signature', translation: '電子紀錄／電子簽章', note: '' },
+          { id: 'xl069', category: '資料完整性與電腦化系統（QA／IT）', term: 'CSV / CSA', translation: '電腦化系統確效／電腦軟體保證', note: '易錯寫法：CSB' },
+          { id: 'xl070', category: '資料完整性與電腦化系統（QA／IT）', term: 'GAMP 5', translation: '電腦化系統風險分級指引', note: '易錯寫法：gamp five、GAP 5' },
+          { id: 'xl071', category: '資料完整性與電腦化系統（QA／IT）', term: 'LIMS / CDS / MES / ERP', translation: '實驗室資訊管理系統／層析數據系統／製造執行系統／企業資源規劃', note: '' },
+          { id: 'xl072', category: '資料完整性與電腦化系統（QA／IT）', term: 'PLC / SCADA / HMI / DCS', translation: '可程式控制器／監控與資料擷取系統／人機介面／分散式控制系統', note: '' },
+          { id: 'xl073', category: '資料完整性與電腦化系統（QA／IT）', term: 'BMS / EMS', translation: '建築管理系統／環境監測系統', note: '' },
+          { id: 'xl074', category: '資料完整性與電腦化系統（QA／IT）', term: 'Backup & Restore / Access Control', translation: '備份與還原／權限管理', note: '' },
+
+          // 確效與驗證（EN／QA／TS）
+          { id: 'xl075', category: '確效與驗證（EN／QA／TS）', term: 'URS / FS / DS / RTM', translation: '使用者需求規格／功能規格／設計規格／需求追溯矩陣', note: '易錯寫法：URL S' },
+          { id: 'xl076', category: '確效與驗證（EN／QA／TS）', term: 'DQ / IQ / OQ / PQ', translation: '設計／安裝／操作／性能驗證', note: '易錯寫法：IQOQ 連讀' },
+          { id: 'xl077', category: '確效與驗證（EN／QA／TS）', term: 'FAT / SAT', translation: '工廠驗收測試／現場驗收測試', note: '易錯寫法：fat、sat' },
+          { id: 'xl078', category: '確效與驗證（EN／QA／TS）', term: 'C&Q / CQV / Commissioning', translation: '試車與驗證／試車驗證確效／試車', note: '' },
+          { id: 'xl079', category: '確效與驗證（EN／QA／TS）', term: 'Qualification / Validation', translation: '驗證（設備）／確效（製程、方法、清潔）', note: '' },
+          { id: 'xl080', category: '確效與驗證（EN／QA／TS）', term: 'PV / PPQ / CPV', translation: '製程確效／製程性能驗證／持續製程確認', note: '' },
+          { id: 'xl081', category: '確效與驗證（EN／QA／TS）', term: 'Cleaning Validation / MACO / PDE', translation: '清潔確效／最大可允許殘留量／每日允許暴露量', note: '' },
+          { id: 'xl082', category: '確效與驗證（EN／QA／TS）', term: 'Method Validation / Transfer', translation: '分析方法確效／方法移轉', note: '' },
+          { id: 'xl083', category: '確效與驗證（EN／QA／TS）', term: 'Periodic Review / Requalification', translation: '定期再評估／再驗證', note: '' },
+          { id: 'xl084', category: '確效與驗證（EN／QA／TS）', term: 'Calibration', translation: '校正', note: '' },
+          { id: 'xl085', category: '確效與驗證（EN／QA／TS）', term: 'CPP / CQA / QbD / PAT', translation: '關鍵製程參數／關鍵品質屬性／品質源於設計／製程分析技術', note: '' },
+          { id: 'xl086', category: '確效與驗證（EN／QA／TS）', term: 'Tech Transfer / Scale-up', translation: '技術移轉／放大', note: '' },
+          { id: 'xl087', category: '確效與驗證（EN／QA／TS）', term: 'Engineering / Exhibit / Validation Batch', translation: '工程批／申報批／確效批', note: '' },
+
+          // 無菌製造與隔離器（注射劑、無菌原料藥）
+          { id: 'xl088', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Aseptic Processing', translation: '無菌操作製程', note: '易錯寫法：accepting、a septic' },
+          { id: 'xl089', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Terminal Sterilization', translation: '最終滅菌', note: '' },
+          { id: 'xl090', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Isolator', translation: '隔離器', note: '易錯寫法：isolated、accelerator' },
+          { id: 'xl091', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'RABS (oRABS / cRABS)', translation: '限制進出屏障系統（開放式／密閉式）', note: '易錯寫法：rabbs、RAPS' },
+          { id: 'xl092', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Grade A / B / C / D', translation: 'A／B／C／D 級區', note: '' },
+          { id: 'xl093', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'ISO 5 / 7 / 8 (ISO 14644)', translation: '潔淨度等級', note: '' },
+          { id: 'xl094', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'UDAF / LAF', translation: '單向氣流／層流', note: '' },
+          { id: 'xl095', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'First Air', translation: '第一道空氣（未受干擾的潔淨氣流）', note: '易錯寫法：fast air' },
+          { id: 'xl096', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Glove Port / Glove Box / Glove Integrity Test', translation: '手套孔／手套箱／手套完整性測試', note: '易錯寫法：club box、girl box' },
+          { id: 'xl097', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'RTP / Alpha-Beta Port / DPTE', translation: '快速傳遞口', note: '易錯寫法：alpha beta、DPT' },
+          { id: 'xl098', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'SBV', translation: '分離式蝶閥（密閉出料）', note: '易錯寫法：split butterfly' },
+          { id: 'xl099', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'VHP / H2O2 Decontamination', translation: '汽化過氧化氫除污', note: '易錯寫法：H2 O2' },
+          { id: 'xl100', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'BI / CI', translation: '生物指示劑／化學指示劑', note: '' },
+          { id: 'xl101', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'SAL / F0 / D value', translation: '無菌保證水準／F0 值／D 值', note: '易錯寫法：F zero' },
+          { id: 'xl102', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'APS / Media Fill', translation: '無菌製程模擬／培養基充填', note: '易錯寫法：media feel' },
+          { id: 'xl103', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Sterile Filtration (0.2 / 0.22 µm)', translation: '除菌過濾', note: '易錯寫法：point two micron' },
+          { id: 'xl104', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Filter Integrity Test (Bubble Point / Diffusion) / PUPSIT', translation: '濾膜完整性測試（起泡點／擴散流）／使用前滅菌後完整性測試', note: '' },
+          { id: 'xl105', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'CIP / SIP / WIP', translation: '原位清潔／原位滅菌／原位清洗', note: '易錯寫法：CIB、SIG' },
+          { id: 'xl106', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Aseptic Connection / Sterile Connector', translation: '無菌連接／無菌接頭', note: '' },
+          { id: 'xl107', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'SUS / Single-use', translation: '單次使用系統', note: '易錯寫法：single user' },
+          { id: 'xl108', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Autoclave (ACS)', translation: '高壓滅菌釜', note: '易錯寫法：auto crible、autoble' },
+          { id: 'xl109', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Depyrogenation Tunnel / Dry Heat', translation: '去熱原隧道烘箱／乾熱滅菌', note: '' },
+          { id: 'xl110', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Lyophilizer / Freeze Dryer', translation: '凍乾機', note: '' },
+          { id: 'xl111', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Filling / Stoppering / Capping / Crimping', translation: '充填／加塞／壓蓋／封蓋', note: '易錯寫法：feeding machine（應為 filling machine）' },
+          { id: 'xl112', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Vial / Ampoule / PFS / Stopper', translation: '小瓶／安瓿／預充式注射器／膠塞', note: '' },
+          { id: 'xl113', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'CCI / CCIT', translation: '容器密封完整性（測試）', note: '' },
+          { id: 'xl114', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Interventions (Inherent / Corrective)', translation: '介入（固有／矯正）', note: '' },
+          { id: 'xl115', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Endotoxin / Pyrogen / Bioburden', translation: '內毒素／熱原／生物負荷', note: '' },
+
+          // 原料藥製程與設備（API）
+          { id: 'xl116', category: '原料藥製程與設備（API）', term: 'API / Drug Substance', translation: '原料藥', note: '' },
+          { id: 'xl117', category: '原料藥製程與設備（API）', term: 'HPAPI / OEB / OEL', translation: '高活性原料藥／職業暴露分級／職業暴露限值', note: '易錯寫法：HPAIDI、HP API' },
+          { id: 'xl118', category: '原料藥製程與設備（API）', term: 'Starting Material / Intermediate', translation: '起始物料／中間體', note: '' },
+          { id: 'xl119', category: '原料藥製程與設備（API）', term: 'Reactor', translation: '反應釜', note: '' },
+          { id: 'xl120', category: '原料藥製程與設備（API）', term: 'Dissolver', translation: '溶解槽', note: '' },
+          { id: 'xl121', category: '原料藥製程與設備（API）', term: 'Crystallizer / Crystallization', translation: '結晶槽／結晶', note: '易錯寫法：crystalzer' },
+          { id: 'xl122', category: '原料藥製程與設備（API）', term: 'Anti-solvent', translation: '反溶劑', note: '' },
+          { id: 'xl123', category: '原料藥製程與設備（API）', term: 'Seeding', translation: '植晶', note: '易錯寫法：seating、setting' },
+          { id: 'xl124', category: '原料藥製程與設備（API）', term: 'Slurry / Wet Cake / Mother Liquor', translation: '漿料／濕濾餅／母液', note: '易錯寫法：mother liquid' },
+          { id: 'xl125', category: '原料藥製程與設備（API）', term: 'Centrifuge', translation: '離心機', note: '' },
+          { id: 'xl126', category: '原料藥製程與設備（API）', term: 'Filter Dryer / ANFD (Nutsche)', translation: '過濾乾燥機（攪拌式過濾乾燥機）；廠內 FD1301、FD1401 為 comber 廠牌', note: '易錯寫法：combo dryer、comb dryer、filter driver' },
+          { id: 'xl127', category: '原料藥製程與設備（API）', term: 'Agitator', translation: '攪拌槳', note: '' },
+          { id: 'xl128', category: '原料藥製程與設備（API）', term: 'Manhole', translation: '人孔', note: '易錯寫法：main hole' },
+          { id: 'xl129', category: '原料藥製程與設備（API）', term: 'Air Sweep', translation: '空氣吹掃出料', note: '' },
+          { id: 'xl130', category: '原料藥製程與設備（API）', term: 'Vacuum Dryer / Conical Dryer', translation: '真空乾燥機／錐形乾燥機', note: '' },
+          { id: 'xl131', category: '原料藥製程與設備（API）', term: 'Comill (Cone Mill)', translation: '錐形粉碎機', note: '易錯寫法：commil、whole mill、foil mill、comma' },
+          { id: 'xl132', category: '原料藥製程與設備（API）', term: 'Jet Mill / Micronization', translation: '氣流粉碎／微粉化', note: '' },
+          { id: 'xl133', category: '原料藥製程與設備（API）', term: 'Sieving', translation: '篩分', note: '' },
+          { id: 'xl134', category: '原料藥製程與設備（API）', term: 'PTS / MicroPTS', translation: '粉體輸送系統／自動取樣器（DEC）', note: '易錯寫法：BTS、PDS、M PTS' },
+          { id: 'xl135', category: '原料藥製程與設備（API）', term: '3D Bag / Liner', translation: '3D 袋／內襯袋', note: '易錯寫法：three tier bag' },
+          { id: 'xl136', category: '原料藥製程與設備（API）', term: 'Hopper', translation: '料斗', note: '易錯寫法：hog、hulker' },
+          { id: 'xl137', category: '原料藥製程與設備（API）', term: 'Condenser / Scrubber / Solvent Recovery', translation: '冷凝器／洗滌塔／溶劑回收', note: '' },
+          { id: 'xl138', category: '原料藥製程與設備（API）', term: 'LOD / KF / Residual Solvent', translation: '乾燥減重／卡式水分／殘留溶劑', note: '' },
+          { id: 'xl139', category: '原料藥製程與設備（API）', term: 'PSD / Polymorph', translation: '粒徑分佈／晶型', note: '' },
+          { id: 'xl140', category: '原料藥製程與設備（API）', term: 'Electrostatic', translation: '靜電特性', note: '' },
+
+          // 口服固體製劑（OSD）
+          { id: 'xl141', category: '口服固體製劑（OSD）', term: 'OSD / Drug Product', translation: '口服固體製劑／製劑', note: '' },
+          { id: 'xl142', category: '口服固體製劑（OSD）', term: 'Dispensing / Weighing', translation: '秤量配料', note: '' },
+          { id: 'xl143', category: '口服固體製劑（OSD）', term: 'HSG / Wet Granulation', translation: '高速混合濕式造粒', note: '' },
+          { id: 'xl144', category: '口服固體製劑（OSD）', term: 'FBD / FBG / Fluid Bed', translation: '流動床乾燥／流動床造粒', note: '' },
+          { id: 'xl145', category: '口服固體製劑（OSD）', term: 'Roller Compactor / Dry Granulation', translation: '滾壓機／乾式造粒', note: '' },
+          { id: 'xl146', category: '口服固體製劑（OSD）', term: 'Direct Compression', translation: '直接打錠', note: '' },
+          { id: 'xl147', category: '口服固體製劑（OSD）', term: 'Blender / Bin Blender / IBC', translation: '混合機／料桶混合機／中型散裝容器', note: '' },
+          { id: 'xl148', category: '口服固體製劑（OSD）', term: 'Tablet Press / Punches & Dies', translation: '打錠機／沖模', note: '' },
+          { id: 'xl149', category: '口服固體製劑（OSD）', term: 'Coating (Film / Sugar) / Coating Pan', translation: '包衣（膜衣／糖衣）／包衣鍋', note: '' },
+          { id: 'xl150', category: '口服固體製劑（OSD）', term: 'Encapsulation', translation: '膠囊充填', note: '' },
+          { id: 'xl151', category: '口服固體製劑（OSD）', term: 'Blister / Bottling', translation: '泡殼包裝／瓶裝', note: '' },
+          { id: 'xl152', category: '口服固體製劑（OSD）', term: 'BU / CU', translation: '混合均勻度／含量均一度', note: '' },
+          { id: 'xl153', category: '口服固體製劑（OSD）', term: 'Dissolution / Disintegration', translation: '溶離／崩散', note: '' },
+          { id: 'xl154', category: '口服固體製劑（OSD）', term: 'Hardness / Friability / Weight Variation', translation: '硬度／磨損度／重量差異', note: '' },
+          { id: 'xl155', category: '口服固體製劑（OSD）', term: 'IPC', translation: '製程中管制', note: '' },
+
+          // 品管實驗室（QC）
+          { id: 'xl156', category: '品管實驗室（QC）', term: 'Specification / CoA', translation: '規格／檢驗成績書', note: '' },
+          { id: 'xl157', category: '品管實驗室（QC）', term: 'OOS / OOT / OOE', translation: '超出規格／超出趨勢／超出預期', note: '易錯寫法：OS' },
+          { id: 'xl158', category: '品管實驗室（QC）', term: 'HPLC / UPLC / GC / UV / FTIR', translation: '高效液相層析／超高效液相層析／氣相層析／紫外光譜／紅外光譜', note: '易錯寫法：HPRC' },
+          { id: 'xl159', category: '品管實驗室（QC）', term: 'KF / TOC / Conductivity', translation: '卡式水分／總有機碳／導電度', note: '' },
+          { id: 'xl160', category: '品管實驗室（QC）', term: 'LAL / Endotoxin Test', translation: '內毒素檢測', note: '' },
+          { id: 'xl161', category: '品管實驗室（QC）', term: 'Sterility Test / Microbial Limit Test', translation: '無菌試驗／微生物限量試驗', note: '' },
+          { id: 'xl162', category: '品管實驗室（QC）', term: 'EM (Viable / Non-viable)', translation: '環境監測（活菌／微粒）', note: '' },
+          { id: 'xl163', category: '品管實驗室（QC）', term: 'Settle Plate / Contact Plate / Active Air Sampling', translation: '落菌盤／接觸盤／主動空氣採樣（浮游菌）', note: '' },
+          { id: 'xl164', category: '品管實驗室（QC）', term: 'CFU', translation: '菌落形成單位', note: '' },
+          { id: 'xl165', category: '品管實驗室（QC）', term: 'Alert Limit / Action Limit', translation: '警戒限值／行動限值', note: '' },
+          { id: 'xl166', category: '品管實驗室（QC）', term: 'Stability (Long-term / Accelerated)', translation: '安定性試驗（長期／加速）', note: '' },
+          { id: 'xl167', category: '品管實驗室（QC）', term: 'Retain Sample / Reference Standard', translation: '留樣／標準品', note: '' },
+          { id: 'xl168', category: '品管實驗室（QC）', term: 'SST', translation: '系統適用性測試', note: '' },
+
+          // 公用系統與廠務（EN）
+          { id: 'xl169', category: '公用系統與廠務（EN）', term: 'HVAC / AHU / FFU', translation: '空調系統／空調箱／風機濾網機組', note: '' },
+          { id: 'xl170', category: '公用系統與廠務（EN）', term: 'HEPA / ULPA / Filter Leak Test (PAO/DOP)', translation: '高效濾網／超高效濾網／濾網洩漏測試', note: '易錯寫法：PAU' },
+          { id: 'xl171', category: '公用系統與廠務（EN）', term: 'Differential Pressure / ACH', translation: '壓差／換氣次數', note: '' },
+          { id: 'xl172', category: '公用系統與廠務（EN）', term: 'Airflow Visualization (Smoke Study)', translation: '氣流型態（煙霧）測試', note: '' },
+          { id: 'xl173', category: '公用系統與廠務（EN）', term: 'PW / WFI / Pure Steam (Clean Steam)', translation: '純水／注射用水／純蒸汽', note: '易錯寫法：WIF' },
+          { id: 'xl174', category: '公用系統與廠務（EN）', term: 'RO / EDI / Distiller', translation: '逆滲透／連續電除鹽／蒸餾機', note: '' },
+          { id: 'xl175', category: '公用系統與廠務（EN）', term: 'Loop / POU / Sanitization', translation: '循環迴路／使用點／消毒（熱水、臭氧）', note: '' },
+          { id: 'xl176', category: '公用系統與廠務（EN）', term: 'CDA / N2 / Process Gas', translation: '潔淨壓縮空氣／氮氣／製程氣體', note: '易錯寫法：CBA、CDE、CAPI' },
+          { id: 'xl177', category: '公用系統與廠務（EN）', term: 'Plant Steam / Chiller / Cooling Tower / Boiler', translation: '工業蒸汽／冰水主機／冷卻水塔／鍋爐', note: '' },
+          { id: 'xl178', category: '公用系統與廠務（EN）', term: 'P&ID / PFD / GA Drawing / Layout', translation: '管線儀表圖／製程流程圖／總體配置圖／平面配置', note: '易錯寫法：PNID' },
+          { id: 'xl179', category: '公用系統與廠務（EN）', term: 'Tri-clamp / Gasket', translation: '卡箍快接／墊片', note: '易錯寫法：try clamp、try claim、tricks' },
+          { id: 'xl180', category: '公用系統與廠務（EN）', term: 'Diaphragm Valve / Butterfly Valve', translation: '隔膜閥／蝶閥', note: '' },
+          { id: 'xl181', category: '公用系統與廠務（EN）', term: '316L / Ra / Electropolish / Passivation', translation: '316L 不鏽鋼／表面粗糙度／電解拋光／鈍化', note: '' },
+          { id: 'xl182', category: '公用系統與廠務（EN）', term: 'Dead Leg / Slope / Drainability', translation: '死角／坡度／可排淨性', note: '' },
+          { id: 'xl183', category: '公用系統與廠務（EN）', term: 'Orbital Welding / Borescope', translation: '自動軌道焊接／內視鏡檢查', note: '' },
+          { id: 'xl184', category: '公用系統與廠務（EN）', term: 'Sanitary Piping', translation: '衛生級管路', note: '' },
+          { id: 'xl185', category: '公用系統與廠務（EN）', term: 'PM / CM / BOM / Spare Parts', translation: '預防保養／矯正維修／物料清單／備品', note: '' },
+          { id: 'xl186', category: '公用系統與廠務（EN）', term: 'Airlock / MAL / PAL', translation: '氣鎖室／物料氣鎖／人員氣鎖', note: '' },
+
+          // 倉儲（WH）與環安衛（EHS）
+          { id: 'xl187', category: '倉儲（WH）與環安衛（EHS）', term: 'Quarantine / Released / Rejected', translation: '待驗／合格放行／不合格', note: '' },
+          { id: 'xl188', category: '倉儲（WH）與環安衛（EHS）', term: 'FIFO / FEFO', translation: '先進先出／先到期先出', note: '' },
+          { id: 'xl189', category: '倉儲（WH）與環安衛（EHS）', term: 'Sampling Booth / Dispensing Booth', translation: '取樣罩／秤量罩', note: '' },
+          { id: 'xl190', category: '倉儲（WH）與環安衛（EHS）', term: 'Cold Chain / Temperature Mapping', translation: '冷鏈／溫度分佈測試', note: '' },
+          { id: 'xl191', category: '倉儲（WH）與環安衛（EHS）', term: 'GDP', translation: '優良運銷規範', note: '' },
+          { id: 'xl192', category: '倉儲（WH）與環安衛（EHS）', term: 'SDS / PPE', translation: '安全資料表／個人防護具', note: '易錯寫法：MSDS' },
+          { id: 'xl193', category: '倉儲（WH）與環安衛（EHS）', term: 'Containment', translation: '密閉防護', note: '' },
+          { id: 'xl194', category: '倉儲（WH）與環安衛（EHS）', term: 'ATEX / Explosion-proof / Ex Zone', translation: '防爆／防爆區劃分', note: '' },
+          { id: 'xl195', category: '倉儲（WH）與環安衛（EHS）', term: 'LEV / VOC', translation: '局部排氣／揮發性有機物', note: '' },
+          { id: 'xl196', category: '倉儲（WH）與環安衛（EHS）', term: 'Wastewater / Waste Solvent', translation: '廢水／廢溶劑', note: '' },
+
+          // 法規、主管機關與查核
+          { id: 'xl197', category: '法規、主管機關與查核', term: 'GLP', translation: '優良實驗室操作規範 (GLP)', note: 'Good Laboratory Practice' },
+
+          // 品質系統（QA）
+          { id: 'xl198', category: '品質系統（QA）', term: 'eQMS', translation: '電子品質管理系統 (eQMS)', note: 'Electronic QMS' },
+          { id: 'xl199', category: '品質系統（QA）', term: 'MBR / eBMR', translation: '主製造紀錄／電子批次製造紀錄', note: 'Master / Electronic Batch Manufacturing Record' },
+
+          // 原料藥製程與設備（API）
+          { id: 'xl200', category: '原料藥製程與設備（API）', term: 'Excipient', translation: '賦形劑', note: '製劑中非活性成分輔料' },
+
+          // 口服固體製劑（OSD）
+          { id: 'xl201', category: '口服固體製劑（OSD）', term: 'Line Clearance', translation: '清場作業', note: '換批生產前清除前批物料與標籤防混批' },
+          { id: 'xl202', category: '口服固體製劑（OSD）', term: 'Reconciliation / Yield', translation: '物料平衡／收率核對', note: '理論量與實際投入／產出量核對' },
+          { id: 'xl203', category: '口服固體製劑（OSD）', term: 'Bulk Product / Finished Product', translation: '散裝半成品／成品', note: '' },
+
+          // 無菌製造與隔離器（注射劑、無菌原料藥）
+          { id: 'xl204', category: '無菌製造與隔離器（注射劑、無菌原料藥）', term: 'Fill-Finish', translation: '無菌充填與封裝', note: '針劑／生物藥無菌分裝壓蓋製程' },
+
+          // 公用系統與廠務（EN）
+          { id: 'xl205', category: '公用系統與廠務（EN）', term: 'Pressure Cascade', translation: '壓差梯度', note: '潔淨區相鄰房間之正負壓差控制' },
+
+          // 品管實驗室（QC）
+          { id: 'xl206', category: '品管實驗室（QC）', term: 'Assay', translation: '含量測定', note: '有效成分效價／含量定量分析' },
+
+          // 商務與合規
+          { id: 'xl207', category: '商務與合規', term: 'CDMO', translation: '委託開發暨製造服務商 (CDMO)', note: 'Contract Development and Manufacturing Organization' },
         ];
 
         const BUSINESS_GLOSSARY = [
@@ -938,6 +1085,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           liveAudioOutput: false,
           cfgVersion: 3,
           pharmaGlossaryMergedV1: true,
+          pharmaGlossaryMergedV2: true,
         });
 
         // Capture any legacy plaintext keys once for silent migration to AES-256-GCM vault, then strip from cfg
@@ -1041,10 +1189,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.cfgVersion = 3;
           cfgNeedsSave = true;
         }
-        if (!state.cfg.pharmaGlossaryMergedV1) {
-          const { merged } = mergeGlossaryEntries(state.glossary, PHARMA_FACTORY_GLOSSARY);
+        if (!state.cfg.pharmaGlossaryMergedV2) {
+          // Keep user-added custom terms while upgrading built-in pharma list to the full Excel people/vendor/pharma glossary
+          const userCustom = state.glossary.filter((g) => g && g.id && !/^pf\d+$/.test(g.id) && !/^xl\d+$/.test(g.id) && !/^g[1-7]$/.test(g.id));
+          const { merged } = mergeGlossaryEntries(structuredClone(DEFAULT_GLOSSARY), userCustom);
           state.glossary = merged;
           state.cfg.pharmaGlossaryMergedV1 = true;
+          state.cfg.pharmaGlossaryMergedV2 = true;
           cfgNeedsSave = true;
         }
         if (cfgNeedsSave) {
@@ -2112,32 +2263,84 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         }
 
-        function highlightGlossaryHtml(text) {
-          const terms = [...state.glossary]
-            .filter((t) => t.term && t.term.trim())
-            .sort((a, b) => b.term.length - a.term.length);
-          if (!terms.length) return escHtml(text);
-
-          const termMap = new Map();
-          const patternParts = [];
-          for (const t of terms) {
-            const trimmed = t.term.trim();
-            const key = trimmed.toLowerCase();
-            if (termMap.has(key)) continue;
-            termMap.set(key, t);
-            const e = escRegex(trimmed);
-            patternParts.push(
-              /^[A-Za-z0-9]/.test(trimmed) && /[A-Za-z0-9]$/.test(trimmed) ? `\\b${e}\\b` : e
-            );
+        function extractAtomicGlossaryTokens(rawTerm) {
+          const clean = String(rawTerm || '').trim();
+          if (!clean) return [];
+          const out = [];
+          const parts = clean.split(/\s*[/／]\s*/);
+          for (const part of parts) {
+            const p = part.trim();
+            if (!p) continue;
+            // Add stripped base form (e.g. "SKAN（瑞士）" -> "SKAN", "Autoclave (ACS)" -> "Autoclave" + "ACS")
+            const base = p.replace(/[（(][^）)]*[）)]/g, '').trim();
+            if (base.length >= 2) out.push(base);
+            const parens = [...p.matchAll(/[（(]([^）)]+)[）)]/g)];
+            for (const m of parens) {
+              for (const sub of m[1].split(/\s*[/／、,]\s*/)) {
+                const s = sub.trim();
+                if (s.length >= 2 && s.length <= 28 && !/^應為/.test(s)) out.push(s);
+              }
+            }
           }
-          if (!patternParts.length) return escHtml(text);
+          return out;
+        }
+
+        function buildSttVocabList(maxCount = 250, asciiOnly = false) {
+          // Prioritize people, vendors, and high-misrecognition terms first so capped STT APIs always get the most critical terms
+          const prioritized = [...state.glossary].sort((a, b) => {
+            const rank = (g) => {
+              if (g.category === '人名與專案團隊') return 0;
+              if (g.category === '設備與服務廠商') return 1;
+              if (g.note && g.note.includes('易錯寫法')) return 2;
+              if (g.category === '自訂術語') return 1;
+              return 3;
+            };
+            return rank(a) - rank(b);
+          });
+          const seen = new Set();
+          const result = [];
+          for (const g of prioritized) {
+            for (const tok of extractAtomicGlossaryTokens(g.term)) {
+              if (asciiOnly && !/^[A-Za-z0-9\s\-/.+&]+$/.test(tok)) continue;
+              if (tok.length > 36) continue;
+              const k = tok.toLowerCase();
+              if (seen.has(k)) continue;
+              seen.add(k);
+              result.push(tok);
+              if (result.length >= maxCount) return result;
+            }
+          }
+          return result;
+        }
+
+        function highlightGlossaryHtml(text) {
+          const termMap = new Map();
+          const allTokens = [];
+          for (const t of state.glossary) {
+            if (!t.term || !t.term.trim()) continue;
+            for (const tok of extractAtomicGlossaryTokens(t.term)) {
+              // Skip ultra-short 2-letter generic tokens in highlight unless uppercase acronyms like QA/QC/EN/TS/PD/BI/CI/PW/RA/CC/DI/PV/IQ/OQ/PQ/DQ/EM/PM/CM/BU/CU/KF
+              const key = tok.toLowerCase();
+              if (tok.length < 2 || termMap.has(key)) continue;
+              termMap.set(key, t);
+              allTokens.push(tok);
+            }
+          }
+          if (!allTokens.length) return escHtml(text);
+          allTokens.sort((a, b) => b.length - a.length);
+
+          const patternParts = allTokens.map((tok) => {
+            const e = escRegex(tok);
+            return /^[A-Za-z0-9]/.test(tok) && /[A-Za-z0-9]$/.test(tok) ? `\\b${e}\\b` : e;
+          });
           const rx = new RegExp(`(${patternParts.join('|')})`, 'gi');
           return String(text || '')
             .split(rx)
             .map((part) => {
               const hit = termMap.get(part.toLowerCase());
               if (!hit) return escHtml(part);
-              return `<span class="px-1 rounded font-semibold bg-[var(--warning)]/20 text-[var(--foreground)] border-b border-[var(--warning)]" title="${escHtml(hit.term + ' → ' + hit.translation)}">${escHtml(part)}</span>`;
+              const tip = hit.term + ' → ' + hit.translation + (hit.note ? '｜' + hit.note : '');
+              return `<span class="px-1 rounded font-semibold bg-[var(--warning)]/20 text-[var(--foreground)] border-b border-[var(--warning)]" title="${escHtml(tip)}">${escHtml(part)}</span>`;
             })
             .join('');
         }
@@ -2146,7 +2349,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const valid = state.glossary.filter((g) => g.term.trim() && g.translation.trim());
           if (!valid.length) return '';
           return (
-            '專業術語表（請務必準確辨識並優先採用以下繁體中文譯名）：\n' +
+            '專業術語、人名與廠商表（請務必準確辨識、優先採用以下寫法與繁體中文譯名；若語音聽寫出現括號內「易錯寫法」，請自動還原校正為正確術語／人名／廠商名稱）：\n' +
             valid.map((g) => `- "${g.term}" -> "${g.translation}"${g.note ? `（${g.note}）` : ''}`).join('\n')
           );
         }
@@ -3181,10 +3384,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ws = new WebSocket(wsUrl);
 
             ws.onopen = () => {
-              const vocab = state.glossary
-                .map((g) => String(g.term || '').trim())
-                .filter(Boolean)
-                .slice(0, 300);
+              const vocab = buildSttVocabList(300, false);
               const transcriptionCfg = vocab.length ? { customVocabulary: vocab } : {};
               const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
               const serverSilenceMs = Math.max(450, Math.min(850, Math.round(pauseMs * 0.55)));
@@ -3972,10 +4172,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const hints = rawHints === 'auto'
                 ? []
                 : rawHints.split(',').map((s) => s.trim()).filter(Boolean);
-              const vocabTerms = state.glossary
-                .map((g) => String(g.term || '').trim())
-                .filter(Boolean)
-                .slice(0, 150);
+              const vocabTerms = buildSttVocabList(250, false);
 
               const startCfg = {
                 model: 'stt-rt-v6',
@@ -4321,11 +4518,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             params.set('utterance_end_ms', String(Math.max(1000, Math.min(3000, pauseMs))));
 
             if (useKeyterms) {
-              // Keep URL compact (< 2.5KB) and well within Nova-3's 500-token keyterm cap
-              const terms = state.glossary
-                .map((g) => String(g.term || '').trim())
-                .filter((t) => t && /^[A-Za-z0-9\s\-/.+]+$/.test(t) && t.length <= 36)
-                .slice(0, 45);
+              // Keep URL compact (< 2.5KB) and well within Nova-3's 500-token keyterm cap, prioritizing people, vendors & error-prone terms
+              const terms = buildSttVocabList(50, true);
               let approxChars = 0;
               for (const t of terms) {
                 if (approxChars + t.length > 1200) break;
