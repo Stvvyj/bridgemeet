@@ -83,6 +83,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="text-xs font-bold tracking-tight text-[var(--muted-foreground)] shrink-0">LingoSpan</span>
+                  <span class="hidden sm:inline text-xs text-[var(--muted-foreground)] opacity-70 shrink-0">· by FC Kuo</span>
                   <span id="engine-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] truncate">尚未填入 API Key</span>
                 </div>
                 <input id="meeting-title" type="text" value="" placeholder="未命名會議（開會後自動命名，或點此輸入）" aria-label="會議名稱" class="w-full bg-transparent text-sm font-semibold text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:bg-[var(--content)] rounded px-1 -ml-1 mt-0.5 truncate">
@@ -361,7 +362,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
               <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
                 <div class="font-semibold text-[var(--foreground)]">💊 藥廠 PIC/S GMP 術語表</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">內建 200+ 筆藥廠術語、專案人名與設備商清單（含易錯詞校正，可搜尋自訂），即時注入語音辨識與翻譯。</div>
+                <div class="text-[var(--muted-foreground)] leading-relaxed">內建 190+ 筆製藥工廠 PIC/S GMP 常用術語（含易錯詞校正，可折疊搜尋、隨時自訂），即時注入語音辨識與翻譯。</div>
               </div>
               <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
                 <div class="font-semibold text-[var(--foreground)]">📄 一鍵匯出原語言逐字稿</div>
@@ -482,6 +483,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           </div>
         </aside>
       </main>
+      <footer class="border-t border-[var(--card-border)] px-3 sm:px-5 py-2.5 text-xs text-[var(--muted-foreground)]">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <span>LingoSpan · 跨國會議即時聽寫與口譯</span>
+          <span>Created by <strong class="font-semibold text-[var(--foreground)]">FC Kuo</strong></span>
+        </div>
+      </footer>
     </div>
 <div id="settings-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
       <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
@@ -570,7 +577,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <option value="auto">60+ 語言全自動偵測</option>
               </select>
               <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
-                自動載入內建藥廠術語、人名與設備商清單；若同時填入 Gemini Key 會自動即時繁中翻譯。
+                自動載入內建藥廠專業術語清單；若同時填入 Gemini Key 會自動即時繁中翻譯。
               </p>
             </div>
             <div id="soniox-test-msg" class="hidden p-2 rounded-lg text-xs"></div>
@@ -740,8 +747,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
       (() => {
         // ---------- Default Data ----------
-        const PHARMA_FACTORY_GLOSSARY = [
+        // Internal silent recognition boost (people & equipment vendors): injected into STT & translation prompts only, NEVER shown in UI or exported
+        const INTERNAL_SILENT_GLOSSARY = [
 
+        ];
+
+        const PHARMA_FACTORY_GLOSSARY = [
           // 部門代號
           { id: 'xl015', category: '部門代號', term: 'PD', translation: '生產部 (PD)', note: '廠內部門代號' },
           { id: 'xl016', category: '部門代號', term: 'TS', translation: '技轉部 (TS)', note: '廠內部門代號' },
@@ -753,7 +764,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           { id: 'xl022', category: '部門代號', term: 'IT', translation: '資訊部 (IT)', note: '廠內部門代號' },
           { id: 'xl023', category: '部門代號', term: 'EHS', translation: '環安衛 (EHS)', note: '廠內部門代號' },
           { id: 'xl024', category: '部門代號', term: 'RD', translation: '研發部 (RD)', note: '廠內部門代號' },
-
 
           // 法規、主管機關與查核
           { id: 'xl034', category: '法規、主管機關與查核', term: 'GMP / cGMP', translation: '優良製造規範／現行優良製造規範', note: '易錯寫法：GNP、CGNP' },
@@ -858,7 +868,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           { id: 'xl123', category: '原料藥製程與設備（API）', term: 'Seeding', translation: '植晶', note: '易錯寫法：seating、setting' },
           { id: 'xl124', category: '原料藥製程與設備（API）', term: 'Slurry / Wet Cake / Mother Liquor', translation: '漿料／濕濾餅／母液', note: '易錯寫法：mother liquid' },
           { id: 'xl125', category: '原料藥製程與設備（API）', term: 'Centrifuge', translation: '離心機', note: '' },
-          { id: 'xl126', category: '原料藥製程與設備（API）', term: 'Filter Dryer / ANFD (Nutsche)', translation: '過濾乾燥機（攪拌式過濾乾燥機）', note: '易錯寫法：combo dryer、comb dryer、filter driver' },
+          { id: 'xl126', category: '原料藥製程與設備（API）', term: 'Filter Dryer / ANFD (Nutsche)', translation: '過濾乾燥機（攪拌式過濾乾燥機）', note: '易錯寫法：filter driver' },
           { id: 'xl127', category: '原料藥製程與設備（API）', term: 'Agitator', translation: '攪拌槳', note: '' },
           { id: 'xl128', category: '原料藥製程與設備（API）', term: 'Manhole', translation: '人孔', note: '易錯寫法：main hole' },
           { id: 'xl129', category: '原料藥製程與設備（API）', term: 'Air Sweep', translation: '空氣吹掃出料', note: '' },
@@ -1061,6 +1071,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           cfgVersion: 3,
           pharmaGlossaryMergedV1: true,
           pharmaGlossaryMergedV2: true,
+          pharmaGlossaryMergedV3: true,
         });
 
         // Capture any legacy plaintext keys once for silent migration to AES-256-GCM vault, then strip from cfg
@@ -1164,13 +1175,28 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.cfgVersion = 3;
           cfgNeedsSave = true;
         }
-        if (!state.cfg.pharmaGlossaryMergedV2) {
-          // Keep user-added custom terms while upgrading built-in pharma list to the full Excel people/vendor/pharma glossary
-          const userCustom = state.glossary.filter((g) => g && g.id && !/^pf\d+$/.test(g.id) && !/^xl\d+$/.test(g.id) && !/^g[1-7]$/.test(g.id));
+        function isHiddenInternalGlossaryEntry(g) {
+          if (!g || typeof g !== 'object') return false;
+          const cat = String(g.category || '').trim();
+          return cat === '人名與專案團隊' || cat === '設備與服務廠商' || /^in\d+$/.test(String(g.id || ''));
+        }
+
+        if (!state.cfg.pharmaGlossaryMergedV3) {
+          // Keep user-added custom terms while removing internal people/vendor items from visible glossary
+          const userCustom = state.glossary.filter(
+            (g) =>
+              g &&
+              g.id &&
+              !isHiddenInternalGlossaryEntry(g) &&
+              !/^pf\d+$/.test(g.id) &&
+              !/^xl\d+$/.test(g.id) &&
+              !/^g[1-7]$/.test(g.id)
+          );
           const { merged } = mergeGlossaryEntries(structuredClone(DEFAULT_GLOSSARY), userCustom);
           state.glossary = merged;
           state.cfg.pharmaGlossaryMergedV1 = true;
           state.cfg.pharmaGlossaryMergedV2 = true;
+          state.cfg.pharmaGlossaryMergedV3 = true;
           cfgNeedsSave = true;
         }
         if (cfgNeedsSave) {
@@ -1470,7 +1496,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                     : 'gemini-3.5-flash-lite';
                 }
               } else if (row.k === STORAGE_GLOSSARY && Array.isArray(row.v) && row.v.length) {
-                const { merged, added } = mergeGlossaryEntries(state.glossary, row.v);
+                const publicIdbRows = row.v.filter((g) => !isHiddenInternalGlossaryEntry(g));
+                const { merged, added } = mergeGlossaryEntries(state.glossary, publicIdbRows);
                 if (added > 0) {
                   state.glossary = merged;
                   changed = true;
@@ -2261,8 +2288,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function buildSttVocabList(maxCount = 250, asciiOnly = false) {
-          // Prioritize people, vendors, and high-misrecognition terms first so capped STT APIs always get the most critical terms
-          const prioritized = [...state.glossary].sort((a, b) => {
+          // Silently combine hidden internal people/vendors + visible glossary; prioritize people, vendors, and high-misrecognition terms first
+          const combined = [...INTERNAL_SILENT_GLOSSARY, ...state.glossary];
+          const prioritized = combined.sort((a, b) => {
             const rank = (g) => {
               if (g.category === '人名與專案團隊') return 0;
               if (g.category === '設備與服務廠商') return 1;
@@ -2292,9 +2320,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const termMap = new Map();
           const allTokens = [];
           for (const t of state.glossary) {
-            if (!t.term || !t.term.trim()) continue;
+            if (!t.term || !t.term.trim() || isHiddenInternalGlossaryEntry(t)) continue;
             for (const tok of extractAtomicGlossaryTokens(t.term)) {
-              // Skip ultra-short 2-letter generic tokens in highlight unless uppercase acronyms like QA/QC/EN/TS/PD/BI/CI/PW/RA/CC/DI/PV/IQ/OQ/PQ/DQ/EM/PM/CM/BU/CU/KF
               const key = tok.toLowerCase();
               if (tok.length < 2 || termMap.has(key)) continue;
               termMap.set(key, t);
@@ -2321,7 +2348,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function glossaryPromptBlock() {
-          const valid = state.glossary.filter((g) => g.term.trim() && g.translation.trim());
+          const valid = [...INTERNAL_SILENT_GLOSSARY, ...state.glossary].filter((g) => g.term && g.term.trim() && g.translation && g.translation.trim());
           if (!valid.length) return '';
           return (
             '專業術語、人名與廠商表（請務必準確辨識、優先採用以下寫法與繁體中文譯名；若語音聽寫出現括號內「易錯寫法」，請自動還原校正為正確術語／人名／廠商名稱）：\n' +
