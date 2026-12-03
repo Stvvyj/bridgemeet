@@ -228,6 +228,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button id="btn-rediarize-speakers" type="button" data-i18n="btnRediarize" data-i18n-title="btnRediarizeTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用完整錄音檔交由 Gemini AI 全域聲紋精準區分發言者 1／2／3">
                 🎙 AI 精準區分發言者
               </button>
+              <button id="btn-retranscribe-final" type="button" data-i18n="btnRetranscribeFinal" data-i18n-title="btnRetranscribeFinalTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用本機完整錄音檔透過 Soniox Async ($0.10/hr) 或 Gemini 整場零漏句重轉（語者分離更準、轉完立刻刪除雲端檔）">
+                ✨ 散會精轉正式版
+              </button>
               <button id="btn-catchup" type="button" data-i18n="btnCatchup" data-i18n-title="btnCatchupTip" class="px-2.5 py-1 rounded-lg bg-[var(--warning)]/20 text-[var(--warning)] border border-[var(--warning)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="快速摘要最近 3–5 分鐘討論重點，10 秒跟上目前進度">
                 ⚡ 分神速覽
               </button>
@@ -491,26 +494,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
               <div data-i18n="exportTxtHeading" class="text-xs font-semibold">匯出原語言逐字稿（依時間正序）</div>
-              <button id="btn-export-txt" type="button" data-i18n="btnExportTxt" class="w-full py-2.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+              <button id="btn-export-txt" type="button" data-i18n="btnExportTxt" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
                 ⬇ 匯出並複製原語言逐字稿 (.txt)
               </button>
-              <button id="btn-download-standalone" type="button" data-i18n="btnDownloadStandalone" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
-                一鍵複製正式版 index.html（貼上 GitHub Pages 立刻上線）
-              </button>
-              <p data-i18n="exportStandaloneHint" class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0">
-                點擊會自動複製完整單檔程式碼（內含防 2 小時休眠 Wake Lock、防當機自動存檔、筆電增強與 Gemini Live），並同步嘗試下載；貼上 GitHub 新檔案即可上線。
-              </p>
-
-              <div id="code-export-box" class="hidden space-y-2 pt-2 border-t border-[var(--card-border)]">
-                <div class="flex items-center justify-between gap-2">
-                  <span data-i18n="codeGenerated" class="text-xs font-semibold text-[var(--success)]">已產生正式版 index.html 程式碼</span>
-                  <button id="btn-recopy-standalone" type="button" data-i18n="btnRecopyCode" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">全選並複製</button>
-                </div>
-                <textarea id="standalone-code-area" readonly="" rows="5" class="w-full p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono text-xs text-[var(--muted-foreground)] focus:outline-none"></textarea>
-                <div data-i18n-html="codeNextStep" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                  下一步：打開 <a href="https://github.com/Stvvyj/lingospan/edit/main/index.html" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline">GitHub 編輯 index.html 頁面</a> → 按 <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+A</kbd> 全選刪除 → 按 <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+V</kbd> 貼上 → 點 <strong>Commit changes</strong>（等約 30 秒重新整理即可！）。
-                </div>
-              </div>
             </div>
           </div>
         </aside>
@@ -1353,11 +1339,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btnAudioRediarize: '🎙 用錄音檔 AI 精準區分發言者',
             exportTxtHeading: '匯出原語言逐字稿（依時間正序）',
             btnExportTxt: '⬇ 匯出並複製原語言逐字稿 (.txt)',
-            btnDownloadStandalone: '一鍵複製正式版 index.html（貼上 GitHub Pages 立刻上線）',
-            exportStandaloneHint: '點擊會自動複製完整單檔程式碼（內含防 2 小時休眠 Wake Lock、防當機自動存檔、筆電增強與 Gemini Live），並同步嘗試下載；貼上 GitHub 新檔案即可上線。',
-            codeGenerated: '已產生正式版 index.html 程式碼',
-            btnRecopyCode: '全選並複製',
-            codeNextStep: '下一步：打開 <a href="https://github.com/Stvvyj/lingospan/edit/main/index.html" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline">GitHub 編輯 index.html 頁面</a> → 按 <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+A</kbd> 全選刪除 → 按 <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+V</kbd> 貼上 → 點 <strong>Commit changes</strong>（等約 30 秒重新整理即可！）。',
             settingsTitle: '語音引擎與口譯設定',
             cfgGeminiKeyLabel: 'Google Gemini API Key（即時多模態音訊主力）',
             btnClearKeys: '🗑 清除本機金鑰',
@@ -1473,6 +1454,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             catchupOfflineNote: '（未填入 Gemini API Key，以下為本機最近發言快覽）',
             catchupError: '速覽生成失敗：{err}',
             catchupCopied: '已複製分神速覽重點到剪貼簿！',
+            btnRetranscribeFinal: '✨ 散會精轉正式版',
+            btnRetranscribeFinalTip: '使用本機完整錄音檔透過 Soniox Async ($0.10/hr) 或 Gemini 整場零漏句重轉（語者分離更準、轉完立刻刪除雲端檔）',
+            btnAudioRetranscribe: '✨ 散會整場精轉正式版（Soniox Async / Gemini・轉完即刪檔）',
+            retranscribeBusy: '整場精轉中...',
+            audioBackupRestored: '💾 已從本機 IndexedDB 自動還原完整錄音檔（{mb} MB），可直接回放或點「✨ 散會精轉正式版」零漏句重轉！',
           },
           en: {
             pageTitle: 'LingoSpan: Live AI Interpreter & Transcription',
@@ -1625,11 +1611,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btnAudioRediarize: '🎙 AI Diarize Speakers from Audio',
             exportTxtHeading: 'Export Chronological Transcript (Original Language)',
             btnExportTxt: '⬇ Export & Copy Transcript (.txt)',
-            btnDownloadStandalone: 'Copy Standalone index.html (Ready for GitHub Pages)',
-            exportStandaloneHint: 'Copies the complete self-contained HTML file (with Wake Lock, crash recovery, mic boost, and live engines) and triggers a download.',
-            codeGenerated: 'Standalone index.html generated',
-            btnRecopyCode: 'Select & Copy',
-            codeNextStep: 'Next: Open <a href="https://github.com/Stvvyj/lingospan/edit/main/index.html" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline">GitHub index.html editor</a> → press <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+A</kbd> → <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+V</kbd> → click <strong>Commit changes</strong>.',
             settingsTitle: 'Speech Engine & Interpreter Settings',
             cfgGeminiKeyLabel: 'Google Gemini API Key (Primary Multimodal Engine)',
             btnClearKeys: '🗑 Clear Local Keys',
@@ -1745,6 +1726,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             catchupOfflineNote: '(No Gemini API Key set — showing quick local recap of recent lines)',
             catchupError: 'Failed to generate catch-up brief: {err}',
             catchupCopied: 'Copied Catch Me Up brief to clipboard!',
+            btnRetranscribeFinal: '✨ Full Re-Transcribe',
+            btnRetranscribeFinalTip: 'Re-transcribe full local recording with Soniox Async ($0.10/hr) or Gemini for zero missed words & global speaker diarization (auto-deletes cloud file)',
+            btnAudioRetranscribe: '✨ Full Lossless Re-Transcribe (Soniox Async / Gemini · Auto-Delete Cloud)',
+            retranscribeBusy: 'Re-transcribing...',
+            audioBackupRestored: '💾 Restored full local recording ({mb} MB) from IndexedDB — ready to play or click "✨ Full Re-Transcribe"!',
           },
         };
 
@@ -1956,6 +1942,133 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error);
           });
+        }
+
+        // ---------- Crash-Safe IndexedDB Full-Audio Backup (Flushes every ~10s for Post-Meeting Lossless Re-Transcription) ----------
+        let pendingAudioBackupChunks = [];
+        let audioBackupMime = 'audio/webm';
+        let audioBackupWriteChain = Promise.resolve();
+        let lastAudioBackupFlushAt = 0;
+
+        function openAudioBackupDb() {
+          return new Promise((resolve, reject) => {
+            if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
+            const req = indexedDB.open('lingospan-audio-v1', 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('meta')) {
+                db.createObjectStore('meta', { keyPath: 'k' });
+              }
+              if (!db.objectStoreNames.contains('chunks')) {
+                db.createObjectStore('chunks', { autoIncrement: true });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        }
+
+        function clearAudioBackupDb() {
+          pendingAudioBackupChunks = [];
+          audioBackupWriteChain = audioBackupWriteChain.then(async () => {
+            try {
+              const db = await openAudioBackupDb();
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction(['meta', 'chunks'], 'readwrite');
+                tx.objectStore('meta').clear();
+                tx.objectStore('chunks').clear();
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+              });
+              db.close();
+            } catch {}
+          });
+          return audioBackupWriteChain;
+        }
+
+        function startAudioBackupSession(meetingId, mimeType) {
+          pendingAudioBackupChunks = [];
+          audioBackupMime = mimeType || 'audio/webm';
+          lastAudioBackupFlushAt = Date.now();
+          audioBackupWriteChain = audioBackupWriteChain.then(async () => {
+            try {
+              const db = await openAudioBackupDb();
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction(['meta', 'chunks'], 'readwrite');
+                tx.objectStore('chunks').clear();
+                tx.objectStore('meta').put({
+                  k: 'current',
+                  meetingId: meetingId || '',
+                  mimeType: audioBackupMime,
+                  startedAt: new Date().toISOString(),
+                });
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+              });
+              db.close();
+            } catch {}
+          });
+          return audioBackupWriteChain;
+        }
+
+        function flushPendingAudioBackup() {
+          if (!pendingAudioBackupChunks.length) return audioBackupWriteChain;
+          const batch = pendingAudioBackupChunks.splice(0, pendingAudioBackupChunks.length);
+          const mergedChunk = new Blob(batch, { type: audioBackupMime || 'audio/webm' });
+          lastAudioBackupFlushAt = Date.now();
+          audioBackupWriteChain = audioBackupWriteChain.then(async () => {
+            try {
+              const db = await openAudioBackupDb();
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction('chunks', 'readwrite');
+                tx.objectStore('chunks').add(mergedChunk);
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+              });
+              db.close();
+            } catch {}
+          });
+          return audioBackupWriteChain;
+        }
+
+        function queueAudioBackupChunk(chunkBlob) {
+          if (!chunkBlob || !chunkBlob.size) return;
+          pendingAudioBackupChunks.push(chunkBlob);
+          if (pendingAudioBackupChunks.length >= 10 || Date.now() - lastAudioBackupFlushAt >= 10000) {
+            void flushPendingAudioBackup();
+          }
+        }
+
+        async function loadAudioBackupSession() {
+          try {
+            await audioBackupWriteChain;
+            const db = await openAudioBackupDb();
+            const result = await new Promise((resolve, reject) => {
+              const tx = db.transaction(['meta', 'chunks'], 'readonly');
+              let meta = null;
+              let chunks = [];
+              const metaReq = tx.objectStore('meta').get('current');
+              const chunksReq = tx.objectStore('chunks').getAll();
+              metaReq.onsuccess = () => { meta = metaReq.result || null; };
+              chunksReq.onsuccess = () => { chunks = chunksReq.result || []; };
+              tx.oncomplete = () => resolve({ meta, chunks });
+              tx.onerror = () => reject(tx.error);
+            });
+            db.close();
+            if (!result.chunks || !result.chunks.length) return null;
+            const mimeType = result.meta?.mimeType || result.chunks[0]?.type || 'audio/webm';
+            const blob = new Blob(result.chunks, { type: mimeType });
+            if (!blob.size) return null;
+            return {
+              meetingId: result.meta?.meetingId || '',
+              mimeType,
+              startedAt: result.meta?.startedAt || '',
+              blob,
+              chunkCount: result.chunks.length,
+            };
+          } catch {
+            return null;
+          }
         }
 
         async function getIdbKey(k) {
@@ -5889,8 +6002,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             const mime = getAudioMime();
             mixedChunks = [];
+            void startAudioBackupSession(state.meeting.id, mime || 'audio/webm');
             mixedRecorder = new MediaRecorder(dest.stream, mime ? { mimeType: mime } : {});
-            mixedRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) mixedChunks.push(e.data); };
+            mixedRecorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) {
+                mixedChunks.push(e.data);
+                queueAudioBackupChunk(e.data);
+              }
+            };
             mixedRecorder.start(1000);
 
             // Real-time local acoustic speaker tracker (0 latency, 0 extra API cost)
@@ -6165,6 +6284,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             };
             try { mixedRecorder.stop(); } catch { resolve(null); }
           });
+          await flushPendingAudioBackup();
 
           mediaStreamMic?.getTracks().forEach((t) => t.stop());
           mediaStreamTab?.getTracks().forEach((t) => t.stop());
@@ -6240,7 +6360,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (remainingChunks > 0) {
             showNotice(`錄音已停止；背景仍有 ${remainingChunks} 段暫存語音正在自動補轉譯，請稍候幾秒勿關閉視窗（完成後會自動保存）。`);
           } else {
-            showNotice(blob ? '會議已結束並保存錄音檔！可點上方「🎙 AI 精準區分發言者」進行全場聲紋精準校對，或直接下載逐字稿。' : '會議已結束並保存逐字稿紀錄。');
+            showNotice(
+              blob
+                ? (isEn()
+                    ? 'Meeting ended & full recording saved locally! Click "✨ Full Re-Transcribe" for 100% lossless global-diarized transcript, or download .txt directly.'
+                    : '會議已結束並安全保存完整錄音檔！可點上方「✨ 散會精轉正式版」用 Soniox Async／Gemini 零漏句重轉（語者分離更準），或直接下載逐字稿。')
+                : (isEn() ? 'Meeting ended & transcript saved.' : '會議已結束並保存逐字稿紀錄。')
+            );
           }
         }
 
@@ -6536,9 +6662,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         function updateRediarizeButtonState() {
           const btn = $('btn-rediarize-speakers');
-          if (!btn) return;
-          const canRun = Boolean(state.audioBlob) && state.meeting.segments.length > 0 && !state.isRecording;
-          btn.classList.toggle('hidden', !canRun);
+          if (btn) {
+            const canRun = Boolean(state.audioBlob) && state.meeting.segments.length > 0 && !state.isRecording;
+            btn.classList.toggle('hidden', !canRun);
+          }
+          const retransBtn = $('btn-retranscribe-final');
+          if (retransBtn) {
+            const canRetrans = Boolean(state.audioBlob) && !state.isRecording;
+            retransBtn.classList.toggle('hidden', !canRetrans);
+          }
         }
 
         function openSpeakerModal(segId) {
@@ -6754,8 +6886,427 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (uploadedMeta?.name) {
               void deleteGeminiFileQuietly(uploadedMeta.name, apiKey);
             }
-            if (topBtn) { topBtn.disabled = false; topBtn.textContent = '🎙 AI 精準區分發言者'; }
-            if (sideBtn) { sideBtn.disabled = false; sideBtn.textContent = '🎙 用錄音檔 AI 精準區分發言者'; }
+            if (topBtn) { topBtn.disabled = false; topBtn.textContent = t('btnRediarize'); }
+            if (sideBtn) { sideBtn.disabled = false; sideBtn.textContent = t('btnAudioRediarize'); }
+            state.pendingJobs = Math.max(0, state.pendingJobs - 1);
+            updateProcessingUI();
+          }
+        }
+
+        // ---------- Post-Meeting Full Lossless Re-Transcription (Soniox Async stt-async-v6 $0.10/hr + Immediate Cloud Delete / Gemini Fallback) ----------
+        function assembleSonioxAsyncSegments(tokens) {
+          if (!Array.isArray(tokens) || !tokens.length) return [];
+          const out = [];
+          let curSpeakerId = '';
+          let curText = '';
+          let curStartMs = 0;
+          let prevEndMs = 0;
+
+          const flush = () => {
+            const clean = curText.replace(/\s+/g, ' ').trim();
+            if (clean) {
+              const sid = curSpeakerId || 'spk-1';
+              out.push({
+                id: 'async-' + Date.now() + '-' + out.length + '-' + Math.random().toString(36).slice(2, 5),
+                role: sid === 'spk-me' ? 'me' : 'client',
+                speakerId: sid,
+                label: getSpeakerDisplayName(sid),
+                original: clean,
+                translation: '',
+                timestampMs: Math.max(0, Math.round(curStartMs || 0)),
+              });
+            }
+            curText = '';
+            curStartMs = 0;
+          };
+
+          for (const tok of tokens) {
+            const piece = String(tok?.text || '');
+            if (!piece || piece === '<end>') continue;
+            const sid = mapNativeSpeakerId(tok.speaker, false);
+            const startMs = Number(tok.start_ms);
+            const endMs = Number(tok.end_ms);
+            const hasStart = Number.isFinite(startMs);
+            const gapMs = hasStart && prevEndMs > 0 ? startMs - prevEndMs : 0;
+
+            const speakerChanged = Boolean(curSpeakerId && sid !== curSpeakerId && curText.trim());
+            const longPause = Boolean(curText.trim() && gapMs > 1800);
+            const paragraphEnd = Boolean(curText.length >= 220 && /[.?!。？！]\s*$/.test(curText));
+
+            if (speakerChanged || longPause || paragraphEnd) {
+              flush();
+            }
+            if (!curText) {
+              curSpeakerId = sid;
+              curStartMs = hasStart ? startMs : prevEndMs;
+            }
+            curText += piece;
+            if (Number.isFinite(endMs) && endMs > 0) prevEndMs = endMs;
+            else if (hasStart && startMs > 0) prevEndMs = startMs;
+          }
+          flush();
+          return out;
+        }
+
+        async function deleteSonioxAsyncArtifactsQuietly(sonioxKey, transcriptionId, fileId) {
+          const headers = { Authorization: `Bearer ${sonioxKey}` };
+          const tasks = [];
+          if (transcriptionId) {
+            tasks.push(
+              fetch(`https://api.soniox.com/v1/transcriptions/${encodeURIComponent(transcriptionId)}`, {
+                method: 'DELETE',
+                headers,
+              }).catch(() => {})
+            );
+          }
+          if (fileId) {
+            tasks.push(
+              fetch(`https://api.soniox.com/v1/files/${encodeURIComponent(fileId)}`, {
+                method: 'DELETE',
+                headers,
+              }).catch(() => {})
+            );
+          }
+          if (tasks.length) await Promise.allSettled(tasks);
+        }
+
+        async function retranscribeFullAudioWithSonioxAsync(audioBlob, sonioxKey) {
+          const apiBase = 'https://api.soniox.com/v1';
+          const authHeader = { Authorization: `Bearer ${sonioxKey}` };
+          const mime = (audioBlob.type || 'audio/webm').split(';')[0].trim().toLowerCase();
+          const ext = mime.includes('mp4') ? 'm4a' : mime.includes('wav') ? 'wav' : mime.includes('mpeg') ? 'mp3' : mime.includes('ogg') ? 'ogg' : 'webm';
+          let fileId = '';
+          let jobId = '';
+
+          try {
+            setLongProgress(
+              true,
+              isEn()
+                ? `Step 1/3: Uploading full recording (${(audioBlob.size / 1024 / 1024).toFixed(1)} MB) to Soniox Async...`
+                : `步驟 1/3：正在上傳完整錄音檔（${(audioBlob.size / 1024 / 1024).toFixed(1)} MB）至 Soniox Async...`,
+              12
+            );
+            const fd = new FormData();
+            fd.append('file', audioBlob, `lingospan-full.${ext}`);
+            let upRes;
+            try {
+              upRes = await fetch(`${apiBase}/files`, { method: 'POST', headers: authHeader, body: fd });
+            } catch (netErr) {
+              const e = new Error('SONIOX_CORS_OR_NETWORK: ' + (netErr?.message || netErr));
+              e.isCorsOrNetwork = true;
+              throw e;
+            }
+            const upData = await upRes.json().catch(() => ({}));
+            if (!upRes.ok || !upData.id) {
+              throw new Error(upData?.message || upData?.error || `Soniox 檔案上傳失敗 (${upRes.status})`);
+            }
+            fileId = upData.id;
+            if (uploadAborted) throw new Error('USER_ABORTED');
+
+            setLongProgress(
+              true,
+              isEn() ? 'Step 2/3: Running Soniox stt-async-v6 global diarization & lossless ASR...' : '步驟 2/3：啟動 Soniox stt-async-v6 整場零漏句辨識與全域語者分離...',
+              28
+            );
+            const langRaw = String(state.cfg.sonioxLangHints || 'zh,en').trim();
+            const langHints = langRaw === 'auto' ? [] : langRaw.split(',').map((s) => s.trim()).filter(Boolean);
+            const vocabTerms = buildSttVocabList(300);
+
+            const createBody = {
+              model: 'stt-async-v6',
+              file_id: fileId,
+              enable_language_identification: true,
+              enable_speaker_diarization: true,
+              ...(langHints.length ? { language_hints: langHints } : {}),
+              context: {
+                general: [{ key: 'domain', value: 'Pharmaceutical GMP Manufacturing & Cross-Border Business Meeting' }],
+                ...(vocabTerms.length ? { terms: vocabTerms } : {}),
+              },
+            };
+
+            const jobRes = await fetch(`${apiBase}/transcriptions`, {
+              method: 'POST',
+              headers: { ...authHeader, 'Content-Type': 'application/json' },
+              body: JSON.stringify(createBody),
+            });
+            const jobData = await jobRes.json().catch(() => ({}));
+            if (!jobRes.ok || !jobData.id) {
+              throw new Error(jobData?.message || jobData?.error || `Soniox 建立轉錄工作失敗 (${jobRes.status})`);
+            }
+            jobId = jobData.id;
+
+            let pollCount = 0;
+            while (pollCount < 300) {
+              if (uploadAborted) throw new Error('USER_ABORTED');
+              await new Promise((r) => setTimeout(r, pollCount < 5 ? 1500 : 2500));
+              pollCount += 1;
+              const stRes = await fetch(`${apiBase}/transcriptions/${encodeURIComponent(jobId)}`, { headers: authHeader });
+              const stData = await stRes.json().catch(() => ({}));
+              if (!stRes.ok) {
+                throw new Error(stData?.message || `Soniox 狀態查詢失敗 (${stRes.status})`);
+              }
+              const pct = Math.min(72, 30 + pollCount * 3);
+              setLongProgress(
+                true,
+                isEn()
+                  ? `Step 2/3: Soniox Async processing full recording (${stData.status || 'running'} · ${pollCount * 2}s)...`
+                  : `步驟 2/3：Soniox Async 正在整場精轉中（狀態：${stData.status || 'processing'} · ${pollCount * 2} 秒）...`,
+                pct
+              );
+              if (stData.status === 'completed') break;
+              if (stData.status === 'error') {
+                throw new Error(stData.error_message || 'Soniox Async 轉錄失敗');
+              }
+            }
+
+            const trRes = await fetch(`${apiBase}/transcriptions/${encodeURIComponent(jobId)}/transcript`, { headers: authHeader });
+            const trData = await trRes.json().catch(() => ({}));
+            if (!trRes.ok || !Array.isArray(trData.tokens)) {
+              throw new Error(trData?.message || `Soniox 取得逐字稿失敗 (${trRes.status})`);
+            }
+            const segments = assembleSonioxAsyncSegments(trData.tokens);
+            return { segments, engineLabel: 'Soniox Async (stt-async-v6)', cloudDeleted: true };
+          } finally {
+            // Immediately delete both transcription job and audio file from Soniox servers (zero cloud retention!)
+            await deleteSonioxAsyncArtifactsQuietly(sonioxKey, jobId, fileId);
+          }
+        }
+
+        async function batchTranslateSegmentsWithGemini(segments, startPct = 74, endPct = 98) {
+          const geminiKey = String(state.cfg.geminiApiKey || '').replace(/\s+/g, '');
+          if (!geminiKey || !segments.length) return;
+          const needTrans = segments.filter((s) => !(state.cfg.direction === 'en-to-zh' && isPureChineseText(s.original)));
+          if (!needTrans.length) return;
+
+          const batchSize = 12;
+          const totalBatches = Math.ceil(needTrans.length / batchSize);
+          for (let b = 0; b < totalBatches; b++) {
+            if (uploadAborted) throw new Error('USER_ABORTED');
+            const chunk = needTrans.slice(b * batchSize, (b + 1) * batchSize);
+            const pct = Math.round(startPct + ((b + 1) / totalBatches) * (endPct - startPct));
+            setLongProgress(
+              true,
+              isEn()
+                ? `Step 3/3: Translating formal transcript (${b + 1}/${totalBatches})...`
+                : `步驟 3/3：正在將正式逐字稿翻譯為台灣繁體中文（第 ${b + 1}/${totalBatches} 批）...`,
+              pct
+            );
+            try {
+              const joined = chunk.map((s, idx) => `${idx + 1}. ${s.original}`).join('\n');
+              const raw = await callGeminiApi({
+                systemPrompt: [
+                  '你是跨國商務與製藥工廠會議專業口譯員。請逐條將以下編號發言直接翻譯為「台灣繁體中文」（嚴禁簡體字），嚴格回傳純 JSON：{"translations":["第1條繁中譯文","第2條繁中譯文",...]}，陣列長度必須與輸入條數完全一致。',
+                  directionRule(),
+                  glossaryPromptBlock(),
+                ].filter(Boolean).join('\n\n'),
+                userParts: [{ text: joined }],
+                jsonMode: true,
+                fastThinking: true,
+              });
+              const parsed = parseJsonSafe(raw);
+              const arr = Array.isArray(parsed?.translations) ? parsed.translations : [];
+              chunk.forEach((seg, idx) => {
+                const out = String(arr[idx] || '').trim();
+                if (out) seg.translation = out;
+              });
+            } catch {
+              // Keep verbatim original even if one translation batch fails
+            }
+          }
+        }
+
+        async function retranscribeFullAudioWithGeminiFallback(audioBlob, geminiKey) {
+          const mimeType = inferAudioMime(audioBlob);
+          const durationSec = await getAudioDurationSec(audioBlob);
+          const useFilesApi = audioBlob.size >= 12 * 1024 * 1024 || durationSec >= 480;
+          const collected = [];
+
+          if (!useFilesApi) {
+            setLongProgress(
+              true,
+              isEn()
+                ? `Re-transcribing full recording (${(audioBlob.size / 1024 / 1024).toFixed(1)} MB) via Gemini...`
+                : `正在透過 Gemini 整場零漏句重轉錄音檔（${(audioBlob.size / 1024 / 1024).toFixed(1)} MB）...`,
+              45
+            );
+            const res = await interpretAudioWithGemini(audioBlob, 'client');
+            if (res && res.isSpeech && Array.isArray(res.segments)) {
+              for (const seg of res.segments) {
+                if (!seg.original || seg.original.trim().length < 2) continue;
+                const norm = normalizeSpeakerFromHint(seg.speakerHint, 'client') || {
+                  speakerId: 'spk-1',
+                  label: getSpeakerDisplayName('spk-1', '發言者 1'),
+                  role: 'client',
+                };
+                collected.push({
+                  id: 'gasync-' + Date.now() + '-' + collected.length + '-' + Math.random().toString(36).slice(2, 5),
+                  role: norm.role,
+                  speakerId: norm.speakerId,
+                  label: norm.label,
+                  original: seg.original.trim(),
+                  translation: (seg.translation || '').trim(),
+                  timestampMs: parseTimestampToMs(seg.time, 0),
+                });
+              }
+            }
+            return { segments: collected, engineLabel: `Gemini (${state.cfg.geminiModel || 'gemini-3.5-flash-lite'})`, cloudDeleted: true };
+          }
+
+          let uploadedMeta = null;
+          try {
+            uploadedMeta = await uploadToGeminiFilesApi(audioBlob, mimeType, geminiKey);
+            if (uploadAborted) throw new Error('USER_ABORTED');
+            const sliceSec = 300;
+            const totalDuration = durationSec > 0 ? durationSec : sliceSec;
+            const totalWindows = Math.max(1, Math.ceil(totalDuration / sliceSec));
+            for (let i = 0; i < totalWindows; i++) {
+              if (uploadAborted) throw new Error('USER_ABORTED');
+              const startSec = i * sliceSec;
+              const endSec = Math.min(totalDuration, (i + 1) * sliceSec);
+              const basePct = 30 + (i / totalWindows) * 66;
+              setLongProgress(
+                true,
+                `Gemini 整場重轉：第 ${i + 1}/${totalWindows} 段（${fmtTime(startSec * 1000)}～${fmtTime(endSec * 1000)}）...`,
+                basePct
+              );
+              await streamTranscribeFileWindow({
+                fileUri: uploadedMeta.uri,
+                mimeType: uploadedMeta.mimeType || mimeType,
+                startSec,
+                endSec,
+                totalSec: totalDuration,
+                windowIdx: i + 1,
+                totalWindows,
+                apiKey: geminiKey,
+                onTick: (sec, sliceLines) => {
+                  setLongProgress(
+                    true,
+                    `Gemini 整場重轉：第 ${i + 1}/${totalWindows} 段（已解析 ${sliceLines} 句 · ${sec} 秒）`,
+                    Math.min(96, basePct + Math.min(4, sliceLines * 0.15))
+                  );
+                },
+                onSegment: (seg) => {
+                  const hint = (seg.speakerHint || '').trim();
+                  const isMe = /我方|you|host|me/i.test(hint);
+                  const norm = normalizeSpeakerFromHint(hint, isMe ? 'me' : 'client') || {
+                    speakerId: isMe ? 'spk-me' : 'spk-1',
+                    label: getSpeakerDisplayName(isMe ? 'spk-me' : 'spk-1', isMe ? '我方' : '發言者 1'),
+                    role: isMe ? 'me' : 'client',
+                  };
+                  collected.push({
+                    id: `gasync-${i}-${Date.now()}-${collected.length}`,
+                    role: norm.role,
+                    speakerId: norm.speakerId,
+                    label: norm.label,
+                    original: seg.original.trim(),
+                    translation: (seg.translation || '').trim(),
+                    timestampMs: parseTimestampToMs(seg.time, startSec * 1000),
+                  });
+                },
+              });
+            }
+            return { segments: collected, engineLabel: `Gemini Files API (${state.cfg.geminiModel || 'gemini-3.5-flash-lite'})`, cloudDeleted: true };
+          } finally {
+            if (uploadedMeta?.name) {
+              void deleteGeminiFileQuietly(uploadedMeta.name, geminiKey);
+            }
+          }
+        }
+
+        async function retranscribeFullMeetingFromLocalAudio() {
+          if (state.isRecording) {
+            showNotice(isEn() ? 'Please stop recording first before running full re-transcription.' : '請先按下「結束」停止錄音，再執行散會整場精轉。', true);
+            return;
+          }
+          let audioBlob = state.audioBlob;
+          if (!audioBlob) {
+            const restored = await loadAudioBackupSession();
+            if (restored?.blob) {
+              audioBlob = restored.blob;
+              state.audioBlob = audioBlob;
+              if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+              state.audioUrl = URL.createObjectURL(audioBlob);
+            }
+          }
+          if (!audioBlob) {
+            showNotice(isEn() ? 'No local recording found. Record a meeting or upload an audio file first.' : '目前沒有本機錄音檔可供整場精轉，請先完成錄音或上傳音檔。', true);
+            return;
+          }
+
+          const sonioxKey = String(state.cfg.sonioxApiKey || '').replace(/\s+/g, '');
+          const geminiKey = String(state.cfg.geminiApiKey || '').replace(/\s+/g, '');
+          if (!sonioxKey && !geminiKey) {
+            showNotice(isEn() ? 'Please enter a Soniox or Gemini API Key in Settings first.' : '請先於設定填入 Soniox API Key（推薦：$0.10/hr）或 Gemini API Key。', true);
+            openSettings();
+            return;
+          }
+
+          uploadAborted = false;
+          const topBtn = $('btn-retranscribe-final');
+          const sideBtn = $('btn-dl-retranscribe');
+          if (topBtn) { topBtn.disabled = true; topBtn.textContent = t('retranscribeBusy'); }
+          if (sideBtn) { sideBtn.disabled = true; sideBtn.textContent = t('retranscribeBusy'); }
+          state.pendingJobs += 1;
+          updateProcessingUI();
+
+          try {
+            let result = null;
+            if (sonioxKey) {
+              try {
+                result = await retranscribeFullAudioWithSonioxAsync(audioBlob, sonioxKey);
+                if (result.segments.length && geminiKey) {
+                  await batchTranslateSegmentsWithGemini(result.segments, 75, 98);
+                }
+              } catch (sonioxErr) {
+                if (sonioxErr?.message === 'USER_ABORTED') throw sonioxErr;
+                if (sonioxErr?.isCorsOrNetwork && geminiKey) {
+                  showNotice(
+                    isEn()
+                      ? 'Soniox REST blocked by browser CORS/network — seamlessly switching to Gemini full-audio re-transcription (auto-deletes cloud file)...'
+                      : '偵測到瀏覽器跨網域限制（CORS）或暫時無法連線 Soniox REST，已自動無縫切換為 Gemini 整場精轉（轉完同樣立即刪除雲端檔）...'
+                  );
+                  result = await retranscribeFullAudioWithGeminiFallback(audioBlob, geminiKey);
+                } else {
+                  throw sonioxErr;
+                }
+              }
+            } else {
+              result = await retranscribeFullAudioWithGeminiFallback(audioBlob, geminiKey);
+            }
+
+            if (!result || !result.segments.length) {
+              showNotice(isEn() ? 'No clear speech detected in the recording.' : '整場音檔中未偵測到清晰語音，已保留您原本的逐字稿。', true);
+              return;
+            }
+
+            // Replace meeting transcript with 100% lossless full-recording segments while preserving custom speakerNames
+            state.meeting.segments = result.segments;
+            state.meeting.summary = null;
+            state.filter = 'all';
+            state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, 10);
+            saveState();
+
+            const uniqueSpkCount = new Set(result.segments.map((s) => s.speakerId)).size;
+            setLongProgress(true, isEn() ? 'Full lossless transcript ready!' : '整場零漏句正式版完成！', 100);
+            renderFilterButtons();
+            renderTranscript();
+            renderSummary();
+            renderExportPanel();
+            setActiveTab('transcript');
+            showNotice(
+              isEn()
+                ? `✅ Full lossless re-transcription complete via ${result.engineLabel} (${result.segments.length} segments, ${uniqueSpkCount} speakers). Cloud audio & job deleted immediately!`
+                : `✅ 已透過 ${result.engineLabel} 完成整場零漏句正式版精轉（共 ${result.segments.length} 則發言、辨識出 ${uniqueSpkCount} 位講者），雲端音檔與轉錄紀錄已立即刪除！`
+            );
+            setTimeout(() => setLongProgress(false), 2500);
+          } catch (err) {
+            if (err?.message !== 'USER_ABORTED') {
+              showNotice((isEn() ? 'Full re-transcription failed: ' : '整場精轉失敗：') + (err?.message || err), true);
+            }
+            setLongProgress(false);
+          } finally {
+            if (topBtn) { topBtn.disabled = false; topBtn.textContent = t('btnRetranscribeFinal'); }
+            if (sideBtn) { sideBtn.disabled = false; sideBtn.textContent = t('btnAudioRetranscribe'); }
             state.pendingJobs = Math.max(0, state.pendingJobs - 1);
             updateProcessingUI();
           }
@@ -7107,6 +7658,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <button id="btn-dl-audio" type="button" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
                   ${escHtml(t('btnDownloadAudio', { mb: (state.audioBlob.size / 1024 / 1024).toFixed(2) }))}
                 </button>
+                <button id="btn-dl-retranscribe" type="button" class="w-full py-2 rounded-lg bg-[var(--secondary)] hover:border-[var(--primary)] border border-[var(--primary)] text-[var(--success)] text-xs font-semibold cursor-pointer">
+                  ${escHtml(t('btnAudioRetranscribe'))}
+                </button>
                 <button id="btn-dl-rediarize" type="button" class="w-full py-2 rounded-lg bg-[var(--secondary)] hover:border-[var(--primary)] border border-[var(--border)] text-[var(--foreground)] text-xs font-semibold cursor-pointer">
                   ${escHtml(t('btnAudioRediarize'))}
                 </button>
@@ -7114,6 +7668,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             $('btn-dl-audio').addEventListener('click', () => {
               downloadFile(state.audioBlob, `${sanitizeFilename(getEffectiveMeetingTitle())}.webm`);
             });
+            $('btn-dl-retranscribe').addEventListener('click', retranscribeFullMeetingFromLocalAudio);
             $('btn-dl-rediarize').addEventListener('click', reDiarizeMeetingWithAudio);
           } else {
             box.textContent = t('audioEmptyHint');
@@ -7476,6 +8031,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         $('btn-quick-download-transcript')?.addEventListener('click', downloadTranscriptOneClick);
         $('btn-rediarize-speakers')?.addEventListener('click', reDiarizeMeetingWithAudio);
+        $('btn-retranscribe-final')?.addEventListener('click', retranscribeFullMeetingFromLocalAudio);
 
         $('btn-close-speaker-modal')?.addEventListener('click', closeSpeakerModal);
         $('btn-cancel-speaker-modal')?.addEventListener('click', closeSpeakerModal);
@@ -8560,207 +9116,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         });
 
-        function buildStandaloneHtml() {
-          const appClone = $('app').cloneNode(true);
-          const modalClone = $('settings-modal').cloneNode(true);
-          const speakerModalClone = $('speaker-modal') ? $('speaker-modal').cloneNode(true) : null;
-          const newMeetingModalClone = $('new-meeting-modal') ? $('new-meeting-modal').cloneNode(true) : null;
-          const deleteHistoryModalClone = $('delete-history-modal') ? $('delete-history-modal').cloneNode(true) : null;
-          const catchupModalClone = $('catchup-modal') ? $('catchup-modal').cloneNode(true) : null;
-
-          // Sanitize transient UI & private session data so nothing leaks to a public GitHub repo
-          const sanitizeTree = (root) => {
-            ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'interim-card', 'glossary-body', 'btn-rediarize-speakers', 'empty-ready-pill', 'home-gemini-msg', 'gemini-unlock-card', 'unlock-vault-msg', 'home-key-passphrase', 'cfg-key-passphrase-wrap', 'soniox-test-msg', 'deepgram-test-msg'].forEach((id) =>
-              root.querySelector('#' + id)?.classList.add('hidden')
-            );
-            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list', 'home-gemini-msg', 'unlock-vault-msg', 'soniox-test-msg', 'deepgram-test-msg', 'delete-history-target-title', 'delete-history-target-meta', 'catchup-body'].forEach((id) => {
-              const el = root.querySelector('#' + id);
-              if (el) el.textContent = '';
-            });
-            root.querySelector('#empty-state')?.classList.remove('hidden');
-            root.querySelector('#gemini-setup-guide')?.classList.remove('hidden');
-            ['meeting-title', 'new-meeting-title-input', 'cfg-gemini-key', 'cfg-soniox-key', 'cfg-deepgram-key', 'home-gemini-key', 'home-key-passphrase', 'unlock-passphrase', 'cfg-key-passphrase', 'glossary-search', 'history-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
-            const histList = root.querySelector('#history-list');
-            if (histList) histList.textContent = '尚無歷史紀錄';
-            ['history-count', 'side-history-count', 'header-history-count', 'empty-history-count'].forEach((id) => {
-              const el = root.querySelector('#' + id);
-              if (el) el.textContent = '0';
-            });
-            const mHist = root.querySelector('#mobile-history-count');
-            if (mHist) mHist.textContent = '(0)';
-            const timerEl = root.querySelector('#timer-text');
-            if (timerEl) timerEl.textContent = '00:00';
-            const badgeEl = root.querySelector('#engine-badge');
-            if (badgeEl) badgeEl.textContent = '尚未填入 API Key';
-            const startLbl = root.querySelector('#btn-start-label');
-            if (startLbl) startLbl.textContent = '開始錄音';
-            const audioBox = root.querySelector('#audio-player-box');
-            if (audioBox) {
-              audioBox.textContent = '使用「麥克風收音」或「雙軌」結束錄音後，完整音檔會顯示於此供回放與下載。';
-            }
-          };
-
-          sanitizeTree(appClone);
-          sanitizeTree(modalClone);
-          modalClone.classList.add('hidden');
-          if (speakerModalClone) {
-            sanitizeTree(speakerModalClone);
-            speakerModalClone.classList.add('hidden');
-          }
-          if (newMeetingModalClone) {
-            sanitizeTree(newMeetingModalClone);
-            newMeetingModalClone.classList.add('hidden');
-          }
-          if (deleteHistoryModalClone) {
-            sanitizeTree(deleteHistoryModalClone);
-            deleteHistoryModalClone.classList.add('hidden');
-          }
-          if (catchupModalClone) {
-            sanitizeTree(catchupModalClone);
-            catchupModalClone.classList.add('hidden');
-          }
-
-          // Extract ONLY our own application script (zero preview-host shims or CSP meta tags)
-          const appScriptEl = $('lingospan-app-script');
-          const appScript = appScriptEl ? appScriptEl.textContent : '';
-
-          // Complete pre-compiled zero-CDN CSS (works 100% behind corporate firewalls & offline)
-          const standaloneCss = [
-            'html{color-scheme:dark;line-height:1.5;-webkit-text-size-adjust:100%}',
-            '*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:var(--border)}',
-            'html,body{height:100%;margin:0;padding:0}',
-            'body{--background:#101318;--content:#161a22;--card:#1a1f29;--sidebar:#151921;--card-border:rgba(255,255,255,0.10);--border:rgba(255,255,255,0.14);--foreground:#eef2f6;--muted-foreground:#9ca7b8;--placeholder:#6b7688;--primary:#2b8be6;--primary-foreground:#ffffff;--secondary:#242b38;--secondary-foreground:#e2e8f0;--link:#5cb3ff;--success:#2ec27e;--warning:#e5a93c;--error:#e05a47;--chart-1:#4da3ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background-color:var(--background);color:var(--foreground)}',
-            'button,input,select,textarea{font-family:inherit;font-size:inherit;line-height:inherit;color:inherit;background-color:transparent;margin:0;padding:0}',
-            'button:disabled,input:disabled,select:disabled{opacity:.45;cursor:not-allowed}',
-            'select option{background-color:var(--card);color:var(--foreground)}',
-            'a{color:inherit;text-decoration:inherit}',
-            'svg{display:block;vertical-align:middle}',
-            'h1,h2,h3,h4,p,ul,ol{margin:0}',
-            'ul{list-style-type:disc}',
-            'code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}',
-            '.rec-pulse{animation:recPulse 1.4s ease-in-out infinite}',
-            '@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}',
-            '.spin-slow{animation:spinSlow 1s linear infinite}',
-            '@keyframes spinSlow{to{transform:rotate(360deg)}}',
-            '.no-scrollbar::-webkit-scrollbar{display:none}',
-            '.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}',
-            '.block{display:block}.inline-flex{display:inline-flex}.flex{display:flex}.grid{display:grid}.hidden{display:none}',
-            '.relative{position:relative}.absolute{position:absolute}.fixed{position:fixed}.sticky{position:sticky}',
-            '.inset-0{inset:0}.top-0{top:0}.top-3{top:.75rem}.top-\\[98px\\]{top:98px}.bottom-3{bottom:.75rem}.left-0{left:0}',
-            '.z-10{z-index:10}.z-20{z-index:20}.z-50{z-index:50}',
-            '.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-x-hidden{overflow-x:hidden}.overflow-y-auto{overflow-y:auto}',
-            '.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.shrink-0{flex-shrink:0}.basis-\\[210px\\]{flex-basis:210px}',
-            '.items-center{align-items:center}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}',
-            '.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}',
-            '.gap-1{gap:.25rem}.gap-1\\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}',
-            '.p-0{padding:0}.p-0\\.5{padding:.125rem}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}',
-            '.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}',
-            '.py-0\\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3\\.5{padding-top:.875rem;padding-bottom:.875rem}',
-            '.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pl-1\\.5{padding-left:.375rem}.pl-4{padding-left:1rem}',
-            '.m-0{margin:0}.mx-auto{margin-left:auto;margin-right:auto}.-ml-1{margin-left:-.25rem}.mt-0\\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\\.5{margin-top:.375rem}.mb-1\\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}',
-            '.space-y-1>:not([hidden])~:not([hidden]){margin-top:.25rem}.space-y-1\\.5>:not([hidden])~:not([hidden]){margin-top:.375rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:.5rem}.space-y-2\\.5>:not([hidden])~:not([hidden]){margin-top:.625rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}',
-            '.w-1{width:.25rem}.w-2{width:.5rem}.w-8{width:2rem}.w-10{width:2.5rem}.w-full{width:100%}',
-            '.min-w-0{min-width:0}.min-w-\\[160px\\]{min-width:160px}.max-w-md{max-width:28rem}.max-w-lg{max-width:32rem}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}',
-            '.h-1\\.5{height:.375rem}.h-2{height:.5rem}.h-8{height:2rem}.h-full{height:100%}.min-h-full{min-height:100%}.min-h-\\[260px\\]{min-height:260px}.max-h-\\[90vh\\]{max-height:90vh}',
-            '.text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-base{font-size:1rem;line-height:1.5rem}',
-            '.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}',
-            '.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.tabular-nums{font-variant-numeric:tabular-nums}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}',
-            '.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.underline{text-decoration:underline}.line-through{text-decoration:line-through}',
-            '.bg-transparent{background-color:transparent}.bg-black\\/60{background-color:rgba(0,0,0,.6)}',
-            '.bg-\\[var\\(--background\\)\\]{background-color:var(--background)}.bg-\\[var\\(--content\\)\\]{background-color:var(--content)}.bg-\\[var\\(--card\\)\\]{background-color:var(--card)}.bg-\\[var\\(--sidebar\\)\\]{background-color:var(--sidebar)}.bg-\\[var\\(--primary\\)\\]{background-color:var(--primary)}.bg-\\[var\\(--secondary\\)\\]{background-color:var(--secondary)}.bg-\\[var\\(--border\\)\\]{background-color:var(--border)}.bg-\\[var\\(--muted-foreground\\)\\]{background-color:var(--muted-foreground)}.bg-\\[var\\(--success\\)\\]{background-color:var(--success)}.bg-\\[var\\(--error\\)\\]{background-color:var(--error)}.bg-\\[var\\(--chart-1\\)\\]{background-color:var(--chart-1)}.bg-\\[var\\(--warning\\)\\]\\/20{background-color:rgba(229,169,60,.2)}',
-            '.text-white{color:#fff}.text-\\[var\\(--foreground\\)\\]{color:var(--foreground)}.text-\\[var\\(--muted-foreground\\)\\]{color:var(--muted-foreground)}.text-\\[var\\(--primary\\)\\]{color:var(--primary)}.text-\\[var\\(--primary-foreground\\)\\]{color:var(--primary-foreground)}.text-\\[var\\(--secondary-foreground\\)\\]{color:var(--secondary-foreground)}.text-\\[var\\(--link\\)\\]{color:var(--link)}.text-\\[var\\(--success\\)\\]{color:var(--success)}.text-\\[var\\(--error\\)\\]{color:var(--error)}.text-\\[var\\(--warning\\)\\]{color:var(--warning)}',
-            '.accent-\\[var\\(--primary\\)\\]{accent-color:var(--primary)}',
-            '.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-transparent{border-color:transparent}',
-            '.border-\\[var\\(--border\\)\\]{border-color:var(--border)}.border-\\[var\\(--card-border\\)\\]{border-color:var(--card-border)}.border-\\[var\\(--warning\\)\\]{border-color:var(--warning)}.border-\\[var\\(--primary\\)\\]{border-color:var(--primary)}.border-\\[var\\(--error\\)\\]{border-color:var(--error)}',
-            '.rounded{border-radius:.25rem}.rounded-md{border-radius:.375rem}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-r{border-top-right-radius:.25rem;border-bottom-right-radius:.25rem}',
-            '.shadow-xs{box-shadow:0 1px 2px 0 rgba(0,0,0,.22)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,.45),0 8px 10px -6px rgba(0,0,0,.35)}',
-            '.backdrop-blur-xs{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.opacity-70{opacity:.7}',
-            '.cursor-pointer{cursor:pointer}.transition{transition-property:color,background-color,border-color,opacity,box-shadow,transform;transition-duration:150ms}.transition-all{transition-property:all;transition-duration:150ms}.duration-75{transition-duration:75ms}.duration-200{transition-duration:200ms}',
-            '.placeholder\\:text-\\[var\\(--placeholder\\)\\]::placeholder{color:var(--placeholder)}',
-            '.hover\\:bg-\\[var\\(--secondary\\)\\]:hover{background-color:var(--secondary)}.hover\\:border-\\[var\\(--primary\\)\\]:hover{border-color:var(--primary)}.hover\\:opacity-100:hover{opacity:1}.hover\\:opacity-90:hover{opacity:.9}.hover\\:text-\\[var\\(--error\\)\\]:hover{color:var(--error)}.hover\\:text-\\[var\\(--foreground\\)\\]:hover{color:var(--foreground)}',
-            '.focus\\:bg-\\[var\\(--content\\)\\]:focus{background-color:var(--content)}.focus\\:border-\\[var\\(--primary\\)\\]:focus{border-color:var(--primary)}.focus\\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}',
-            '@media (min-width:640px){.sm\\:inline{display:inline}.sm\\:flex-none{flex:none}.sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\\:p-5{padding:1.25rem}.sm\\:p-6{padding:1.5rem}.sm\\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\\:text-base{font-size:1rem;line-height:1.5rem}.sm\\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\\:w-40{width:10rem}}',
-            '@media (min-width:1024px){.lg\\:flex{display:flex}.lg\\:grid{display:grid}.lg\\:hidden{display:none}.lg\\:grid-cols-\\[minmax\\(0\\,1fr\\)_390px\\]{grid-template-columns:minmax(0,1fr) 390px}}',
-          ].join('\n');
-
-          const faviconHref =
-            'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23101318%27/%3E%3Cpath d=%27M14 36h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V32a18 18 0 0 1 36 0v14a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4h6%27 fill=%27none%27 stroke=%27%232b8be6%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E';
-
-          return [
-            '<!doctype html>',
-            '<html lang="zh-Hant">',
-            '  <head>',
-            '    <meta charset="UTF-8" />',
-            '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-            '    <title>LingoSpan — AI 即時口譯與會議聽寫</title>',
-            '    <meta name="theme-color" content="#101318" />',
-            '    <meta name="apple-mobile-web-app-capable" content="yes" />',
-            '    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
-            '    <meta name="apple-mobile-web-app-title" content="LingoSpan" />',
-            '    <link rel="icon" type="image/svg+xml" href="' + faviconHref + '" />',
-            '    <style id="standalone-css">',
-            standaloneCss,
-            '    </style>',
-            '  </head>',
-            '  <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 overflow-x-hidden">',
-            appClone.outerHTML,
-            modalClone.outerHTML,
-            speakerModalClone ? speakerModalClone.outerHTML : '',
-            newMeetingModalClone ? newMeetingModalClone.outerHTML : '',
-            deleteHistoryModalClone ? deleteHistoryModalClone.outerHTML : '',
-            catchupModalClone ? catchupModalClone.outerHTML : '',
-            '    <script id="lingospan-app-script">',
-            appScript,
-            '    <' + '/script>',
-            '  </body>',
-            '</html>',
-          ].join('\n');
-        }
-
-        $('btn-download-standalone').addEventListener('click', async () => {
-          const docHtml = buildStandaloneHtml();
-          const box = $('code-export-box');
-          const area = $('standalone-code-area');
-          if (area) area.value = docHtml;
-          if (box) {
-            box.classList.remove('hidden');
-            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-
-          const copied = await copyText(docHtml);
-          try {
-            downloadFile(docHtml, 'index.html', 'text/html;charset=utf-8');
-          } catch {}
-
-          const kb = Math.round(docHtml.length / 1024);
-          if (copied) {
-            showNotice(
-              `已複製完整正式版 index.html（${kb} KB）！請點下方 GitHub 連結 → 按 Ctrl+V 貼上 → 點 Commit changes 即可上線。`
-            );
-          } else {
-            if (area) {
-              area.focus();
-              area.select();
-            }
-            showNotice(
-              `已產生正式版 index.html（${kb} KB）並自動全選於下方框內，請直接按 Ctrl+C 複製，再貼上 GitHub 新增檔案即可！`
-            );
-          }
-        });
-
-        $('btn-recopy-standalone')?.addEventListener('click', async () => {
-          const area = $('standalone-code-area');
-          if (!area || !area.value) return;
-          area.focus();
-          area.select();
-          const ok = await copyText(area.value);
-          if (ok) {
-            showNotice('已重新複製完整 index.html 至剪貼簿！現在可直接到 GitHub 按 Ctrl+V 貼上。');
-          } else {
-            showNotice('已全選程式碼，請直接按鍵盤 Ctrl+C（Mac 按 Cmd+C）複製。');
-          }
-        });
-
         $('btn-export-cfg').addEventListener('click', async () => {
           const payload = {
             version: 2,
@@ -8871,6 +9226,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
           try { localStorage.removeItem('lingospan.autosave.v1'); } catch {}
           void saveIdbKey('lingospan.autosave.v1', null);
+          void clearAudioBackupDb();
           geminiCooldownUntil = 0;
           audioChunkQueue.length = 0;
           failedAudioRecoveryQueue.length = 0;
@@ -9114,6 +9470,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               renderSummary();
               showNotice(`已自動還原上次未結束的會議暫存（共 ${snap.segments.length} 則發言），可繼續錄音或直接匯出！`);
             }
+          } catch {}
+        })();
+
+        (async function restoreAudioBackupIfPresent() {
+          try {
+            if (state.audioBlob || state.isRecording) return;
+            const backup = await loadAudioBackupSession();
+            if (!backup || !backup.blob || backup.blob.size < 2048) return;
+            state.audioBlob = backup.blob;
+            if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+            state.audioUrl = URL.createObjectURL(backup.blob);
+            renderExportPanel();
+            updateRediarizeButtonState();
+            const mb = (backup.blob.size / 1024 / 1024).toFixed(2);
+            showNotice(t('audioBackupRestored', { mb }));
           } catch {}
         })();
       })();
