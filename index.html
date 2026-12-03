@@ -1093,10 +1093,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           extraGainDb: 0,
           micDeviceId: '',
           liveAudioOutput: false,
-          cfgVersion: 3,
-          pharmaGlossaryMergedV1: true,
-          pharmaGlossaryMergedV2: true,
-          pharmaGlossaryMergedV3: true,
+          cfgVersion: 0,
+          pharmaGlossaryMergedV1: false,
+          pharmaGlossaryMergedV2: false,
+          pharmaGlossaryMergedV3: false,
         });
 
         // Capture any legacy plaintext keys once for silent migration to AES-256-GCM vault, then strip from cfg
@@ -1192,7 +1192,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.sttMode = 'webspeech-gemini';
           cfgNeedsSave = true;
         }
-        if ((state.cfg.cfgVersion || 1) < 3) {
+        if ((state.cfg.cfgVersion || 0) < 3) {
           if (!state.cfg.direction) state.cfg.direction = 'en-to-zh';
           state.cfg.pauseMs = 1100;
           state.cfg.chunkSec = 10;
@@ -1206,8 +1206,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return cat === '人名與專案團隊' || cat === '設備與服務廠商' || /^in\d+$/.test(String(g.id || ''));
         }
 
-        if (!state.cfg.pharmaGlossaryMergedV3) {
-          // Keep user-added custom terms while removing internal people/vendor items from visible glossary
+        // Self-healing check: upgrade if flag missing OR old 7-item glossary is still cached OR hidden people/vendor items leaked in
+        const glossaryNeedsUpgrade =
+          !state.cfg.pharmaGlossaryMergedV3 ||
+          !state.glossary.some((g) => g && g.id === 'xl034') ||
+          state.glossary.some(isHiddenInternalGlossaryEntry);
+        if (glossaryNeedsUpgrade) {
+          // Keep user-added custom terms while syncing built-in public pharma glossary (191 entries)
           const userCustom = state.glossary.filter(
             (g) =>
               g &&
@@ -1229,6 +1234,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             localStorage.setItem(STORAGE_CFG, JSON.stringify(stripSecretFromCfg(state.cfg)));
             localStorage.setItem(STORAGE_GLOSSARY, JSON.stringify(state.glossary));
           } catch {}
+          void saveIdbKey(STORAGE_CFG, stripSecretFromCfg(state.cfg));
+          void saveIdbKey(STORAGE_GLOSSARY, state.glossary);
         }
 
         let startClock = 0;
