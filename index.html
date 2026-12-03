@@ -222,6 +222,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-none justify-end min-w-[160px]">
               <input id="search-input" type="text" data-i18n-placeholder="searchTranscriptPlaceholder" placeholder="搜尋原文或中文..." class="w-full sm:w-40 px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+              <button id="btn-quick-trans-mode" type="button" data-i18n-title="quickTransModeTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--link)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold whitespace-nowrap cursor-pointer" title="一鍵切換「→ 單向翻譯」或「⇄ 雙向翻譯」">
+                自動 → 繁中
+              </button>
               <button id="btn-flip-order" type="button" data-i18n-title="flipOrderTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer" title="切換原文或譯文置頂">
                 原文優先
               </button>
@@ -397,8 +400,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Bilingual Subtitle Cards List (Newest on top; exports stay chronological) -->
           <div id="transcript-list" class="hidden flex-col gap-2.5 min-h-[260px]"></div>
 
-          <!-- Quick Manual Translation Composer (div instead of form to work inside sandboxed iframes) -->
+          <!-- Emergency Rescue Speak Card (Big-Text Target Language + One-Click TTS) -->
+          <div id="rescue-card" class="hidden bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 space-y-2.5" style="box-shadow: 0 0 0 1px rgba(43,139,230,0.22);">
+            <div class="flex items-center justify-between gap-2">
+              <span id="rescue-lang-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">🆘 救場大字發言</span>
+              <button id="btn-rescue-close" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
+            </div>
+            <p id="rescue-output" class="text-lg font-bold text-[var(--foreground)] leading-relaxed m-0"></p>
+            <p id="rescue-source" class="text-xs text-[var(--muted-foreground)] m-0"></p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="btn-rescue-speak" type="button" data-i18n="btnRescueSpeak" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">🔊 朗讀</button>
+              <button id="btn-rescue-copy" type="button" data-i18n="btnRescueCopy" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">📋 複製</button>
+              <button id="btn-rescue-append" type="button" data-i18n="btnRescueAppend" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">＋ 加入逐字稿</button>
+            </div>
+          </div>
+
+          <!-- Quick Manual Translation & Emergency Rescue Composer -->
           <div id="manual-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2 flex items-center gap-2">
+            <button id="btn-composer-mode" type="button" data-i18n-title="composerModeTip" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer" title="切換「💬 筆記翻譯」或「🆘 救場大字發言」">
+              💬 筆記
+            </button>
             <button id="manual-role-btn" type="button" data-i18n-title="manualRoleTip" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer" title="點擊切換客戶/我方">
               客戶
             </button>
@@ -453,15 +474,60 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           <!-- Tab 2: Glossary -->
           <div id="tab-glossary" class="hidden space-y-3">
-            <div id="glossary-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
+            <!-- AI Industry / Agenda Glossary Pack Generator -->
+            <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-3.5 space-y-2.5" style="box-shadow: 0 0 0 1px rgba(43,139,230,0.14);">
               <div class="flex items-center justify-between gap-2">
-                <span data-i18n="glossaryAddHeading" class="text-xs font-semibold">新增自訂術語（已內建藥廠術語，即時注入辨識）</span>
+                <span data-i18n="aiGlossHeading" class="text-xs font-bold text-[var(--foreground)]">✨ AI 自動生成產業／議程術語包</span>
+                <span data-i18n="aiGlossBadge" class="text-xs text-[var(--link)] font-medium">25–40 筆</span>
+              </div>
+              <textarea id="ai-glossary-prompt" rows="2" data-i18n-placeholder="aiGlossPlaceholder" placeholder="輸入產業別／職稱（例：半導體先進封裝、冷凍食品報關），或直接貼上會議議程 (Agenda)..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"></textarea>
+              <label class="flex items-start gap-2 cursor-pointer text-xs text-[var(--muted-foreground)]">
+                <input id="ai-glossary-search" type="checkbox" class="mt-0.5 accent-[var(--primary)]">
+                <span data-i18n="aiGlossSearchOpt">🌐 聯網搜尋最新專有名詞／新型號（Google Search Grounding，預設關閉較快且省額度）</span>
+              </label>
+              <button id="btn-ai-gen-glossary" type="button" data-i18n="btnAiGenGlossary" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">✨ 生成術語預覽清單</button>
+              <div id="ai-glossary-status" class="hidden p-2 rounded-lg text-xs"></div>
+
+              <!-- Preview & Selectable Checklist -->
+              <div id="ai-glossary-preview" class="hidden p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+                <div class="space-y-1">
+                  <label for="ai-glossary-pack-name" data-i18n="aiGlossPackNameLabel" class="text-xs font-semibold text-[var(--foreground)] block">詞庫分類包名稱（可自由開關啟用）</label>
+                  <input id="ai-glossary-pack-name" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span id="ai-glossary-preview-count" class="text-[var(--muted-foreground)] font-mono">0 / 0</span>
+                  <button id="btn-ai-glossary-select-all" type="button" data-i18n="aiGlossToggleAll" class="text-xs text-[var(--link)] cursor-pointer">全選／全不選</button>
+                </div>
+                <div id="ai-glossary-preview-list" class="space-y-1.5 overflow-y-auto pr-1" style="max-height: 240px;"></div>
+                <div class="flex items-center gap-2 pt-1">
+                  <button id="btn-ai-glossary-apply" type="button" data-i18n="btnAiGlossApply" class="flex-1 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">＋ 加入已勾選術語並啟用</button>
+                  <button id="btn-ai-glossary-cancel" type="button" data-i18n="btnCancel" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs cursor-pointer">取消</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Manual Add + CSV / Excel Import -->
+            <div id="glossary-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span data-i18n="glossaryAddHeading" class="text-xs font-semibold">手動新增／匯入術語</span>
                 <button id="btn-reset-glossary" type="button" data-i18n="btnResetGlossary" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">重設預設</button>
               </div>
               <input id="g-term" type="text" data-i18n-placeholder="gTermPlaceholder" placeholder="原文縮寫 / 產品名 / 設備名（例：CAPA、WFI、IQ/OQ/PQ）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
               <input id="g-trans" type="text" data-i18n-placeholder="gTransPlaceholder" placeholder="指定譯名（例：矯正與預防措施 (CAPA)）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
               <input id="g-note" type="text" data-i18n-placeholder="gNotePlaceholder" placeholder="選填分類或備註（例：異常與變更管制）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-add-glossary" type="button" data-i18n="btnAddGlossary" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">加入術語表</button>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btn-add-glossary" type="button" data-i18n="btnAddGlossary" class="flex-1 py-1.5 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">加入術語表</button>
+                <input id="import-glossary-file" type="file" accept=".csv,.tsv,.txt,.xlsx" class="hidden">
+                <button id="btn-import-glossary-file" type="button" data-i18n="btnImportGlossFile" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">📥 CSV/Excel</button>
+                <button id="btn-paste-csv-toggle" type="button" data-i18n="btnPasteCsv" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">📋 貼上 CSV</button>
+              </div>
+              <div id="csv-paste-box" class="hidden p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+                <textarea id="csv-paste-input" rows="3" data-i18n-placeholder="csvPastePlaceholder" placeholder="每行一筆，格式：原文,譯名,備註(選填),分類(選填)&#10;例：CoWoS,基板上晶圓封裝,台積電先進封裝,半導體" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none"></textarea>
+                <div class="flex justify-end gap-1.5">
+                  <button id="btn-csv-paste-cancel" type="button" data-i18n="btnCancel" class="px-2.5 py-1 rounded-md bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] text-xs cursor-pointer">取消</button>
+                  <button id="btn-csv-paste-apply" type="button" data-i18n="btnCsvApply" class="px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">匯入清單</button>
+                </div>
+              </div>
             </div>
 
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 space-y-2.5">
@@ -471,6 +537,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   <span id="glossary-toggle-label" class="text-xs text-[var(--link)] font-medium">展開清單 ▸</span>
                 </button>
               </div>
+              <div id="glossary-active-stt-badge" class="text-xs text-[var(--muted-foreground)]"></div>
               <input id="glossary-search" type="text" data-i18n-placeholder="glossarySearchPlaceholder" placeholder="搜尋術語、譯名或分類（輸入自動展開）..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
               <div id="glossary-body" class="hidden space-y-2">
                 <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
@@ -527,25 +594,51 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         <div id="settings-form" class="p-4 space-y-4 text-xs">
           <!-- TAB 1: Engines & API Keys -->
           <div id="settings-pane-engines" class="space-y-3">
-            <!-- Engine & Direction -->
-            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="space-y-1">
-                <label for="cfg-stt-mode" data-i18n="cfgSttModeLabel" class="font-semibold block">即時語音引擎模式</label>
-                <select id="cfg-stt-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                  <option value="gemini-transcribe-live" data-i18n="optSttGeminiLive">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯</option>
-                  <option value="soniox-live" data-i18n="optSttSoniox">Soniox STT v6 即時串流（原生多人區分＋中英夾雜最強）</option>
-                  <option value="deepgram-live" data-i18n="optSttDeepgram">Deepgram Nova-3 即時串流（原生多人區分・送 $200 額度）</option>
-                  <option value="gemini-audio" data-i18n="optSttGeminiAudio">Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）</option>
-                  <option value="gemini-live" data-i18n="optSttGeminiSync">Gemini Live 同步口譯（超低延遲串流）</option>
-                  <option value="webspeech-gemini" data-i18n="optSttWebSpeech">Web Speech + Gemini</option>
-                </select>
+            <!-- Engine & 60+ Language Translation Direction -->
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                  <label for="cfg-stt-mode" data-i18n="cfgSttModeLabel" class="font-semibold block">即時語音引擎模式</label>
+                  <select id="cfg-stt-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                    <option value="gemini-transcribe-live" data-i18n="optSttGeminiLive">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯</option>
+                    <option value="soniox-live" data-i18n="optSttSoniox">Soniox STT v6 即時串流（原生多人區分＋中英夾雜最強）</option>
+                    <option value="deepgram-live" data-i18n="optSttDeepgram">Deepgram Nova-3 即時串流（原生多人區分・送 $200 額度）</option>
+                    <option value="gemini-audio" data-i18n="optSttGeminiAudio">Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）</option>
+                    <option value="gemini-live" data-i18n="optSttGeminiSync">Gemini Live 同步口譯（超低延遲串流）</option>
+                    <option value="webspeech-gemini" data-i18n="optSttWebSpeech">Web Speech + Gemini</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label for="cfg-translation-mode" data-i18n="cfgTransModeLabel" class="font-semibold block">翻譯方向模式</label>
+                  <select id="cfg-translation-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                    <option value="one-way" data-i18n="optTransOneWay">→ 單向翻譯（只翻外語，不回翻我方語言）</option>
+                    <option value="two-way" data-i18n="optTransTwoWay">⇄ 雙向互譯（外語 ⇄ 目標語言）</option>
+                  </select>
+                </div>
               </div>
-              <div class="space-y-1">
-                <label for="cfg-direction" data-i18n="cfgDirectionLabel" class="font-semibold block">輸出語言與翻譯方向</label>
-                <select id="cfg-direction" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                  <option value="en-to-zh" data-i18n="optDirZh">一律繁體中文（外語→繁中・中文正字不翻英）</option>
-                  <option value="auto-bilingual" data-i18n="optDirAuto">雙向自動（外語→繁中・中文→英文）</option>
-                </select>
+
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-i18n="cfgLangPairHeading" class="font-semibold text-xs">🌍 多國語言設定（支援 60+ 語言）</span>
+                  <input id="cfg-lang-search" type="text" data-i18n-placeholder="cfgLangSearchPh" placeholder="搜尋語言（例：日文、German、vi）..." class="w-40 px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="space-y-1">
+                    <label for="cfg-source-mode" data-i18n="cfgSourceModeLabel" class="text-[var(--muted-foreground)] block">對方外語偵測方式</label>
+                    <select id="cfg-source-mode" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                      <option value="auto" data-i18n="optSourceAuto">自動偵測所有外語（60+ 語）</option>
+                      <option value="fixed" data-i18n="optSourceFixed">鎖定指定外語（重口音／特定語種準度↑）</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1">
+                    <label for="cfg-source-lang" data-i18n="cfgSourceLangLabel" class="text-[var(--muted-foreground)] block">指定外語／雙向對方語言</label>
+                    <select id="cfg-source-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <label for="cfg-target-lang" data-i18n="cfgTargetLangLabel" class="text-[var(--muted-foreground)] block">我的目標輸出語言（譯文顯示語言）</label>
+                  <select id="cfg-target-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+                </div>
               </div>
             </div>
 
@@ -1191,6 +1284,85 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
+        const SUPPORTED_LANGUAGES = [
+          // Top 12 Pinned Common Languages
+          { code: 'zh-TW', soniox: 'zh', bcp47: 'zh-TW', shortZh: '繁中', shortEn: 'ZH-TW', zh: '繁體中文（台灣）', en: 'Traditional Chinese (TW)', pinned: true },
+          { code: 'en', soniox: 'en', bcp47: 'en-US', shortZh: '英文', shortEn: 'EN', zh: '英文', en: 'English', pinned: true },
+          { code: 'ja', soniox: 'ja', bcp47: 'ja-JP', shortZh: '日文', shortEn: 'JA', zh: '日文', en: 'Japanese', pinned: true },
+          { code: 'ko', soniox: 'ko', bcp47: 'ko-KR', shortZh: '韓文', shortEn: 'KO', zh: '韓文', en: 'Korean', pinned: true },
+          { code: 'zh-CN', soniox: 'zh', bcp47: 'zh-CN', shortZh: '簡中', shortEn: 'ZH-CN', zh: '簡體中文', en: 'Simplified Chinese', pinned: true },
+          { code: 'de', soniox: 'de', bcp47: 'de-DE', shortZh: '德文', shortEn: 'DE', zh: '德文', en: 'German', pinned: true },
+          { code: 'fr', soniox: 'fr', bcp47: 'fr-FR', shortZh: '法文', shortEn: 'FR', zh: '法文', en: 'French', pinned: true },
+          { code: 'es', soniox: 'es', bcp47: 'es-ES', shortZh: '西文', shortEn: 'ES', zh: '西班牙文', en: 'Spanish', pinned: true },
+          { code: 'vi', soniox: 'vi', bcp47: 'vi-VN', shortZh: '越文', shortEn: 'VI', zh: '越南文', en: 'Vietnamese', pinned: true },
+          { code: 'th', soniox: 'th', bcp47: 'th-TH', shortZh: '泰文', shortEn: 'TH', zh: '泰文', en: 'Thai', pinned: true },
+          { code: 'id', soniox: 'id', bcp47: 'id-ID', shortZh: '印尼', shortEn: 'ID', zh: '印尼文', en: 'Indonesian', pinned: true },
+          { code: 'pt', soniox: 'pt', bcp47: 'pt-BR', shortZh: '葡文', shortEn: 'PT', zh: '葡萄牙文', en: 'Portuguese', pinned: true },
+          // Additional 52+ Global Languages (Searchable)
+          { code: 'af', soniox: 'af', bcp47: 'af-ZA', shortZh: '南非', shortEn: 'AF', zh: '南非荷蘭文', en: 'Afrikaans', pinned: false },
+          { code: 'sq', soniox: 'sq', bcp47: 'sq-AL', shortZh: '阿爾', shortEn: 'SQ', zh: '阿爾巴尼亞文', en: 'Albanian', pinned: false },
+          { code: 'ar', soniox: 'ar', bcp47: 'ar-SA', shortZh: '阿文', shortEn: 'AR', zh: '阿拉伯文', en: 'Arabic', pinned: false },
+          { code: 'hy', soniox: 'hy', bcp47: 'hy-AM', shortZh: '亞美', shortEn: 'HY', zh: '亞美尼亞文', en: 'Armenian', pinned: false },
+          { code: 'az', soniox: 'az', bcp47: 'az-AZ', shortZh: '亞塞', shortEn: 'AZ', zh: '亞塞拜然文', en: 'Azerbaijani', pinned: false },
+          { code: 'eu', soniox: 'eu', bcp47: 'eu-ES', shortZh: '巴斯克', shortEn: 'EU', zh: '巴斯克文', en: 'Basque', pinned: false },
+          { code: 'be', soniox: 'be', bcp47: 'be-BY', shortZh: '白俄', shortEn: 'BE', zh: '白俄羅斯文', en: 'Belarusian', pinned: false },
+          { code: 'bn', soniox: 'bn', bcp47: 'bn-BD', shortZh: '孟加拉', shortEn: 'BN', zh: '孟加拉文', en: 'Bengali', pinned: false },
+          { code: 'bs', soniox: 'bs', bcp47: 'bs-BA', shortZh: '波士尼亞', shortEn: 'BS', zh: '波士尼亞文', en: 'Bosnian', pinned: false },
+          { code: 'bg', soniox: 'bg', bcp47: 'bg-BG', shortZh: '保加利亞', shortEn: 'BG', zh: '保加利亞文', en: 'Bulgarian', pinned: false },
+          { code: 'my', soniox: 'my', bcp47: 'my-MM', shortZh: '緬甸', shortEn: 'MY', zh: '緬甸文', en: 'Burmese', pinned: false },
+          { code: 'ca', soniox: 'ca', bcp47: 'ca-ES', shortZh: '加泰', shortEn: 'CA', zh: '加泰隆尼亞文', en: 'Catalan', pinned: false },
+          { code: 'hr', soniox: 'hr', bcp47: 'hr-HR', shortZh: '克羅', shortEn: 'HR', zh: '克羅埃西亞文', en: 'Croatian', pinned: false },
+          { code: 'cs', soniox: 'cs', bcp47: 'cs-CZ', shortZh: '捷克', shortEn: 'CS', zh: '捷克文', en: 'Czech', pinned: false },
+          { code: 'da', soniox: 'da', bcp47: 'da-DK', shortZh: '丹麥', shortEn: 'DA', zh: '丹麥文', en: 'Danish', pinned: false },
+          { code: 'nl', soniox: 'nl', bcp47: 'nl-NL', shortZh: '荷文', shortEn: 'NL', zh: '荷蘭文', en: 'Dutch', pinned: false },
+          { code: 'et', soniox: 'et', bcp47: 'et-EE', shortZh: '愛沙', shortEn: 'ET', zh: '愛沙尼亞文', en: 'Estonian', pinned: false },
+          { code: 'fi', soniox: 'fi', bcp47: 'fi-FI', shortZh: '芬蘭', shortEn: 'FI', zh: '芬蘭文', en: 'Finnish', pinned: false },
+          { code: 'gl', soniox: 'gl', bcp47: 'gl-ES', shortZh: '加利西亞', shortEn: 'GL', zh: '加利西亞文', en: 'Galician', pinned: false },
+          { code: 'ka', soniox: 'ka', bcp47: 'ka-GE', shortZh: '喬治亞', shortEn: 'KA', zh: '喬治亞文', en: 'Georgian', pinned: false },
+          { code: 'el', soniox: 'el', bcp47: 'el-GR', shortZh: '希臘', shortEn: 'EL', zh: '希臘文', en: 'Greek', pinned: false },
+          { code: 'gu', soniox: 'gu', bcp47: 'gu-IN', shortZh: '古吉拉特', shortEn: 'GU', zh: '古吉拉特文', en: 'Gujarati', pinned: false },
+          { code: 'he', soniox: 'he', bcp47: 'he-IL', shortZh: '希伯來', shortEn: 'HE', zh: '希伯來文', en: 'Hebrew', pinned: false },
+          { code: 'hi', soniox: 'hi', bcp47: 'hi-IN', shortZh: '印地', shortEn: 'HI', zh: '印地文', en: 'Hindi', pinned: false },
+          { code: 'hu', soniox: 'hu', bcp47: 'hu-HU', shortZh: '匈牙利', shortEn: 'HU', zh: '匈牙利文', en: 'Hungarian', pinned: false },
+          { code: 'is', soniox: 'is', bcp47: 'is-IS', shortZh: '冰島', shortEn: 'IS', zh: '冰島文', en: 'Icelandic', pinned: false },
+          { code: 'it', soniox: 'it', bcp47: 'it-IT', shortZh: '義文', shortEn: 'IT', zh: '義大利文', en: 'Italian', pinned: false },
+          { code: 'kn', soniox: 'kn', bcp47: 'kn-IN', shortZh: '坎那達', shortEn: 'KN', zh: '坎那達文', en: 'Kannada', pinned: false },
+          { code: 'kk', soniox: 'kk', bcp47: 'kk-KZ', shortZh: '哈薩克', shortEn: 'KK', zh: '哈薩克文', en: 'Kazakh', pinned: false },
+          { code: 'km', soniox: 'km', bcp47: 'km-KH', shortZh: '高棉', shortEn: 'KM', zh: '高棉文', en: 'Khmer', pinned: false },
+          { code: 'lo', soniox: 'lo', bcp47: 'lo-LA', shortZh: '寮文', shortEn: 'LO', zh: '寮文', en: 'Lao', pinned: false },
+          { code: 'lv', soniox: 'lv', bcp47: 'lv-LV', shortZh: '拉脫維亞', shortEn: 'LV', zh: '拉脫維亞文', en: 'Latvian', pinned: false },
+          { code: 'lt', soniox: 'lt', bcp47: 'lt-LT', shortZh: '立陶宛', shortEn: 'LT', zh: '立陶宛文', en: 'Lithuanian', pinned: false },
+          { code: 'mk', soniox: 'mk', bcp47: 'mk-MK', shortZh: '馬其頓', shortEn: 'MK', zh: '馬其頓文', en: 'Macedonian', pinned: false },
+          { code: 'ms', soniox: 'ms', bcp47: 'ms-MY', shortZh: '馬來', shortEn: 'MS', zh: '馬來文', en: 'Malay', pinned: false },
+          { code: 'ml', soniox: 'ml', bcp47: 'ml-IN', shortZh: '馬拉雅拉姆', shortEn: 'ML', zh: '馬拉雅拉姆文', en: 'Malayalam', pinned: false },
+          { code: 'mr', soniox: 'mr', bcp47: 'mr-IN', shortZh: '馬拉地', shortEn: 'MR', zh: '馬拉地文', en: 'Marathi', pinned: false },
+          { code: 'mn', soniox: 'mn', bcp47: 'mn-MN', shortZh: '蒙古', shortEn: 'MN', zh: '蒙古文', en: 'Mongolian', pinned: false },
+          { code: 'ne', soniox: 'ne', bcp47: 'ne-NP', shortZh: '尼泊爾', shortEn: 'NE', zh: '尼泊爾文', en: 'Nepali', pinned: false },
+          { code: 'no', soniox: 'no', bcp47: 'nb-NO', shortZh: '挪威', shortEn: 'NO', zh: '挪威文', en: 'Norwegian', pinned: false },
+          { code: 'fa', soniox: 'fa', bcp47: 'fa-IR', shortZh: '波斯', shortEn: 'FA', zh: '波斯文', en: 'Persian', pinned: false },
+          { code: 'pl', soniox: 'pl', bcp47: 'pl-PL', shortZh: '波蘭', shortEn: 'PL', zh: '波蘭文', en: 'Polish', pinned: false },
+          { code: 'pa', soniox: 'pa', bcp47: 'pa-IN', shortZh: '旁遮普', shortEn: 'PA', zh: '旁遮普文', en: 'Punjabi', pinned: false },
+          { code: 'ro', soniox: 'ro', bcp47: 'ro-RO', shortZh: '羅馬尼亞', shortEn: 'RO', zh: '羅馬尼亞文', en: 'Romanian', pinned: false },
+          { code: 'ru', soniox: 'ru', bcp47: 'ru-RU', shortZh: '俄文', shortEn: 'RU', zh: '俄文', en: 'Russian', pinned: false },
+          { code: 'sr', soniox: 'sr', bcp47: 'sr-RS', shortZh: '塞爾維亞', shortEn: 'SR', zh: '塞爾維亞文', en: 'Serbian', pinned: false },
+          { code: 'sk', soniox: 'sk', bcp47: 'sk-SK', shortZh: '斯洛伐克', shortEn: 'SK', zh: '斯洛伐克文', en: 'Slovak', pinned: false },
+          { code: 'sl', soniox: 'sl', bcp47: 'sl-SI', shortZh: '斯洛維尼亞', shortEn: 'SL', zh: '斯洛維尼亞文', en: 'Slovenian', pinned: false },
+          { code: 'sw', soniox: 'sw', bcp47: 'sw-KE', shortZh: '史瓦希里', shortEn: 'SW', zh: '史瓦希里文', en: 'Swahili', pinned: false },
+          { code: 'sv', soniox: 'sv', bcp47: 'sv-SE', shortZh: '瑞典', shortEn: 'SV', zh: '瑞典文', en: 'Swedish', pinned: false },
+          { code: 'tl', soniox: 'tl', bcp47: 'fil-PH', shortZh: '菲律賓', shortEn: 'TL', zh: '菲律賓文 (Tagalog)', en: 'Filipino / Tagalog', pinned: false },
+          { code: 'ta', soniox: 'ta', bcp47: 'ta-IN', shortZh: '坦米爾', shortEn: 'TA', zh: '坦米爾文', en: 'Tamil', pinned: false },
+          { code: 'te', soniox: 'te', bcp47: 'te-IN', shortZh: '泰盧固', shortEn: 'TE', zh: '泰盧固文', en: 'Telugu', pinned: false },
+          { code: 'tr', soniox: 'tr', bcp47: 'tr-TR', shortZh: '土耳其', shortEn: 'TR', zh: '土耳其文', en: 'Turkish', pinned: false },
+          { code: 'uk', soniox: 'uk', bcp47: 'uk-UA', shortZh: '烏克蘭', shortEn: 'UK', zh: '烏克蘭文', en: 'Ukrainian', pinned: false },
+          { code: 'ur', soniox: 'ur', bcp47: 'ur-PK', shortZh: '烏爾都', shortEn: 'UR', zh: '烏爾都文', en: 'Urdu', pinned: false },
+          { code: 'uz', soniox: 'uz', bcp47: 'uz-UZ', shortZh: '烏茲別克', shortEn: 'UZ', zh: '烏茲別克文', en: 'Uzbek', pinned: false },
+          { code: 'cy', soniox: 'cy', bcp47: 'cy-GB', shortZh: '威爾斯', shortEn: 'CY', zh: '威爾斯文', en: 'Welsh', pinned: false },
+        ];
+
+        function getLangMeta(code) {
+          return SUPPORTED_LANGUAGES.find((l) => l.code === code) || SUPPORTED_LANGUAGES[0];
+        }
+
         const initialCfgLoaded = loadJson(STORAGE_CFG, {
           geminiApiKey: '',
           sonioxApiKey: '',
@@ -1202,6 +1374,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           keyStorageMode: 'device',
           sttMode: 'gemini-transcribe-live',
           direction: 'en-to-zh',
+          sourceLangMode: 'auto',
+          sourceLang: 'en',
+          targetLang: 'zh-TW',
+          translationMode: 'one-way',
+          disabledGlossaryCats: [],
           uiLang: 'zh',
           pauseMs: 1100,
           chunkSec: 10,
@@ -1229,6 +1406,22 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         if (initialCfgLoaded.uiLang !== 'zh' && initialCfgLoaded.uiLang !== 'en') initialCfgLoaded.uiLang = 'zh';
         if (initialCfgLoaded.autoPauseSilenceMin === undefined || initialCfgLoaded.autoPauseSilenceMin === null) {
           initialCfgLoaded.autoPauseSilenceMin = 5;
+        }
+        if (initialCfgLoaded.sourceLangMode !== 'auto' && initialCfgLoaded.sourceLangMode !== 'fixed') {
+          initialCfgLoaded.sourceLangMode = 'auto';
+        }
+        if (!SUPPORTED_LANGUAGES.some((l) => l.code === initialCfgLoaded.sourceLang)) {
+          initialCfgLoaded.sourceLang = 'en';
+        }
+        if (!SUPPORTED_LANGUAGES.some((l) => l.code === initialCfgLoaded.targetLang)) {
+          initialCfgLoaded.targetLang = 'zh-TW';
+        }
+        if (initialCfgLoaded.translationMode !== 'one-way' && initialCfgLoaded.translationMode !== 'two-way') {
+          initialCfgLoaded.translationMode = initialCfgLoaded.direction === 'auto-bilingual' ? 'two-way' : 'one-way';
+        }
+        initialCfgLoaded.direction = initialCfgLoaded.translationMode === 'two-way' ? 'auto-bilingual' : 'en-to-zh';
+        if (!Array.isArray(initialCfgLoaded.disabledGlossaryCats)) {
+          initialCfgLoaded.disabledGlossaryCats = [];
         }
 
         const initialSessionSecrets = readSessionSecrets();
@@ -1259,6 +1452,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           transcriptRenderLimit: 80,
           showTranslationFirst: false,
           manualRole: 'client',
+          composerMode: 'note', // 'note' | 'rescue'
           mobileTab: 'transcript',
           desktopSideTab: 'history',
           glossaryExpanded: false,
@@ -1573,6 +1767,53 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             settingsTabEngines: '🔑 引擎與金鑰',
             settingsTabAudio: '🎙 收音與靜音',
             settingsTabSecurity: '🔒 安全與備份',
+            quickTransModeTip: '一鍵切換「→ 單向翻譯」或「⇄ 雙向翻譯」',
+            cfgTransModeLabel: '翻譯方向模式',
+            optTransOneWay: '→ 單向翻譯（只翻外語，不回翻我方語言）',
+            optTransTwoWay: '⇄ 雙向互譯（外語 ⇄ 目標語言）',
+            cfgLangPairHeading: '🌍 多國語言設定（支援 60+ 語言）',
+            cfgLangSearchPh: '搜尋語言（例：日文、German、vi）...',
+            cfgSourceModeLabel: '對方外語偵測方式',
+            optSourceAuto: '自動偵測所有外語（60+ 語）',
+            optSourceFixed: '鎖定指定外語（重口音／特定語種準度↑）',
+            cfgSourceLangLabel: '指定外語／雙向對方語言',
+            cfgTargetLangLabel: '我的目標輸出語言（譯文顯示語言）',
+            langGroupPinned: '常用語言（置頂）',
+            langGroupAll: '全部語言（60+）',
+            transModeSwitchedOneWay: '已切換為「→ 單向翻譯」（只翻譯對方外語，省畫面與額度）。',
+            transModeSwitchedTwoWay: '已切換為「⇄ 雙向互譯」（外語與目標語言雙向即時互譯）。',
+            composerModeTip: '切換「💬 筆記翻譯」或「🆘 救場大字發言」',
+            composerModeNote: '💬 筆記',
+            composerModeRescue: '🆘 救場',
+            rescueInputPh: '輸入想說的內容 → 秒出大字外語救場卡片＋一鍵朗讀...',
+            btnRescueSubmit: '秒翻救場',
+            btnRescueSpeak: '🔊 朗讀',
+            btnRescueStopSpeak: '⏹ 停止朗讀',
+            btnRescueCopy: '📋 複製',
+            btnRescueAppend: '＋ 加入逐字稿',
+            rescueCopied: '已複製救場外語句到剪貼簿！',
+            rescueAppended: '已將救場發言加入會議逐字稿！',
+            rescueNoTts: '此瀏覽器不支援語音朗讀（speechSynthesis）。',
+            aiGlossHeading: '✨ AI 自動生成產業／議程術語包',
+            aiGlossBadge: '25–40 筆',
+            aiGlossPlaceholder: '輸入產業別／職稱（例：半導體先進封裝、冷凍食品報關），或直接貼上會議議程 (Agenda)...',
+            aiGlossSearchOpt: '🌐 聯網搜尋最新專有名詞／新型號（Google Search Grounding，預設關閉較快且省額度）',
+            btnAiGenGlossary: '✨ 生成術語預覽清單',
+            aiGlossBusy: '⏳ AI 正在整理 25–40 筆領域專業術語...',
+            aiGlossBusySearch: '🌐 AI 正在聯網搜尋最新專有名詞並整理術語包...',
+            aiGlossPackNameLabel: '詞庫分類包名稱（可自由開關啟用）',
+            aiGlossToggleAll: '全選／全不選',
+            btnAiGlossApply: '＋ 加入已勾選術語並啟用',
+            aiGlossPreviewMeta: '已勾選 {sel} / {total} 筆',
+            aiGlossAppliedNotice: '✅ 已將 {added} 筆術語加入「{cat}」分類包並啟用！',
+            btnImportGlossFile: '📥 CSV/Excel',
+            btnPasteCsv: '📋 貼上 CSV',
+            csvPastePlaceholder: '每行一筆，格式：原文,譯名,備註(選填),分類(選填)\n例：CoWoS,基板上晶圓封裝,台積電先進封裝,半導體',
+            btnCsvApply: '匯入清單',
+            glossActiveSttInfo: '啟用中：{active} / {total} 筆（送入語音引擎上限 200 筆；點各分類開關可自由啟閉）',
+            glossActiveSttWarn: '⚠️ 啟用術語已達 {active} 筆（語音引擎將取前 200 筆，建議關閉非本次會議的分類包以維持最高辨識率）',
+            glossCatEnabledTip: '勾選以啟用此詞庫包注入語音辨識與翻譯',
+            glossImportedNotice: '📥 已匯入 {added} 筆新術語（略過重複 {skipped} 筆）！',
           },
           en: {
             pageTitle: 'BridgeMeet: Live AI Interpreter & Transcription',
@@ -1865,6 +2106,53 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             settingsTabEngines: '🔑 Engines & Keys',
             settingsTabAudio: '🎙 Audio & Silence',
             settingsTabSecurity: '🔒 Security & Backup',
+            quickTransModeTip: 'One-click toggle between "→ One-Way" and "⇄ Two-Way" translation',
+            cfgTransModeLabel: 'Translation Direction Mode',
+            optTransOneWay: '→ One-Way (Translate foreign speech only; skip my language)',
+            optTransTwoWay: '⇄ Two-Way (Translate both directions)',
+            cfgLangPairHeading: '🌍 Multi-Language Setup (60+ Languages)',
+            cfgLangSearchPh: 'Search languages (e.g. Japanese, German, vi)...',
+            cfgSourceModeLabel: 'Foreign Language Detection',
+            optSourceAuto: 'Auto-Detect Any Foreign Language (60+)',
+            optSourceFixed: 'Lock Specific Foreign Language (Higher accuracy for accents)',
+            cfgSourceLangLabel: 'Foreign / Partner Language',
+            cfgTargetLangLabel: 'My Target Output Language',
+            langGroupPinned: 'Common Languages (Pinned)',
+            langGroupAll: 'All Languages (60+)',
+            transModeSwitchedOneWay: 'Switched to "→ One-Way" translation (foreign speech only).',
+            transModeSwitchedTwoWay: 'Switched to "⇄ Two-Way" translation (both directions).',
+            composerModeTip: 'Toggle "💬 Note Translate" or "🆘 Rescue Speak"',
+            composerModeNote: '💬 Note',
+            composerModeRescue: '🆘 Rescue',
+            rescueInputPh: 'Type what you want to say → Instant big-text foreign card + TTS...',
+            btnRescueSubmit: 'Rescue Speak',
+            btnRescueSpeak: '🔊 Speak',
+            btnRescueStopSpeak: '⏹ Stop',
+            btnRescueCopy: '📋 Copy',
+            btnRescueAppend: '＋ Add to Transcript',
+            rescueCopied: 'Copied rescue phrase to clipboard!',
+            rescueAppended: 'Added rescue phrase to meeting transcript!',
+            rescueNoTts: 'Speech synthesis is not supported in this browser.',
+            aiGlossHeading: '✨ AI Industry / Agenda Glossary Generator',
+            aiGlossBadge: '25–40 terms',
+            aiGlossPlaceholder: 'Enter industry/role (e.g., CoWoS Packaging, Cold-Chain Customs) or paste meeting agenda...',
+            aiGlossSearchOpt: '🌐 Web search latest proper nouns / new models (Google Search Grounding; off by default for speed)',
+            btnAiGenGlossary: '✨ Generate Glossary Preview',
+            aiGlossBusy: '⏳ AI is curating 25–40 domain terms...',
+            aiGlossBusySearch: '🌐 Searching web for latest terminology & building pack...',
+            aiGlossPackNameLabel: 'Glossary Pack Name (toggleable anytime)',
+            aiGlossToggleAll: 'Toggle All',
+            btnAiGlossApply: '＋ Add Selected & Enable',
+            aiGlossPreviewMeta: 'Selected {sel} / {total} terms',
+            aiGlossAppliedNotice: '✅ Added {added} terms to pack "{cat}" and enabled it!',
+            btnImportGlossFile: '📥 CSV/Excel',
+            btnPasteCsv: '📋 Paste CSV',
+            csvPastePlaceholder: 'One per line: term,translation,note(optional),category(optional)\nExample: CoWoS,Chip-on-Wafer-on-Substrate,TSMC Packaging,Semiconductor',
+            btnCsvApply: 'Import List',
+            glossActiveSttInfo: 'Active: {active} / {total} terms (STT engine cap: 200; toggle categories to stay focused)',
+            glossActiveSttWarn: '⚠️ {active} active terms (STT engine uses top 200 — disable unrelated packs for peak accuracy)',
+            glossCatEnabledTip: 'Toggle this glossary pack on/off for ASR & translation',
+            glossImportedNotice: '📥 Imported {added} new terms ({skipped} duplicates skipped)!',
           },
         };
 
@@ -1925,6 +2213,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const ms = Number($('cfg-pause-ms')?.value || state.cfg.pauseMs || 1100);
             $('cfg-pause-label').textContent = (ms / 1000).toFixed(1) + t('unitSec');
           }
+          if (typeof renderQuickTransModeButton === 'function') renderQuickTransModeButton();
+          if (typeof renderComposerModeUI === 'function') renderComposerModeUI();
           if ($('cfg-chunk-label')) {
             const sec = Number($('cfg-chunk-sec')?.value || state.cfg.chunkSec || 10);
             $('cfg-chunk-label').textContent = sec + t('unitSec');
@@ -3263,9 +3553,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return out;
         }
 
-        function buildSttVocabList(maxCount = 250, asciiOnly = false) {
-          // Silently combine hidden internal people/vendors + visible glossary; prioritize people, vendors, and high-misrecognition terms first
-          const combined = [...INTERNAL_SILENT_GLOSSARY, ...state.glossary];
+        function isGlossaryCategoryEnabled(catName) {
+          const norm = String(catName || '').trim() || '自訂術語';
+          const disabled = Array.isArray(state.cfg.disabledGlossaryCats) ? state.cfg.disabledGlossaryCats : [];
+          return !disabled.includes(norm);
+        }
+
+        function getActiveVisibleGlossary() {
+          return state.glossary.filter((g) => {
+            if (!g || isHiddenInternalGlossaryEntry(g)) return false;
+            const cat = (g.category || '').trim() || '自訂術語';
+            return isGlossaryCategoryEnabled(cat);
+          });
+        }
+
+        function buildSttVocabList(maxCount = 200, asciiOnly = false) {
+          // Silently combine hidden internal people/vendors + enabled visible glossary; cap active STT terms at ~200 for optimal ASR accuracy
+          const combined = [...INTERNAL_SILENT_GLOSSARY, ...getActiveVisibleGlossary()];
           const prioritized = combined.sort((a, b) => {
             const rank = (g) => {
               if (g.category === '人名與專案團隊') return 0;
@@ -3295,7 +3599,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function highlightGlossaryHtml(text) {
           const termMap = new Map();
           const allTokens = [];
-          for (const t of state.glossary) {
+          for (const t of getActiveVisibleGlossary()) {
             if (!t.term || !t.term.trim() || isHiddenInternalGlossaryEntry(t)) continue;
             for (const tok of extractAtomicGlossaryTokens(t.term)) {
               const key = tok.toLowerCase();
@@ -3324,11 +3628,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function glossaryPromptBlock() {
-          const valid = [...INTERNAL_SILENT_GLOSSARY, ...state.glossary].filter((g) => g.term && g.term.trim() && g.translation && g.translation.trim());
+          const valid = [...INTERNAL_SILENT_GLOSSARY, ...getActiveVisibleGlossary()].filter(
+            (g) => g.term && g.term.trim() && g.translation && g.translation.trim()
+          );
           if (!valid.length) return '';
           return (
-            '專業術語、人名與廠商表（請務必準確辨識、優先採用以下寫法與繁體中文譯名；若語音聽寫出現括號內「易錯寫法」，請自動還原校正為正確術語／人名／廠商名稱）：\n' +
-            valid.map((g) => `- "${g.term}" -> "${g.translation}"${g.note ? `（${g.note}）` : ''}`).join('\n')
+            '專業術語、人名與廠商表（請務必準確辨識、優先採用以下寫法與譯名；若語音聽寫出現括號內「易錯寫法」，請自動還原校正為正確術語／人名／廠商名稱）：\n' +
+            valid.slice(0, 220).map((g) => `- "${g.term}" -> "${g.translation}"${g.note ? `（${g.note}）` : ''}`).join('\n')
           );
         }
 
@@ -3468,6 +3774,47 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return nonAcronymWords.length <= 1;
         }
 
+        function shouldSkipTranslation(text) {
+          const mode = state.cfg.translationMode || (state.cfg.direction === 'auto-bilingual' ? 'two-way' : 'one-way');
+          if (mode === 'two-way') return false;
+          const s = String(text || '').trim();
+          if (!s) return true;
+          const tgt = state.cfg.targetLang || 'zh-TW';
+          if (tgt === 'zh-TW' || tgt === 'zh-CN') return isPureChineseText(s);
+          if (tgt === 'ja') {
+            const hasKana = /[\u3040-\u30FF]/.test(s);
+            const latinWords = (s.match(/[A-Za-z]{3,}/g) || []).filter((w) => !/^[A-Z0-9]{2,6}$/.test(w));
+            return hasKana && latinWords.length <= 1;
+          }
+          if (tgt === 'ko') {
+            const hasHangul = /[\uAC00-\uD7AF]/.test(s);
+            const latinWords = (s.match(/[A-Za-z]{3,}/g) || []).filter((w) => !/^[A-Z0-9]{2,6}$/.test(w));
+            return hasHangul && latinWords.length <= 1;
+          }
+          if (tgt === 'th') return /[\u0E00-\u0E7F]/.test(s) && !/[A-Za-z]{3,}/.test(s);
+          if (tgt === 'ar' || tgt === 'fa' || tgt === 'ur') return /[\u0600-\u06FF]/.test(s) && !/[A-Za-z]{3,}/.test(s);
+          if (tgt === 'ru' || tgt === 'uk' || tgt === 'bg' || tgt === 'sr') return /[\u0400-\u04FF]/.test(s) && !/[A-Za-z]{3,}/.test(s);
+          // For Latin-script target languages (en, de, fr, es, vi, etc.), let Gemini verify if already in target language
+          return false;
+        }
+
+        function getEffectiveSonioxLangHints() {
+          const srcMode = state.cfg.sourceLangMode || 'auto';
+          const srcMeta = getLangMeta(state.cfg.sourceLang || 'en');
+          const tgtMeta = getLangMeta(state.cfg.targetLang || 'zh-TW');
+          const tMode = state.cfg.translationMode || 'one-way';
+          if (srcMode === 'fixed') {
+            const hints = [srcMeta.soniox];
+            if (tMode === 'two-way' && tgtMeta.soniox && tgtMeta.soniox !== srcMeta.soniox) {
+              hints.push(tgtMeta.soniox);
+            }
+            return [...new Set(hints.filter(Boolean))];
+          }
+          const rawHints = String(state.cfg.sonioxLangHints || 'zh,en').trim();
+          if (rawHints === 'auto') return [];
+          return rawHints.split(',').map((s) => s.trim()).filter(Boolean);
+        }
+
         function showNotice(text, isError = false) {
           const banner = $('notice-banner');
           $('notice-text').textContent = text;
@@ -3485,9 +3832,25 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function directionRule() {
-          return state.cfg.direction === 'en-to-zh'
-            ? '【語言強制規則】所有輸出（包含譯文、摘要與標籤）一律必須使用台灣「繁體中文」（正體中文與台灣商務／製藥產業用語），嚴禁使用簡體字。將所有外語發言精準翻譯為自然流暢的台灣繁體中文；若原文已為中文，請保持繁體中文即可，切勿翻譯成英文。'
-            : '自動偵測語言：若為英文或歐洲語言則譯為自然精準的台灣「繁體中文」（嚴禁簡體字）；若為中文則譯為專業道地的商務英文。';
+          const srcMode = state.cfg.sourceLangMode || 'auto';
+          const srcMeta = getLangMeta(state.cfg.sourceLang || 'en');
+          const tgtMeta = getLangMeta(state.cfg.targetLang || 'zh-TW');
+          const tMode = state.cfg.translationMode || (state.cfg.direction === 'auto-bilingual' ? 'two-way' : 'one-way');
+          const isTwTarget = tgtMeta.code === 'zh-TW';
+          const tgtName = isTwTarget
+            ? '台灣「繁體中文」（正體中文與台灣商務／專業用語，嚴禁使用簡體字）'
+            : `${tgtMeta.en} (${tgtMeta.zh})`;
+          const srcName = `${srcMeta.en} (${srcMeta.zh})`;
+
+          if (tMode === 'one-way') {
+            const srcHint =
+              srcMode === 'fixed'
+                ? `主要外語來源鎖定為「${srcName}」（請針對其口音與專有名詞優先精準辨識）。`
+                : '自動偵測任何外語（支援 60+ 國語言）。';
+            return `【單向口譯規則】${srcHint}將所有非「${tgtName}」的發言精準翻譯為自然流暢的「${tgtName}」；若原文已經是「${tgtName}」，請將 translation 留空字串 ""，切勿回翻成其他語言。`;
+          }
+          const otherDesc = srcMode === 'fixed' ? srcName : `${srcName} 或任何其他外語`;
+          return `【雙向即時口譯規則】若發言為「${otherDesc}」，精準翻譯為自然流暢的「${tgtName}」；若發言已經是「${tgtName}」，則精準翻譯為專業道地的「${srcName}」。`;
         }
 
         // ---------- Direct Browser AI Calls (Gemini with 503 Failover & Zero-Loss Retry Metadata) ----------
@@ -3514,9 +3877,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           );
         }
 
-        async function callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, key, mdl }) {
+        async function callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, useGoogleSearch = false, key, mdl }) {
+          // NOTE: Gemini API prohibits combining tools:[{google_search:{}}] with responseMimeType:'application/json'
           const genCfg = {
-            ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
+            ...(jsonMode && !useGoogleSearch ? { responseMimeType: 'application/json' } : {}),
           };
           // Gemini 3.5+ / 3.6 / 3.8 / 4 deprecated temperature/topP/topK — omit them cleanly!
           if (fastThinking) {
@@ -3527,6 +3891,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
           }
 
+          const payload = {
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: userParts }],
+            ...(useGoogleSearch ? { tools: [{ google_search: {} }] } : {}),
+            ...(Object.keys(genCfg).length ? { generationConfig: genCfg } : {}),
+          };
+
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`;
           let res;
           try {
@@ -3536,11 +3907,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 'Content-Type': 'application/json',
                 'x-goog-api-key': key,
               },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                contents: [{ role: 'user', parts: userParts }],
-                ...(Object.keys(genCfg).length ? { generationConfig: genCfg } : {}),
-              }),
+              body: JSON.stringify(payload),
             });
           } catch (netErr) {
             const e = new Error('網路暫時不穩，等待自動重試...');
@@ -3576,13 +3943,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return text;
         }
 
-        async function callGeminiApi({ systemPrompt, userParts, jsonMode = true, fastThinking = false, apiKey, model, allowFailover = true }) {
+        async function callGeminiApi({ systemPrompt, userParts, jsonMode = true, fastThinking = false, useGoogleSearch = false, apiKey, model, allowFailover = true }) {
           const key = String(apiKey ?? state.cfg.geminiApiKey).replace(/\s+/g, '');
           const primaryMdl = model || state.cfg.geminiModel || 'gemini-3.5-flash-lite';
           if (!key) throw new Error('請先於設定填入 Gemini API Key。');
 
           try {
-            return await callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, key, mdl: primaryMdl });
+            return await callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, useGoogleSearch, key, mdl: primaryMdl });
           } catch (firstErr) {
             // If primary model hits 503 / high demand / 5xx overload, immediately try a sibling Flash model before giving up!
             const isOverload =
@@ -3596,7 +3963,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 .filter((m) => m !== primaryMdl);
               for (const fb of fallbacks) {
                 try {
-                  return await callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, key, mdl: fb });
+                  return await callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, useGoogleSearch, key, mdl: fb });
                 } catch {
                   // Continue to next fallback or let caller re-queue cleanly
                 }
@@ -3630,16 +3997,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             .map((s) => `- ${s.label}: ${s.original}`)
             .join('\n');
 
+          const tgtMeta = getLangMeta(state.cfg.targetLang || 'zh-TW');
+          const srcMeta = getLangMeta(state.cfg.sourceLang || 'en');
+          const tMode = state.cfg.translationMode || 'one-way';
           const transDesc =
-            state.cfg.direction === 'en-to-zh'
-              ? '自然精準的台灣繁體中文譯文（嚴禁簡體字；若原文已為中文則留空字串 ""，切勿翻成英文）'
-              : '自然精準的台灣繁體中文譯文（若原文為中文則譯為專業英文）';
+            tMode === 'one-way'
+              ? `自然精準的 ${tgtMeta.zh} (${tgtMeta.en}) 譯文（若原文已為 ${tgtMeta.zh} 則留空字串 ""，切勿回翻）`
+              : `雙向譯文（非 ${tgtMeta.zh} 譯為 ${tgtMeta.zh}；${tgtMeta.zh} 譯為 ${srcMeta.en}）`;
 
           const systemPrompt = [
-            'You are a high-precision verbatim speech-to-text transcriber and Taiwan business & pharmaceutical manufacturing interpreter.',
+            'You are a high-precision verbatim multilingual speech-to-text transcriber and professional business interpreter.',
             'CRITICAL ASR RULES:',
             '1. Transcribe ONLY the exact words clearly spoken in this audio clip. NEVER invent, hallucinate, paraphrase, or guess words that were not actually spoken.',
-            '2. Keep exact English words, numbers, dates, product names, and acronyms verbatim in the "original" field. If Chinese is spoken, ALWAYS transcribe it directly in Traditional Chinese (台灣繁體中文), NEVER Simplified Chinese.',
+            '2. Keep exact spoken words, numbers, dates, product names, and acronyms verbatim in the "original" field. If Traditional Chinese (Taiwan) is spoken or targeted, NEVER use Simplified Chinese.',
             '3. NEVER repeat or copy any sentence from the recent context below; the context is ONLY to resolve ambiguous terminology/pronouns.',
             opts.isContinuation
               ? '4. CONTINUATION OVERLAP RULE: The first ~1 second of this clip intentionally overlaps the end of the previous clip so no boundary word is lost. Do NOT repeat words already present at the end of the last context line; transcribe ONLY the new continuation words.'
@@ -3650,13 +4020,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             directionRule(),
             glossaryPromptBlock(),
             ctxLines ? `Recent context (DO NOT transcribe or repeat):\n${ctxLines}` : '',
-            `Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"逐字原文（中文務必以繁體中文書寫）","translation":"${transDesc}","speakerHint":"發言者 1 / 發言者 2"}]}`,
+            `Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"verbatim spoken text","translation":"${transDesc}","speakerHint":"發言者 1 / 發言者 2"}]}`,
           ].filter(Boolean).join('\n\n');
 
           const raw = await callGeminiApi({
             systemPrompt,
             userParts: [
-              { text: 'Transcribe this audio clip verbatim word-for-word (Traditional Chinese for Chinese speech), then provide accurate Traditional Chinese business translation in JSON.' },
+              { text: 'Transcribe this audio clip verbatim word-for-word, then provide accurate professional translation according to the direction rule in JSON.' },
               { inlineData: { mimeType: cleanMime || 'audio/wav', data: base64 } },
             ],
             jsonMode: true,
@@ -3666,7 +4036,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         async function translateLine(text) {
-          if (state.cfg.direction === 'en-to-zh' && isPureChineseText(text)) {
+          if (shouldSkipTranslation(text)) {
             return '';
           }
           if (!state.cfg.geminiApiKey.trim()) {
@@ -3674,10 +4044,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
 
           const systemPrompt = [
-            '你是跨國商務與製藥工廠會議即時口譯專家，翻譯務求精準自然、保留專業語氣與數字細節。所有中文輸出必須為台灣繁體中文，嚴禁簡體字。',
+            '你是跨國商務與專業會議即時口譯專家，翻譯務求精準自然、保留專業語氣與數字細節。',
             directionRule(),
             glossaryPromptBlock(),
-            '請只回傳純 JSON：{"translation":"繁體中文譯文"}',
+            '請只回傳純 JSON：{"translation":"譯文（若依單向規則不需翻譯則回傳空字串 \"\"）"}',
           ].filter(Boolean).join('\n\n');
 
           const raw = await callGeminiApi({
@@ -4434,14 +4804,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearTimeout(previewTimer);
             const clean = String(combined || '').trim();
             if (!clean || clean.length < 22) return;
-            if (state.cfg.direction === 'en-to-zh' && isPureChineseText(clean)) return;
+            if (shouldSkipTranslation(clean)) return;
             if (Date.now() < geminiCooldownUntil || previewInFlight) return;
             if (clean === lastPreviewSrc) return;
             const wait = Math.max(900, lastPreviewAt + 2200 - Date.now());
             previewTimer = setTimeout(async () => {
               const latest = joinTranscriptChunks(bufferedFinal, currentInterim).trim();
               if (!latest || latest.length < 22 || latest === lastPreviewSrc || previewInFlight) return;
-              if (state.cfg.direction === 'en-to-zh' && isPureChineseText(latest)) return;
+              if (shouldSkipTranslation(latest)) return;
               if (Date.now() < geminiCooldownUntil) return;
               previewInFlight = true;
               lastPreviewSrc = latest;
@@ -4586,7 +4956,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const spk = speakerTracker
               ? speakerTracker.identifyRecentSpeaker(Math.max(2000, endEp - startEp + 450), { startEpoch: startEp, endEpoch: endEp })
               : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client', changedLikely: false };
-            const prelimSkip = state.cfg.direction === 'en-to-zh' && isPureChineseText(clean);
+            const prelimSkip = shouldSkipTranslation(clean);
             const { seg, skipped } = appendOrMergeSegment({
               idPrefix: 'tr',
               role: spk.role || 'client',
@@ -4600,7 +4970,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               changedLikely: Boolean(spk.changedLikely),
             });
             if (!seg || skipped) return;
-            const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(seg.original);
+            const skipTranslation = shouldSkipTranslation(seg.original);
             if (skipTranslation) {
               seg.translation = '';
             }
@@ -4939,7 +5309,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               ? speakerTracker.identifyRecentSpeaker(Math.max(2500, endEp - startEp + 600), { startEpoch: startEp, endEpoch: endEp })
               : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client', changedLikely: false };
             const origText = orig || trans;
-            const skipTrans = state.cfg.direction === 'en-to-zh' && isPureChineseText(origText);
+            const skipTrans = shouldSkipTranslation(origText);
             appendOrMergeSegment({
               idPrefix: 'live',
               role: spk.role || 'client',
@@ -5402,7 +5772,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             lastCommittedSpeakerId = spkId;
 
             const hasGemini = Boolean(String(state.cfg.geminiApiKey || '').trim());
-            const skipTrans = !hasGemini || (state.cfg.direction === 'en-to-zh' && isPureChineseText(clean));
+            const skipTrans = !hasGemini || shouldSkipTranslation(clean);
             const { seg, skipped } = appendOrMergeSegment({
               idPrefix: 'sx',
               role: 'client',
@@ -5417,7 +5787,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             });
             if (!seg || skipped) return;
             seg.aiCalibrated = true; // Native neural diarization from Soniox v6
-            const finalSkip = !hasGemini || (state.cfg.direction === 'en-to-zh' && isPureChineseText(seg.original));
+            const finalSkip = !hasGemini || shouldSkipTranslation(seg.original);
             if (finalSkip) seg.translation = '';
             renderTranscript();
             if (!finalSkip) translator.enqueue(seg);
@@ -5484,11 +5854,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ws = new WebSocket(wsUrl, ['soniox-api-key', apiKey]);
 
             ws.onopen = () => {
-              const rawHints = String(state.cfg.sonioxLangHints || 'zh,en').trim();
-              const hints = rawHints === 'auto'
-                ? []
-                : rawHints.split(',').map((s) => s.trim()).filter(Boolean);
-              const vocabTerms = buildSttVocabList(250, false);
+              const hints = getEffectiveSonioxLangHints();
+              const vocabTerms = buildSttVocabList(200, false);
 
               const startCfg = {
                 model: 'stt-rt-v6',
@@ -5745,7 +6112,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             lastCommittedSpeakerId = spkId;
 
             const hasGemini = Boolean(String(state.cfg.geminiApiKey || '').trim());
-            const skipTrans = !hasGemini || (state.cfg.direction === 'en-to-zh' && isPureChineseText(clean));
+            const skipTrans = !hasGemini || shouldSkipTranslation(clean);
             const { seg, skipped } = appendOrMergeSegment({
               idPrefix: 'dg',
               role: 'client',
@@ -5760,7 +6127,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             });
             if (!seg || skipped) return;
             seg.aiCalibrated = true; // Native neural diarization from Deepgram Nova-3
-            const finalSkip = !hasGemini || (state.cfg.direction === 'en-to-zh' && isPureChineseText(seg.original));
+            const finalSkip = !hasGemini || shouldSkipTranslation(seg.original);
             if (finalSkip) seg.translation = '';
             renderTranscript();
             if (!finalSkip) translator.enqueue(seg);
@@ -6617,7 +6984,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             forceNew: !spkOverride,
           });
           if (!seg || skipped) return;
-          const skipTranslation = state.cfg.direction === 'en-to-zh' && isPureChineseText(seg.original);
+          const skipTranslation = shouldSkipTranslation(seg.original);
           seg.translating = !skipTranslation;
           renderTranscript();
           if (skipTranslation) return;
@@ -7241,9 +7608,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               isEn() ? 'Step 2/3: Running Soniox stt-async-v6 global diarization & lossless ASR...' : '步驟 2/3：啟動 Soniox stt-async-v6 整場零漏句辨識與全域語者分離...',
               28
             );
-            const langRaw = String(state.cfg.sonioxLangHints || 'zh,en').trim();
-            const langHints = langRaw === 'auto' ? [] : langRaw.split(',').map((s) => s.trim()).filter(Boolean);
-            const vocabTerms = buildSttVocabList(300);
+            const langHints = getEffectiveSonioxLangHints();
+            const vocabTerms = buildSttVocabList(200);
 
             const createBody = {
               model: 'stt-async-v6',
@@ -7308,7 +7674,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         async function batchTranslateSegmentsWithGemini(segments, startPct = 74, endPct = 98) {
           const geminiKey = String(state.cfg.geminiApiKey || '').replace(/\s+/g, '');
           if (!geminiKey || !segments.length) return;
-          const needTrans = segments.filter((s) => !(state.cfg.direction === 'en-to-zh' && isPureChineseText(s.original)));
+          const needTrans = segments.filter((s) => !shouldSkipTranslation(s.original));
           if (!needTrans.length) return;
 
           const batchSize = 12;
@@ -7715,8 +8081,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function renderGlossary() {
-          $('glossary-count').textContent = state.glossary.length;
-          if ($('glossary-panel-count')) $('glossary-panel-count').textContent = state.glossary.length;
+          const totalVisible = state.glossary.filter((g) => !isHiddenInternalGlossaryEntry(g)).length;
+          const activeVisible = getActiveVisibleGlossary().length;
+          $('glossary-count').textContent = activeVisible;
+          if ($('glossary-panel-count')) $('glossary-panel-count').textContent = totalVisible;
+
+          const sttBadge = $('glossary-active-stt-badge');
+          if (sttBadge) {
+            if (activeVisible > 200) {
+              sttBadge.textContent = t('glossActiveSttWarn', { active: activeVisible, total: totalVisible });
+              sttBadge.style.color = 'var(--warning)';
+            } else {
+              sttBadge.textContent = t('glossActiveSttInfo', { active: activeVisible, total: totalVisible });
+              sttBadge.style.color = '';
+            }
+          }
 
           const q = (state.glossarySearch || '').trim().toLowerCase();
           const isPanelOpen = state.glossaryExpanded || Boolean(q);
@@ -7733,6 +8112,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
 
           const filtered = state.glossary.filter((g) => {
+            if (isHiddenInternalGlossaryEntry(g)) return false;
             if (!q) return true;
             return (
               String(g.term || '').toLowerCase().includes(q) ||
@@ -7757,7 +8137,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           // Group terms cleanly by category so long glossaries stay compact & easy to browse
           const groups = new Map();
           for (const g of filtered) {
-            const cat = (g.category || '').trim() || t('glossaryDefaultCat');
+            const cat = (g.category || '').trim() || '自訂術語';
             if (!groups.has(cat)) groups.set(cat, []);
             groups.get(cat).push(g);
           }
@@ -7772,6 +8152,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             .map((cat) => {
               const items = groups.get(cat);
               const open = Boolean(q) || Boolean(state.glossaryOpenCats[cat]);
+              const catEnabled = isGlossaryCategoryEnabled(cat);
+              const displayCat = cat === '自訂術語' ? t('glossaryDefaultCat') : cat;
               const rowsHtml = open
                 ? `<div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">${items
                     .map(
@@ -7789,15 +8171,33 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 : '';
 
               return `
-                <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5 space-y-2">
-                  <button type="button" data-toggle-cat="${escHtml(cat)}" class="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[var(--foreground)] cursor-pointer">
-                    <span>${open ? '▾' : '▸'} ${escHtml(cat)}</span>
-                    <span class="font-mono text-xs text-[var(--muted-foreground)]">${items.length} ${escHtml(t('unitEntries'))}</span>
-                  </button>
+                <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5 space-y-2 ${catEnabled ? '' : 'opacity-70'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-1.5 cursor-pointer shrink-0" title="${escHtml(t('glossCatEnabledTip'))}">
+                      <input type="checkbox" data-enable-cat="${escHtml(cat)}" ${catEnabled ? 'checked' : ''} class="accent-[var(--primary)] cursor-pointer">
+                    </label>
+                    <button type="button" data-toggle-cat="${escHtml(cat)}" class="flex-1 min-w-0 flex items-center justify-between gap-2 text-xs font-semibold text-[var(--foreground)] cursor-pointer">
+                      <span class="truncate">${open ? '▾' : '▸'} ${escHtml(displayCat)}</span>
+                      <span class="font-mono text-xs text-[var(--muted-foreground)] shrink-0">${items.length} ${escHtml(t('unitEntries'))}</span>
+                    </button>
+                  </div>
                   ${rowsHtml}
                 </div>`;
             })
             .join('');
+
+          listEl.querySelectorAll('[data-enable-cat]').forEach((cb) => {
+            cb.addEventListener('change', () => {
+              const cat = cb.dataset.enableCat;
+              const disabled = new Set(Array.isArray(state.cfg.disabledGlossaryCats) ? state.cfg.disabledGlossaryCats : []);
+              if (cb.checked) disabled.delete(cat);
+              else disabled.add(cat);
+              state.cfg.disabledGlossaryCats = [...disabled];
+              saveState();
+              renderGlossary();
+              renderTranscript();
+            });
+          });
 
           listEl.querySelectorAll('[data-toggle-cat]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -8287,6 +8687,63 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
+        function buildLangOptionsHtml(filterText = '', keepCode = '') {
+          const q = String(filterText || '').trim().toLowerCase();
+          const en = isEn();
+          const matches = (l) => {
+            if (!q) return true;
+            return (
+              l.code.toLowerCase().includes(q) ||
+              l.zh.toLowerCase().includes(q) ||
+              l.en.toLowerCase().includes(q) ||
+              l.shortZh.toLowerCase().includes(q)
+            );
+          };
+          const pinned = SUPPORTED_LANGUAGES.filter((l) => l.pinned && (matches(l) || l.code === keepCode));
+          const others = SUPPORTED_LANGUAGES.filter((l) => !l.pinned && (matches(l) || l.code === keepCode));
+          const fmtOpt = (l) => {
+            const label = en ? `${l.en} · ${l.zh} (${l.code})` : `${l.zh} · ${l.en} (${l.code})`;
+            return `<option value="${escHtml(l.code)}">${escHtml(label)}</option>`;
+          };
+          let html = '';
+          if (pinned.length) {
+            html += `<optgroup label="${escHtml(t('langGroupPinned'))}">${pinned.map(fmtOpt).join('')}</optgroup>`;
+          }
+          if (others.length) {
+            html += `<optgroup label="${escHtml(t('langGroupAll'))}">${others.map(fmtOpt).join('')}</optgroup>`;
+          }
+          return html || SUPPORTED_LANGUAGES.slice(0, 12).map(fmtOpt).join('');
+        }
+
+        function populateLanguageSelects(filterText = '') {
+          const srcSel = $('cfg-source-lang');
+          const tgtSel = $('cfg-target-lang');
+          if (srcSel) {
+            const cur = srcSel.value || state.cfg.sourceLang || 'en';
+            srcSel.innerHTML = buildLangOptionsHtml(filterText, cur);
+            srcSel.value = cur;
+          }
+          if (tgtSel) {
+            const cur = tgtSel.value || state.cfg.targetLang || 'zh-TW';
+            tgtSel.innerHTML = buildLangOptionsHtml(filterText, cur);
+            tgtSel.value = cur;
+          }
+        }
+
+        function renderQuickTransModeButton() {
+          const btn = $('btn-quick-trans-mode');
+          if (!btn) return;
+          const en = isEn();
+          const srcMode = state.cfg.sourceLangMode || 'auto';
+          const srcMeta = getLangMeta(state.cfg.sourceLang || 'en');
+          const tgtMeta = getLangMeta(state.cfg.targetLang || 'zh-TW');
+          const tMode = state.cfg.translationMode || 'one-way';
+          const srcTxt = srcMode === 'fixed' ? (en ? srcMeta.shortEn : srcMeta.shortZh) : (en ? 'Auto' : '自動');
+          const tgtTxt = en ? tgtMeta.shortEn : tgtMeta.shortZh;
+          const arrow = tMode === 'two-way' ? '⇄' : '→';
+          btn.textContent = `${srcTxt} ${arrow} ${tgtTxt}`;
+        }
+
         function openSettings(initialTab = 'engines') {
           $('cfg-gemini-key').value = state.cfg.geminiApiKey || '';
           $('cfg-gemini-model').value = state.cfg.geminiModel;
@@ -8301,7 +8758,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if ($('cfg-key-passphrase-wrap')) $('cfg-key-passphrase-wrap').classList.toggle('hidden', kMode !== 'passphrase');
           $('cfg-stt-mode').value = state.cfg.sttMode || 'gemini-transcribe-live';
           syncSttBoxHighlight();
-          $('cfg-direction').value = state.cfg.direction || 'en-to-zh';
+          if ($('cfg-lang-search')) $('cfg-lang-search').value = '';
+          populateLanguageSelects('');
+          if ($('cfg-source-mode')) $('cfg-source-mode').value = state.cfg.sourceLangMode || 'auto';
+          if ($('cfg-source-lang')) $('cfg-source-lang').value = state.cfg.sourceLang || 'en';
+          if ($('cfg-target-lang')) $('cfg-target-lang').value = state.cfg.targetLang || 'zh-TW';
+          if ($('cfg-translation-mode')) $('cfg-translation-mode').value = state.cfg.translationMode || 'one-way';
           $('cfg-enhance').value = state.cfg.voiceEnhance || 'laptop';
           $('cfg-gain-db').value = state.cfg.extraGainDb ?? 0;
           $('cfg-gain-label').textContent = `+${state.cfg.extraGainDb ?? 0} dB`;
@@ -8328,6 +8790,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           stopMicLevelTest();
           $('settings-modal').classList.add('hidden');
         }
+
+        $('cfg-lang-search')?.addEventListener('input', (e) => {
+          populateLanguageSelects(e.target.value || '');
+        });
+        $('btn-quick-trans-mode')?.addEventListener('click', () => {
+          state.cfg.translationMode = state.cfg.translationMode === 'two-way' ? 'one-way' : 'two-way';
+          state.cfg.direction = state.cfg.translationMode === 'two-way' ? 'auto-bilingual' : 'en-to-zh';
+          saveState();
+          renderQuickTransModeButton();
+          showNotice(state.cfg.translationMode === 'two-way' ? t('transModeSwitchedTwoWay') : t('transModeSwitchedOneWay'));
+        });
 
         document.querySelectorAll('.settings-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => setSettingsTab(btn.dataset.settingsTab));
@@ -8811,7 +9284,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.sonioxLangHints = $('cfg-soniox-langs')?.value || 'zh,en';
           state.cfg.sonioxRegion = ['jp', 'us', 'eu'].includes($('cfg-soniox-region')?.value) ? $('cfg-soniox-region').value : 'jp';
           state.cfg.deepgramLang = $('cfg-deepgram-lang')?.value || 'multi';
-          state.cfg.direction = $('cfg-direction').value || 'en-to-zh';
+          state.cfg.sourceLangMode = $('cfg-source-mode')?.value === 'fixed' ? 'fixed' : 'auto';
+          state.cfg.sourceLang = $('cfg-source-lang')?.value || state.cfg.sourceLang || 'en';
+          state.cfg.targetLang = $('cfg-target-lang')?.value || state.cfg.targetLang || 'zh-TW';
+          state.cfg.translationMode = $('cfg-translation-mode')?.value === 'two-way' ? 'two-way' : 'one-way';
+          state.cfg.direction = state.cfg.translationMode === 'two-way' ? 'auto-bilingual' : 'en-to-zh';
           state.cfg.voiceEnhance = $('cfg-enhance').value || 'laptop';
           state.cfg.extraGainDb = Number($('cfg-gain-db').value) || 0;
           state.cfg.micDeviceId = $('cfg-mic-device').value || '';
@@ -8846,6 +9323,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           if ($('cfg-key-passphrase')) $('cfg-key-passphrase').value = '';
           renderEnhanceButtons();
+          renderQuickTransModeButton();
           if (micEnhancer) {
             micEnhancer.apply(state.cfg.voiceEnhance, state.cfg.extraGainDb);
           }
@@ -8864,6 +9342,140 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         $('btn-save-settings').addEventListener('click', () => { void saveSettingsFromModal(); });
 
+        // ---------- Emergency Rescue Speak Bar (Big-Text Target Language + Browser TTS) ----------
+        let lastRescuePayload = null;
+
+        function getRescueSpeakTargetLang() {
+          const tgt = state.cfg.targetLang || 'zh-TW';
+          const src = state.cfg.sourceLang || 'en';
+          if (src && src !== tgt) return getLangMeta(src);
+          return getLangMeta(tgt === 'en' ? 'zh-TW' : 'en');
+        }
+
+        function stopRescueSpeech() {
+          try { window.speechSynthesis?.cancel(); } catch {}
+          if ($('btn-rescue-speak')) $('btn-rescue-speak').textContent = t('btnRescueSpeak');
+        }
+
+        function speakRescueOutput() {
+          if (!lastRescuePayload || !lastRescuePayload.translated) return;
+          if (!('speechSynthesis' in window)) {
+            showNotice(t('rescueNoTts'), true);
+            return;
+          }
+          if (window.speechSynthesis.speaking) {
+            stopRescueSpeech();
+            return;
+          }
+          const utt = new SpeechSynthesisUtterance(lastRescuePayload.translated);
+          utt.lang = lastRescuePayload.bcp47 || 'en-US';
+          utt.rate = 0.96;
+          utt.onstart = () => {
+            if ($('btn-rescue-speak')) $('btn-rescue-speak').textContent = t('btnRescueStopSpeak');
+          };
+          utt.onend = () => {
+            if ($('btn-rescue-speak')) $('btn-rescue-speak').textContent = t('btnRescueSpeak');
+          };
+          utt.onerror = () => {
+            if ($('btn-rescue-speak')) $('btn-rescue-speak').textContent = t('btnRescueSpeak');
+          };
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utt);
+        }
+
+        function renderComposerModeUI() {
+          const isRescue = state.composerMode === 'rescue';
+          const modeBtn = $('btn-composer-mode');
+          const roleBtn = $('manual-role-btn');
+          const inp = $('manual-input');
+          const submitBtn = $('btn-manual-submit');
+          if (modeBtn) {
+            modeBtn.textContent = isRescue ? t('composerModeRescue') : t('composerModeNote');
+            modeBtn.className = isRescue
+              ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--warning)]/20 text-[var(--warning)] border border-[var(--warning)] shrink-0 cursor-pointer'
+              : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer';
+          }
+          if (roleBtn) roleBtn.classList.toggle('hidden', isRescue);
+          if (inp) inp.placeholder = isRescue ? t('rescueInputPh') : t('manualInputPlaceholder');
+          if (submitBtn) submitBtn.textContent = isRescue ? t('btnRescueSubmit') : t('btnManualSubmit');
+        }
+
+        async function runEmergencyRescue(rawInput) {
+          const text = String(rawInput || '').trim();
+          if (!text) return;
+          if (!state.cfg.geminiApiKey.trim()) {
+            showNotice(isEn() ? 'Please add your Gemini API Key in Settings first.' : '請先於設定填入 Gemini API Key 才能使用救場即時翻譯。', true);
+            return;
+          }
+          const speakMeta = getRescueSpeakTargetLang();
+          const card = $('rescue-card');
+          const outEl = $('rescue-output');
+          const srcEl = $('rescue-source');
+          const badgeEl = $('rescue-lang-badge');
+          if (card) card.classList.remove('hidden');
+          if (badgeEl) {
+            badgeEl.textContent = isEn()
+              ? `🆘 Rescue Speak · → ${speakMeta.en}`
+              : `🆘 救場大字發言 · → ${speakMeta.zh} (${speakMeta.en})`;
+          }
+          if (outEl) outEl.textContent = isEn() ? 'Translating for live speaking...' : '正在秒速生成地道口語救場外語...';
+          if (srcEl) srcEl.textContent = text;
+          stopRescueSpeech();
+
+          try {
+            const systemPrompt = [
+              `You are an executive live conference interpreter. Convert the user's message into a concise, natural, polite, ready-to-speak sentence in ${speakMeta.en} (${speakMeta.zh}) suitable for speaking aloud in a live business or technical meeting.`,
+              glossaryPromptBlock(),
+              'Return strictly valid JSON only: {"spoken":"natural ready-to-speak sentence in target language"}',
+            ].filter(Boolean).join('\n\n');
+
+            const raw = await callGeminiApi({
+              systemPrompt,
+              userParts: [{ text: `Translate into natural spoken ${speakMeta.en}:\n${text}` }],
+              jsonMode: true,
+              fastThinking: true,
+            });
+            const parsed = parseJsonSafe(raw);
+            const translated = String(parsed.spoken || parsed.translation || '').trim();
+            if (!translated) throw new Error('Empty translation');
+            lastRescuePayload = { source: text, translated, bcp47: speakMeta.bcp47, langCode: speakMeta.code };
+            if (outEl) outEl.textContent = translated;
+            if (srcEl) srcEl.textContent = text;
+          } catch (err) {
+            if (outEl) outEl.textContent = (isEn() ? 'Rescue translation failed: ' : '救場翻譯失敗：') + (err?.message || err);
+          }
+        }
+
+        $('btn-composer-mode')?.addEventListener('click', () => {
+          state.composerMode = state.composerMode === 'rescue' ? 'note' : 'rescue';
+          renderComposerModeUI();
+          $('manual-input')?.focus();
+        });
+        $('btn-rescue-close')?.addEventListener('click', () => {
+          stopRescueSpeech();
+          $('rescue-card')?.classList.add('hidden');
+        });
+        $('btn-rescue-speak')?.addEventListener('click', speakRescueOutput);
+        $('btn-rescue-copy')?.addEventListener('click', () => {
+          if (!lastRescuePayload?.translated) return;
+          void copyText(lastRescuePayload.translated, t('rescueCopied'));
+        });
+        $('btn-rescue-append')?.addEventListener('click', () => {
+          if (!lastRescuePayload?.translated) return;
+          appendOrMergeSegment({
+            idPrefix: 'rsc',
+            role: 'me',
+            speakerId: 'spk-me',
+            label: getSpeakerDisplayName('spk-me'),
+            original: lastRescuePayload.translated,
+            translation: lastRescuePayload.source,
+            timestampMs: getCurrentElapsed(),
+            forceNew: true,
+          });
+          renderTranscript();
+          showNotice(t('rescueAppended'));
+        });
+
         $('manual-role-btn').addEventListener('click', () => {
           state.manualRole = state.manualRole === 'client' ? 'me' : 'client';
           $('manual-role-btn').textContent = state.manualRole === 'client' ? t('manualRoleRemote') : t('manualRoleMe');
@@ -8872,10 +9484,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function submitManualTranslation() {
           const val = $('manual-input').value.trim();
           if (!val) {
-            showNotice('請先在輸入框輸入英文或中文句子，再點「翻譯」。');
+            showNotice(isEn() ? 'Please enter a sentence first.' : '請先在輸入框輸入句子再送出。');
             return;
           }
           $('manual-input').value = '';
+          if (state.composerMode === 'rescue') {
+            void runEmergencyRescue(val);
+            return;
+          }
           addManualOrSpokenLine(val, state.manualRole);
           const list = $('transcript-list');
           if (list && list.firstElementChild) {
@@ -8889,6 +9505,363 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             e.preventDefault();
             submitManualTranslation();
           }
+        });
+
+        // ---------- AI Glossary Pack Generator (with Optional Google Search Grounding) & CSV/Excel Importer ----------
+        let aiGlossaryDraftItems = [];
+
+        function renderAiGlossaryPreview() {
+          const listEl = $('ai-glossary-preview-list');
+          const countEl = $('ai-glossary-preview-count');
+          if (!listEl) return;
+          const selectedCount = aiGlossaryDraftItems.filter((it) => it.selected).length;
+          if (countEl) {
+            countEl.textContent = t('aiGlossPreviewMeta', { sel: selectedCount, total: aiGlossaryDraftItems.length });
+          }
+          listEl.innerHTML = aiGlossaryDraftItems
+            .map(
+              (item, idx) => `
+              <label class="flex items-start gap-2 p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] cursor-pointer text-xs">
+                <input type="checkbox" data-ai-gloss-idx="${idx}" ${item.selected ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)] cursor-pointer">
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-[var(--foreground)]">${escHtml(item.term)}</div>
+                  <div class="text-[var(--foreground)]">${escHtml(item.translation)}</div>
+                  ${item.note ? `<div class="text-[var(--muted-foreground)]">${escHtml(item.note)}</div>` : ''}
+                </div>
+              </label>`
+            )
+            .join('');
+          listEl.querySelectorAll('[data-ai-gloss-idx]').forEach((cb) => {
+            cb.addEventListener('change', () => {
+              const i = Number(cb.dataset.aiGlossIdx);
+              if (aiGlossaryDraftItems[i]) {
+                aiGlossaryDraftItems[i].selected = cb.checked;
+                const sel = aiGlossaryDraftItems.filter((it) => it.selected).length;
+                if (countEl) countEl.textContent = t('aiGlossPreviewMeta', { sel, total: aiGlossaryDraftItems.length });
+              }
+            });
+          });
+        }
+
+        async function generateAiGlossaryPack() {
+          const promptInput = ($('ai-glossary-prompt')?.value || '').trim();
+          const statusEl = $('ai-glossary-status');
+          const previewBox = $('ai-glossary-preview');
+          const btn = $('btn-ai-gen-glossary');
+          if (!promptInput) {
+            showNotice(isEn() ? 'Please enter an industry, role, or meeting agenda first.' : '請先輸入產業別、職稱關鍵字或貼上會議議程。', true);
+            return;
+          }
+          if (!state.cfg.geminiApiKey.trim()) {
+            showNotice(isEn() ? 'Please add your Gemini API Key in Settings first.' : '請先於設定填入 Gemini API Key。', true);
+            return;
+          }
+          const useSearch = Boolean($('ai-glossary-search')?.checked);
+          if (btn) btn.disabled = true;
+          if (previewBox) previewBox.classList.add('hidden');
+          if (statusEl) {
+            statusEl.classList.remove('hidden');
+            statusEl.style.background = 'var(--content)';
+            statusEl.textContent = useSearch ? t('aiGlossBusySearch') : t('aiGlossBusy');
+          }
+
+          try {
+            const tgtMeta = getLangMeta(state.cfg.targetLang || 'zh-TW');
+            const tgtLabel = tgtMeta.code === 'zh-TW' ? '台灣繁體中文標準譯名（嚴禁簡體字）' : `${tgtMeta.en} (${tgtMeta.zh})`;
+            const systemPrompt = [
+              'You are a senior domain terminologist for international enterprise conferences.',
+              `Given an industry/role keyword or meeting agenda, curate 28 to 38 high-value acronyms, technical terms, product/model names, and jargon likely to be spoken in that meeting.`,
+              `Provide each item with: "term" (original English/acronym/foreign term), "translation" (accurate ${tgtLabel}), and "note" (brief context or common misrecognition tip).`,
+              'Also suggest a concise "packName" (2-10 words) for this glossary pack.',
+              'Strictly output valid JSON ONLY with NO markdown commentary outside the JSON block: {"packName":"...","terms":[{"term":"...","translation":"...","note":"..."}]}',
+            ].join('\n');
+
+            const raw = await callGeminiApi({
+              systemPrompt,
+              userParts: [{ text: `Topic / Industry / Agenda:\n${promptInput}` }],
+              jsonMode: !useSearch,
+              useGoogleSearch: useSearch,
+            });
+            const parsed = parseJsonSafe(raw);
+            const rawTerms = Array.isArray(parsed.terms) ? parsed.terms : [];
+            const cleaned = [];
+            const seen = new Set();
+            for (const row of rawTerms) {
+              const term = String(row?.term || '').trim();
+              const translation = String(row?.translation || '').trim();
+              const note = String(row?.note || '').trim();
+              const key = term.toLowerCase();
+              if (!term || !translation || seen.has(key)) continue;
+              seen.add(key);
+              cleaned.push({ term, translation, note, selected: true });
+            }
+            if (!cleaned.length) throw new Error(isEn() ? 'No terms returned by AI.' : 'AI 未回傳有效術語清單，請調整關鍵字再試一次。');
+            aiGlossaryDraftItems = cleaned;
+            const packName = String(parsed.packName || promptInput.slice(0, 18)).trim() || 'AI 產業術語包';
+            if ($('ai-glossary-pack-name')) $('ai-glossary-pack-name').value = packName;
+            if (statusEl) statusEl.classList.add('hidden');
+            if (previewBox) previewBox.classList.remove('hidden');
+            renderAiGlossaryPreview();
+          } catch (err) {
+            if (statusEl) {
+              statusEl.classList.remove('hidden');
+              statusEl.style.background = 'color-mix(in srgb, var(--error) 18%, var(--content))';
+              statusEl.textContent = (isEn() ? 'Generation failed: ' : '術語生成失敗：') + (err?.message || err);
+            }
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        }
+
+        function applyAiGlossaryPreview() {
+          const chosen = aiGlossaryDraftItems.filter((it) => it.selected);
+          if (!chosen.length) {
+            showNotice(isEn() ? 'Please select at least one term.' : '請至少勾選一筆術語再加入。', true);
+            return;
+          }
+          const packName = ($('ai-glossary-pack-name')?.value || '').trim() || 'AI 術語包';
+          const incoming = chosen.map((it, idx) => ({
+            id: `aig-${Date.now()}-${idx}`,
+            category: packName,
+            term: it.term,
+            translation: it.translation,
+            note: it.note || '',
+          }));
+          const { merged, added } = mergeGlossaryEntries(state.glossary, incoming);
+          state.glossary = merged;
+          // Ensure newly added pack is enabled and expanded!
+          state.cfg.disabledGlossaryCats = (state.cfg.disabledGlossaryCats || []).filter((c) => c !== packName);
+          state.glossaryExpanded = true;
+          state.glossaryOpenCats[packName] = true;
+          saveState();
+          renderGlossary();
+          renderTranscript();
+          $('ai-glossary-preview')?.classList.add('hidden');
+          aiGlossaryDraftItems = [];
+          showNotice(t('aiGlossAppliedNotice', { added, cat: packName }));
+        }
+
+        $('btn-ai-gen-glossary')?.addEventListener('click', () => { void generateAiGlossaryPack(); });
+        $('btn-ai-glossary-select-all')?.addEventListener('click', () => {
+          const allSelected = aiGlossaryDraftItems.every((it) => it.selected);
+          aiGlossaryDraftItems.forEach((it) => { it.selected = !allSelected; });
+          renderAiGlossaryPreview();
+        });
+        $('btn-ai-glossary-apply')?.addEventListener('click', applyAiGlossaryPreview);
+        $('btn-ai-glossary-cancel')?.addEventListener('click', () => {
+          aiGlossaryDraftItems = [];
+          $('ai-glossary-preview')?.classList.add('hidden');
+        });
+
+        // Pure-JS Zero-CDN CSV/TSV & Excel (.xlsx) Glossary Importer
+        function parseCsvRows(text) {
+          const clean = String(text || '').replace(/^\uFEFF/, '');
+          const firstLine = clean.split(/\r?\n/)[0] || '';
+          const delim = firstLine.includes('\t') && !firstLine.includes(',') ? '\t' : ',';
+          const rows = [];
+          let row = [];
+          let cell = '';
+          let inQuotes = false;
+          for (let i = 0; i < clean.length; i++) {
+            const ch = clean[i];
+            const next = clean[i + 1];
+            if (inQuotes) {
+              if (ch === '"' && next === '"') {
+                cell += '"';
+                i++;
+              } else if (ch === '"') {
+                inQuotes = false;
+              } else {
+                cell += ch;
+              }
+            } else if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === delim) {
+              row.push(cell.trim());
+              cell = '';
+            } else if (ch === '\r' || ch === '\n') {
+              if (ch === '\r' && next === '\n') i++;
+              row.push(cell.trim());
+              if (row.some((c) => c.length > 0)) rows.push(row);
+              row = [];
+              cell = '';
+            } else {
+              cell += ch;
+            }
+          }
+          if (cell.length > 0 || row.length > 0) {
+            row.push(cell.trim());
+            if (row.some((c) => c.length > 0)) rows.push(row);
+          }
+          return rows;
+        }
+
+        async function unzipXlsxEntries(arrayBuffer) {
+          const bytes = new Uint8Array(arrayBuffer);
+          const view = new DataView(arrayBuffer);
+          // Find End of Central Directory (EOCD) signature 0x06054b50
+          let eocdOff = -1;
+          for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+            if (view.getUint32(i, true) === 0x06054b50) {
+              eocdOff = i;
+              break;
+            }
+          }
+          if (eocdOff < 0) throw new Error('Invalid .xlsx ZIP container');
+          const cdCount = view.getUint16(eocdOff + 10, true);
+          let ptr = view.getUint32(eocdOff + 16, true);
+          const files = new Map();
+          const decoder = new TextDecoder('utf-8');
+
+          for (let k = 0; k < cdCount; k++) {
+            if (view.getUint32(ptr, true) !== 0x02014b50) break;
+            const method = view.getUint16(ptr + 10, true);
+            const compSize = view.getUint32(ptr + 20, true);
+            const nameLen = view.getUint16(ptr + 28, true);
+            const extraLen = view.getUint16(ptr + 30, true);
+            const commentLen = view.getUint16(ptr + 32, true);
+            const localOff = view.getUint32(ptr + 42, true);
+            const name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+            ptr += 46 + nameLen + extraLen + commentLen;
+
+            if (!/^(xl\/sharedStrings\.xml|xl\/worksheets\/sheet1\.xml)$/i.test(name)) continue;
+            const locNameLen = view.getUint16(localOff + 26, true);
+            const locExtraLen = view.getUint16(localOff + 28, true);
+            const dataStart = localOff + 30 + locNameLen + locExtraLen;
+            const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+            if (method === 0) {
+              files.set(name.toLowerCase(), decoder.decode(compSlice));
+            } else if (method === 8) {
+              if (typeof DecompressionStream === 'undefined') {
+                throw new Error('Browser lacks DecompressionStream for .xlsx — please save as .csv');
+              }
+              const ds = new DecompressionStream('deflate-raw');
+              const inflatedBuf = await new Response(new Blob([compSlice]).stream().pipeThrough(ds)).arrayBuffer();
+              files.set(name.toLowerCase(), decoder.decode(inflatedBuf));
+            }
+          }
+          return files;
+        }
+
+        async function parseXlsxRows(arrayBuffer) {
+          const files = await unzipXlsxEntries(arrayBuffer);
+          const parser = new DOMParser();
+          const sharedStrings = [];
+          const ssXml = files.get('xl/sharedstrings.xml');
+          if (ssXml) {
+            const doc = parser.parseFromString(ssXml, 'application/xml');
+            doc.querySelectorAll('si').forEach((si) => {
+              sharedStrings.push(Array.from(si.querySelectorAll('t')).map((tEl) => tEl.textContent || '').join(''));
+            });
+          }
+          const sheetXml = files.get('xl/worksheets/sheet1.xml');
+          if (!sheetXml) throw new Error('Worksheet sheet1.xml not found in .xlsx');
+          const sDoc = parser.parseFromString(sheetXml, 'application/xml');
+          const colToIdx = (ref) => {
+            const letters = String(ref || '').replace(/[^A-Z]/gi, '').toUpperCase();
+            let n = 0;
+            for (let i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+            return Math.max(0, n - 1);
+          };
+          const rows = [];
+          sDoc.querySelectorAll('sheetData > row').forEach((rowEl) => {
+            const arr = [];
+            rowEl.querySelectorAll('c').forEach((cEl) => {
+              const idx = colToIdx(cEl.getAttribute('r'));
+              const type = cEl.getAttribute('t');
+              let val = '';
+              if (type === 's') {
+                const v = Number(cEl.querySelector('v')?.textContent);
+                val = Number.isFinite(v) ? (sharedStrings[v] || '') : '';
+              } else if (type === 'inlineStr') {
+                val = Array.from(cEl.querySelectorAll('t')).map((tEl) => tEl.textContent || '').join('');
+              } else {
+                val = cEl.querySelector('v')?.textContent || '';
+              }
+              arr[idx] = String(val).trim();
+            });
+            if (arr.some((x) => x && x.length > 0)) rows.push(arr.map((x) => x || ''));
+          });
+          return rows;
+        }
+
+        function importGlossaryRows(rows, defaultCategory = '匯入術語') {
+          if (!Array.isArray(rows) || !rows.length) return { added: 0, skipped: 0 };
+          const incoming = [];
+          let startIdx = 0;
+          const firstRowStr = rows[0].join(' ').toLowerCase();
+          if (/^(term|原文|詞彙|術語|english|source|abbr)/.test(firstRowStr) || (firstRowStr.includes('term') && firstRowStr.includes('trans'))) {
+            startIdx = 1;
+          }
+          const touchedCats = new Set();
+          for (let i = startIdx; i < rows.length; i++) {
+            const r = rows[i] || [];
+            const term = String(r[0] || '').trim();
+            const translation = String(r[1] || '').trim();
+            const note = String(r[2] || '').trim();
+            const category = String(r[3] || '').trim() || defaultCategory;
+            if (!term || !translation) continue;
+            touchedCats.add(category);
+            incoming.push({
+              id: `imp-${Date.now()}-${i}`,
+              category,
+              term,
+              translation,
+              note,
+            });
+          }
+          const { merged, added } = mergeGlossaryEntries(state.glossary, incoming);
+          const skipped = Math.max(0, incoming.length - added);
+          state.glossary = merged;
+          touchedCats.forEach((cat) => {
+            state.glossaryOpenCats[cat] = true;
+            state.cfg.disabledGlossaryCats = (state.cfg.disabledGlossaryCats || []).filter((c) => c !== cat);
+          });
+          state.glossaryExpanded = true;
+          saveState();
+          renderGlossary();
+          renderTranscript();
+          return { added, skipped };
+        }
+
+        $('btn-import-glossary-file')?.addEventListener('click', () => $('import-glossary-file')?.click());
+        $('import-glossary-file')?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const baseCat = file.name.replace(/\.[^.]+$/, '').slice(0, 24) || '匯入術語';
+            let rows = [];
+            if (/\.xlsx$/i.test(file.name)) {
+              rows = await parseXlsxRows(await file.arrayBuffer());
+            } else {
+              rows = parseCsvRows(await file.text());
+            }
+            const { added, skipped } = importGlossaryRows(rows, baseCat);
+            if (!added && !skipped) {
+              showNotice(isEn() ? 'No valid term/translation rows found in file.' : '檔案中找不到有效的「原文,譯名」資料列。', true);
+            } else {
+              showNotice(t('glossImportedNotice', { added, skipped }));
+            }
+          } catch (err) {
+            showNotice((isEn() ? 'Import failed: ' : '匯入失敗：') + (err?.message || err), true);
+          }
+        });
+        $('btn-paste-csv-toggle')?.addEventListener('click', () => {
+          $('csv-paste-box')?.classList.toggle('hidden');
+          if (!$('csv-paste-box')?.classList.contains('hidden')) $('csv-paste-input')?.focus();
+        });
+        $('btn-csv-paste-cancel')?.addEventListener('click', () => {
+          $('csv-paste-box')?.classList.add('hidden');
+        });
+        $('btn-csv-paste-apply')?.addEventListener('click', () => {
+          const raw = ($('csv-paste-input')?.value || '').trim();
+          if (!raw) return;
+          const rows = parseCsvRows(raw);
+          const { added, skipped } = importGlossaryRows(rows, '匯入術語');
+          $('csv-paste-input').value = '';
+          $('csv-paste-box')?.classList.add('hidden');
+          showNotice(t('glossImportedNotice', { added, skipped }));
         });
 
         $('btn-generate-summary').addEventListener('click', generateSummary);
@@ -9559,6 +10532,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               }
               if (!state.cfg.sonioxLangHints) state.cfg.sonioxLangHints = 'zh,en';
               if (!state.cfg.deepgramLang) state.cfg.deepgramLang = 'multi';
+              if (!['one-way', 'two-way'].includes(state.cfg.translationMode)) {
+                state.cfg.translationMode = state.cfg.direction === 'auto-bilingual' ? 'two-way' : 'one-way';
+              }
+              if (!Array.isArray(state.cfg.disabledGlossaryCats)) state.cfg.disabledGlossaryCats = [];
             }
             if (Array.isArray(parsed.glossary) && parsed.glossary.length > 0) {
               state.glossary = parsed.glossary;
@@ -9582,6 +10559,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if ($('cfg-soniox-langs')) $('cfg-soniox-langs').value = state.cfg.sonioxLangHints || 'zh,en';
             if ($('cfg-deepgram-lang')) $('cfg-deepgram-lang').value = state.cfg.deepgramLang || 'multi';
             renderSourceButtons();
+            renderQuickTransModeButton();
             renderGlossary();
             renderSummary();
             showNotice('已成功匯入設定檔，所有金鑰（已 AES-256 加密保存）與術語表皆已還原！');
