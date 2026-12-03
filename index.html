@@ -228,6 +228,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button id="btn-rediarize-speakers" type="button" data-i18n="btnRediarize" data-i18n-title="btnRediarizeTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用完整錄音檔交由 Gemini AI 全域聲紋精準區分發言者 1／2／3">
                 🎙 AI 精準區分發言者
               </button>
+              <button id="btn-catchup" type="button" data-i18n="btnCatchup" data-i18n-title="btnCatchupTip" class="px-2.5 py-1 rounded-lg bg-[var(--warning)]/20 text-[var(--warning)] border border-[var(--warning)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="快速摘要最近 3–5 分鐘討論重點，10 秒跟上目前進度">
+                ⚡ 分神速覽
+              </button>
               <button id="btn-quick-download-transcript" type="button" data-i18n="btnQuickDownload" data-i18n-title="btnQuickDownloadTip" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="一鍵下載完整原語言逐字稿（依時間順序 .txt）">
                 ⬇ 下載逐字稿
               </button>
@@ -789,6 +792,32 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
             <button id="btn-cancel-delete-history" type="button" data-i18n="btnCancel" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer hover:opacity-90">取消</button>
             <button id="btn-confirm-delete-history" type="button" data-i18n="btnConfirmDelete" class="px-4 py-2 rounded-lg bg-[var(--error)] text-white font-semibold cursor-pointer hover:opacity-90">確認永久刪除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+<div id="catchup-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+      <div class="bg-[var(--card)] border border-[var(--warning)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
+        <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-[var(--card-border)]">
+          <div class="min-w-0">
+            <h2 data-i18n="catchupTitle" class="text-sm font-bold text-[var(--warning)] m-0">⚡ 分神速覽</h2>
+            <div data-i18n="catchupSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">10 秒快速跟上剛才的討論重點（錄音與字幕不會中斷）</div>
+          </div>
+          <button id="btn-close-catchup-modal" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">關閉</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]" role="group" aria-label="速覽時間範圍">
+              <button type="button" data-catchup-min="3" data-i18n="catchupMin3" class="catchup-min-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">最近 3 分鐘</button>
+              <button type="button" data-catchup-min="5" data-i18n="catchupMin5" class="catchup-min-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">最近 5 分鐘</button>
+              <button type="button" data-catchup-min="10" data-i18n="catchupMin10" class="catchup-min-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">最近 10 分鐘</button>
+            </div>
+            <button id="btn-refresh-catchup" type="button" data-i18n="catchupRefresh" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)] shrink-0">🔄 重新整理</button>
+          </div>
+          <div id="catchup-body" class="space-y-2.5"></div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+            <button id="btn-copy-catchup" type="button" data-i18n="catchupCopy" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">複製速覽重點</button>
+            <button id="btn-done-catchup" type="button" data-i18n="catchupDone" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">我跟上了</button>
           </div>
         </div>
       </div>
@@ -1448,6 +1477,27 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             secAes: 'AES-256 加密',
             unitSec: ' 秒',
             langSwitchedNotice: '已切換為繁體中文介面。',
+            btnCatchup: '⚡ 分神速覽',
+            btnCatchupTip: '快速摘要最近 3–5 分鐘討論重點，10 秒跟上目前進度',
+            catchupTitle: '⚡ 分神速覽',
+            catchupSubtitle: '10 秒快速跟上剛才的討論重點（錄音與字幕不會中斷）',
+            catchupMin3: '最近 3 分鐘',
+            catchupMin5: '最近 5 分鐘',
+            catchupMin10: '最近 10 分鐘',
+            catchupRefresh: '🔄 重新整理',
+            catchupCopy: '複製速覽重點',
+            catchupDone: '我跟上了',
+            catchupNoSpeech: '目前還沒有任何對話紀錄，請先開始錄音或上傳音檔後再使用分神速覽。',
+            catchupLoading: 'AI 正在速讀最近 {m} 分鐘的對話（共 {n} 則發言）...',
+            catchupTopicLabel: '🎯 現在正在討論什麼',
+            catchupPointsLabel: '📌 剛才這 {m} 分鐘的核心重點',
+            catchupActionsLabel: '⚡ 剛才的決議／待辦／需要你留意的提問',
+            catchupNoActions: '這段時間尚無特別指派或需要立即回應的事項。',
+            catchupMeta: '範圍：{start} – {end}（最近 {m} 分鐘 · 共 {n} 則發言）· {engine}',
+            catchupMetaFallback: '最近 {n} 則發言（{start} – {end}）· {engine}',
+            catchupOfflineNote: '（未填入 Gemini API Key，以下為本機最近發言快覽）',
+            catchupError: '速覽生成失敗：{err}',
+            catchupCopied: '已複製分神速覽重點到剪貼簿！',
           },
           en: {
             pageTitle: 'BridgeMeet: Live AI Interpreter & Transcription',
@@ -1699,6 +1749,27 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             secAes: 'AES-256',
             unitSec: 's',
             langSwitchedNotice: 'Switched interface to English.',
+            btnCatchup: '⚡ Catch Me Up',
+            btnCatchupTip: 'Summarize the last 3–5 minutes so you can catch up in 10 seconds',
+            catchupTitle: '⚡ Catch Me Up',
+            catchupSubtitle: '10-second recap of what was just discussed (recording keeps running)',
+            catchupMin3: 'Last 3 min',
+            catchupMin5: 'Last 5 min',
+            catchupMin10: 'Last 10 min',
+            catchupRefresh: '🔄 Refresh',
+            catchupCopy: 'Copy Brief',
+            catchupDone: 'Got It',
+            catchupNoSpeech: 'No transcript yet. Start recording or upload an audio file first to use Catch Me Up.',
+            catchupLoading: 'AI is scanning the last {m} minutes ({n} segments)...',
+            catchupTopicLabel: '🎯 What’s Being Discussed Right Now',
+            catchupPointsLabel: '📌 Key Points From the Last {m} Minutes',
+            catchupActionsLabel: '⚡ Decisions / Action Items / Questions to Watch',
+            catchupNoActions: 'No immediate decisions, action items, or questions directed at you in this window.',
+            catchupMeta: 'Window: {start} – {end} (last {m} min · {n} segments) · {engine}',
+            catchupMetaFallback: 'Latest {n} segments ({start} – {end}) · {engine}',
+            catchupOfflineNote: '(No Gemini API Key set — showing quick local recap of recent lines)',
+            catchupError: 'Failed to generate catch-up brief: {err}',
+            catchupCopied: 'Copied Catch Me Up brief to clipboard!',
           },
         };
 
@@ -3444,6 +3515,186 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             generatedAt: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
             engine: '本機基礎歸納',
           };
+        }
+
+        // ---------- Catch Me Up (分神速覽: Instant 3–5 Min Recent Discussion Brief) ----------
+        let catchupWindowMin = 5;
+        let catchupReqSeq = 0;
+        let lastCatchupPlainText = '';
+
+        function getRecentSegmentsForCatchup(windowMin = 5) {
+          const all = state.meeting.segments || [];
+          if (!all.length) {
+            return { segments: [], startMs: 0, endMs: 0, usedFallback: false };
+          }
+          const latestTs = Math.max(...all.map((s) => Number(s.timestampMs) || 0));
+          const anchorMs = state.isRecording ? Math.max(latestTs, getCurrentElapsed()) : latestTs;
+          const cutoffMs = Math.max(0, anchorMs - Math.max(1, Number(windowMin) || 5) * 60000);
+
+          let picked = all.filter((s) => (Number(s.timestampMs) || 0) >= cutoffMs);
+          let usedFallback = false;
+          if (picked.length < 3) {
+            picked = all.slice(-Math.min(12, all.length));
+            usedFallback = true;
+          }
+          if (picked.length > 90) {
+            picked = picked.slice(-90);
+          }
+          const startMs = Number(picked[0]?.timestampMs) || 0;
+          const endMs = Number(picked[picked.length - 1]?.timestampMs) || anchorMs;
+          return { segments: picked, startMs, endMs, usedFallback };
+        }
+
+        function renderCatchupMinButtons() {
+          document.querySelectorAll('.catchup-min-btn').forEach((btn) => {
+            const active = Number(btn.dataset.catchupMin) === catchupWindowMin;
+            btn.className = `catchup-min-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
+              active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }`;
+          });
+        }
+
+        function renderCatchupResult({ currentTopic, keyPoints, decisionsOrActions, metaText, isOffline }) {
+          const body = $('catchup-body');
+          if (!body) return;
+          const pts = Array.isArray(keyPoints) ? keyPoints.filter((x) => String(x || '').trim()) : [];
+          const acts = Array.isArray(decisionsOrActions) ? decisionsOrActions.filter((x) => String(x || '').trim()) : [];
+
+          body.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)] space-y-1.5">
+              <div class="text-xs font-bold text-[var(--link)]">${escHtml(t('catchupTopicLabel'))}</div>
+              <div class="text-sm font-semibold text-[var(--foreground)] leading-relaxed">${escHtml(currentTopic || '')}</div>
+              ${isOffline ? `<div class="text-xs text-[var(--muted-foreground)]">${escHtml(t('catchupOfflineNote'))}</div>` : ''}
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('catchupPointsLabel', { m: catchupWindowMin }))}</div>
+              <ul class="m-0 pl-4 space-y-1.5 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
+                ${pts.map((p) => `<li>${escHtml(p)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="text-xs font-bold text-[var(--warning)]">${escHtml(t('catchupActionsLabel'))}</div>
+              ${
+                acts.length
+                  ? `<ul class="m-0 pl-4 space-y-1.5 text-xs text-[var(--foreground)] leading-relaxed">${acts.map((a) => `<li>${escHtml(a)}</li>`).join('')}</ul>`
+                  : `<div class="text-xs text-[var(--muted-foreground)]">${escHtml(t('catchupNoActions'))}</div>`
+              }
+            </div>
+            <div class="text-xs font-mono text-[var(--muted-foreground)] px-1">${escHtml(metaText)}</div>
+          `;
+
+          lastCatchupPlainText = [
+            `${t('catchupTitle')} (${metaText})`,
+            '',
+            `${t('catchupTopicLabel')}: ${currentTopic || ''}`,
+            '',
+            t('catchupPointsLabel', { m: catchupWindowMin }),
+            ...pts.map((p) => `- ${p}`),
+            '',
+            t('catchupActionsLabel'),
+            ...(acts.length ? acts.map((a) => `- ${a}`) : [`- ${t('catchupNoActions')}`]),
+          ].join('\n');
+        }
+
+        async function runCatchupSummary(windowMin = catchupWindowMin) {
+          catchupWindowMin = Number(windowMin) || 5;
+          renderCatchupMinButtons();
+          const body = $('catchup-body');
+          const refreshBtn = $('btn-refresh-catchup');
+          if (!body) return;
+
+          const { segments, startMs, endMs, usedFallback } = getRecentSegmentsForCatchup(catchupWindowMin);
+          if (!segments.length) {
+            lastCatchupPlainText = '';
+            body.innerHTML = `<div class="p-4 rounded-xl bg-[var(--content)] border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">${escHtml(t('catchupNoSpeech'))}</div>`;
+            return;
+          }
+
+          const mySeq = ++catchupReqSeq;
+          if (refreshBtn) refreshBtn.disabled = true;
+          body.innerHTML = `
+            <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center gap-2.5 text-xs text-[var(--foreground)]">
+              <svg class="spin-slow shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+              <span>${escHtml(t('catchupLoading', { m: catchupWindowMin, n: segments.length }))}</span>
+            </div>`;
+
+          const buildMeta = (engineName) =>
+            t(usedFallback ? 'catchupMetaFallback' : 'catchupMeta', {
+              start: fmtTime(startMs),
+              end: fmtTime(endMs),
+              m: catchupWindowMin,
+              n: segments.length,
+              engine: engineName,
+            });
+
+          try {
+            const hasGemini = Boolean((state.cfg.geminiApiKey || '').trim());
+            if (!hasGemini) {
+              const recentLines = segments
+                .slice(-6)
+                .map((s) => `[${fmtTime(s.timestampMs)}] ${getSpeakerDisplayName(s.speakerId, s.label)}: ${s.translation || s.original}`);
+              const lastSeg = segments[segments.length - 1];
+              if (mySeq !== catchupReqSeq) return;
+              renderCatchupResult({
+                currentTopic: `${getSpeakerDisplayName(lastSeg.speakerId, lastSeg.label)}: ${lastSeg.translation || lastSeg.original}`,
+                keyPoints: recentLines,
+                decisionsOrActions: [],
+                metaText: buildMeta(isEn() ? 'Local Recap' : '本機快覽'),
+                isOffline: true,
+              });
+              return;
+            }
+
+            const recentTranscript = segments
+              .map((s) => `[${fmtTime(s.timestampMs)}] ${getSpeakerDisplayName(s.speakerId, s.label)}: ${s.original}${s.translation ? ` (${s.translation})` : ''}`)
+              .join('\n');
+
+            const systemPrompt = isEn()
+              ? [
+                  'You are an executive real-time meeting assistant helping a busy participant who briefly zoned out catch up in 10 seconds.',
+                  'Read the recent meeting transcript excerpt and return STRICT JSON ONLY in clear, concise English:',
+                  '{"currentTopic":"1 crisp headline sentence describing what is being discussed RIGHT NOW","keyPoints":["3 to 4 ultra-concise bullet points with speaker names & key numbers/facts"],"decisionsOrActions":["Any decision made, action item assigned, open question, or anything directed at the user — empty array [] if none"]}',
+                  glossaryPromptBlock(),
+                ].filter(Boolean).join('\n\n')
+              : [
+                  '你是頂尖跨國會議幕僚，專門幫助開會中途短暫分神的與會者在「10 秒內」秒懂現在正在討論什麼。',
+                  '請閱讀剛才幾分鐘的對話逐字稿，嚴格全程使用「台灣繁體中文」（嚴禁任何簡體字），只回傳純 JSON：',
+                  '{"currentTopic":"用 1 句最精準的話破題：大家『現在這一刻』正在討論的核心主題是什麼","keyPoints":["3 到 4 點超精煉重點，帶出發言者與關鍵數字／爭點／進度"],"decisionsOrActions":["剛才剛達成的結論、待辦事項、風險提問，或任何需要使用者留意／回應的重點（若無則回傳空陣列 []）"]}',
+                  glossaryPromptBlock(),
+                ].filter(Boolean).join('\n\n');
+
+            const raw = await callGeminiApi({
+              systemPrompt,
+              userParts: [{ text: `Meeting: ${getEffectiveMeetingTitle()}\nWindow: last ${catchupWindowMin} minutes\n\nRecent transcript:\n${recentTranscript}` }],
+              jsonMode: true,
+              fastThinking: true,
+            });
+            if (mySeq !== catchupReqSeq) return;
+
+            const parsed = parseJsonSafe(raw);
+            renderCatchupResult({
+              currentTopic: String(parsed?.currentTopic || '').trim() || (isEn() ? 'Ongoing discussion' : '會議進行中'),
+              keyPoints: Array.isArray(parsed?.keyPoints) ? parsed.keyPoints : [],
+              decisionsOrActions: Array.isArray(parsed?.decisionsOrActions) ? parsed.decisionsOrActions : [],
+              metaText: buildMeta(`Gemini (${state.cfg.geminiModel || 'gemini-3.5-flash-lite'})`),
+              isOffline: false,
+            });
+          } catch (err) {
+            if (mySeq !== catchupReqSeq) return;
+            body.innerHTML = `<div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--error)] text-xs text-[var(--error)] leading-relaxed">${escHtml(t('catchupError', { err: err?.message || err }))}</div>`;
+          } finally {
+            if (mySeq === catchupReqSeq && refreshBtn) refreshBtn.disabled = false;
+          }
+        }
+
+        function openCatchupModal() {
+          $('catchup-modal')?.classList.remove('hidden');
+          void runCatchupSummary(catchupWindowMin);
+        }
+
+        function closeCatchupModal() {
+          catchupReqSeq += 1;
+          $('catchup-modal')?.classList.add('hidden');
         }
 
         // ---------- Audio Recording & Ordered Zero-Loss Chunk Queue ----------
@@ -8340,13 +8591,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const speakerModalClone = $('speaker-modal') ? $('speaker-modal').cloneNode(true) : null;
           const newMeetingModalClone = $('new-meeting-modal') ? $('new-meeting-modal').cloneNode(true) : null;
           const deleteHistoryModalClone = $('delete-history-modal') ? $('delete-history-modal').cloneNode(true) : null;
+          const catchupModalClone = $('catchup-modal') ? $('catchup-modal').cloneNode(true) : null;
 
           // Sanitize transient UI & private session data so nothing leaks to a public GitHub repo
           const sanitizeTree = (root) => {
             ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'interim-card', 'glossary-body', 'btn-rediarize-speakers', 'empty-ready-pill', 'home-gemini-msg', 'gemini-unlock-card', 'unlock-vault-msg', 'home-key-passphrase', 'cfg-key-passphrase-wrap', 'soniox-test-msg', 'deepgram-test-msg'].forEach((id) =>
               root.querySelector('#' + id)?.classList.add('hidden')
             );
-            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list', 'home-gemini-msg', 'unlock-vault-msg', 'soniox-test-msg', 'deepgram-test-msg', 'delete-history-target-title', 'delete-history-target-meta'].forEach((id) => {
+            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list', 'home-gemini-msg', 'unlock-vault-msg', 'soniox-test-msg', 'deepgram-test-msg', 'delete-history-target-title', 'delete-history-target-meta', 'catchup-body'].forEach((id) => {
               const el = root.querySelector('#' + id);
               if (el) el.textContent = '';
             });
@@ -8387,6 +8639,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (deleteHistoryModalClone) {
             sanitizeTree(deleteHistoryModalClone);
             deleteHistoryModalClone.classList.add('hidden');
+          }
+          if (catchupModalClone) {
+            sanitizeTree(catchupModalClone);
+            catchupModalClone.classList.add('hidden');
           }
 
           // Extract ONLY our own application script (zero preview-host shims or CSP meta tags)
@@ -8477,6 +8733,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             speakerModalClone ? speakerModalClone.outerHTML : '',
             newMeetingModalClone ? newMeetingModalClone.outerHTML : '',
             deleteHistoryModalClone ? deleteHistoryModalClone.outerHTML : '',
+            catchupModalClone ? catchupModalClone.outerHTML : '',
             '    <script id="bridgemeet-app-script">',
             appScript,
             '    <' + '/script>',
@@ -8723,9 +8980,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('delete-history-modal')?.addEventListener('click', (e) => {
           if (e.target === $('delete-history-modal')) closeDeleteHistoryModal();
         });
+
+        // Catch Me Up (分神速覽) Modal handlers
+        $('btn-catchup')?.addEventListener('click', openCatchupModal);
+        $('btn-close-catchup-modal')?.addEventListener('click', closeCatchupModal);
+        $('btn-done-catchup')?.addEventListener('click', closeCatchupModal);
+        $('btn-refresh-catchup')?.addEventListener('click', () => { void runCatchupSummary(catchupWindowMin); });
+        $('btn-copy-catchup')?.addEventListener('click', () => {
+          if (!lastCatchupPlainText) return;
+          void copyText(lastCatchupPlainText, t('catchupCopied'));
+        });
+        document.querySelectorAll('.catchup-min-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mins = Number(btn.dataset.catchupMin) || 5;
+            void runCatchupSummary(mins);
+          });
+        });
+        $('catchup-modal')?.addEventListener('click', (e) => {
+          if (e.target === $('catchup-modal')) closeCatchupModal();
+        });
+
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && pendingDeleteHistoryId) {
-            closeDeleteHistoryModal();
+          if (e.key === 'Escape') {
+            if (pendingDeleteHistoryId) closeDeleteHistoryModal();
+            if ($('catchup-modal') && !$('catchup-modal').classList.contains('hidden')) closeCatchupModal();
           }
         });
 
