@@ -639,17 +639,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <div class="font-semibold text-xs">智慧斷句與防漏字設定（避免話沒講完就被切斷）</div>
             <div class="space-y-1">
               <label for="cfg-pause-ms" class="flex justify-between text-[var(--muted-foreground)]">
-                <span>斷句停頓容忍時間（說完停頓多久才斷句，推薦 1.8–2.2 秒）</span>
-                <span id="cfg-pause-label" class="font-mono text-[var(--foreground)]">1.8 秒</span>
+                <span>斷句停頓容忍時間（說完停頓多久才斷句，推薦 0.9–1.2 秒最即時）</span>
+                <span id="cfg-pause-label" class="font-mono text-[var(--foreground)]">1.1 秒</span>
               </label>
-              <input id="cfg-pause-ms" type="range" min="1000" max="3500" step="100" value="1800" class="w-full accent-[var(--primary)]">
+              <input id="cfg-pause-ms" type="range" min="600" max="3000" step="100" value="1100" class="w-full accent-[var(--primary)]">
             </div>
             <div class="space-y-1">
               <label for="cfg-chunk-sec" class="flex justify-between text-[var(--muted-foreground)]">
                 <span>單句最長等待時間（WAV 模式超時將自動保留 1 秒重疊防漏字）</span>
-                <span id="cfg-chunk-label" class="font-mono text-[var(--foreground)]">15 秒</span>
+                <span id="cfg-chunk-label" class="font-mono text-[var(--foreground)]">10 秒</span>
               </label>
-              <input id="cfg-chunk-sec" type="range" min="8" max="25" step="1" value="15" class="w-full accent-[var(--primary)]">
+              <input id="cfg-chunk-sec" type="range" min="6" max="20" step="1" value="10" class="w-full accent-[var(--primary)]">
             </div>
             <div class="space-y-1">
               <label for="cfg-webspeech-lang" class="text-[var(--muted-foreground)] block">Web Speech 備援模式辨識語言（僅 Web Speech 模式使用）</label>
@@ -928,15 +928,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           keyStorageMode: 'device',
           sttMode: 'gemini-transcribe-live',
           direction: 'en-to-zh',
-          pauseMs: 1800,
-          chunkSec: 15,
+          pauseMs: 1100,
+          chunkSec: 10,
           webSpeechLang: 'zh-TW',
           captureSource: 'mic',
           voiceEnhance: 'laptop',
           extraGainDb: 0,
           micDeviceId: '',
           liveAudioOutput: false,
-          cfgVersion: 2,
+          cfgVersion: 3,
           pharmaGlossaryMergedV1: true,
         });
 
@@ -1033,12 +1033,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.sttMode = 'webspeech-gemini';
           cfgNeedsSave = true;
         }
-        if ((state.cfg.cfgVersion || 1) < 2) {
-          state.cfg.direction = 'en-to-zh';
-          if (!state.cfg.pauseMs || state.cfg.pauseMs < 1200) state.cfg.pauseMs = 1800;
-          if (!state.cfg.chunkSec || state.cfg.chunkSec < 10) state.cfg.chunkSec = 15;
+        if ((state.cfg.cfgVersion || 1) < 3) {
+          if (!state.cfg.direction) state.cfg.direction = 'en-to-zh';
+          state.cfg.pauseMs = 1100;
+          state.cfg.chunkSec = 10;
           if (!state.cfg.webSpeechLang) state.cfg.webSpeechLang = 'zh-TW';
-          state.cfg.cfgVersion = 2;
+          state.cfg.cfgVersion = 3;
           cfgNeedsSave = true;
         }
         if (!state.cfg.pharmaGlossaryMergedV1) {
@@ -1689,7 +1689,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 bestLag = lag;
               }
             }
-            if (bestLag < 0 || bestCorr < 0.42) return null;
+            if (bestLag < 0 || bestCorr < 0.30) return null;
             return effRate / bestLag;
           };
 
@@ -1713,10 +1713,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             let sumSq = 0;
             for (let i = 0; i < sig16k.length; i++) sumSq += sig16k[i] * sig16k[i];
             const rms = Math.sqrt(sumSq / Math.max(1, sig16k.length));
-            if (rms < 0.008 || sig16k.length < FFT_SIZE) return { rms, feat: null };
+            if (rms < 0.0045 || sig16k.length < FFT_SIZE) return { rms, feat: null };
 
             const f0 = estimateVoicePitch16k(sig16k);
-            if (!f0) return { rms, feat: null };
 
             // Average power spectrum over up to 2 overlapping 512-sample (32ms) windows for smooth timbre
             const halfBins = FFT_SIZE >> 1;
@@ -1767,8 +1766,41 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             norm = Math.sqrt(norm) || 1;
             for (let c = 0; c < NUM_MFCC; c++) mfcc[c] /= norm;
 
-            const pitchSemi = 12 * Math.log2(f0 / 150); // semitones relative to 150 Hz
+            // Keep MFCC timbre even if F0 pitch wasn't crisp on noisy laptop/Zoom audio
+            const pitchSemi = f0 ? 12 * Math.log2(f0 / 150) : null;
             return { rms, feat: { pitch: pitchSemi, centroid: centroidNorm, mfcc } };
+          };
+
+          const aggregateFrames = (list) => {
+            if (!list || !list.length) return null;
+            const pitched = list.filter((f) => f.feat && f.feat.pitch !== null);
+            let avgPitch = null;
+            if (pitched.length >= 2) {
+              const sorted = [...pitched].sort((a, b) => a.feat.pitch - b.feat.pitch);
+              const trim = Math.floor(sorted.length * 0.15);
+              const core = sorted.slice(trim, sorted.length - trim || sorted.length);
+              let pAcc = 0;
+              for (const f of core) pAcc += f.feat.pitch;
+              avgPitch = pAcc / core.length;
+            } else if (pitched.length === 1) {
+              avgPitch = pitched[0].feat.pitch;
+            }
+
+            let avgCentroid = 0;
+            const avgMfcc = new Array(NUM_MFCC).fill(0);
+            for (const f of list) {
+              avgCentroid += f.feat.centroid;
+              for (let i = 0; i < NUM_MFCC; i++) avgMfcc[i] += f.feat.mfcc[i];
+            }
+            avgCentroid /= list.length;
+            let mNorm = 0;
+            for (let i = 0; i < NUM_MFCC; i++) {
+              avgMfcc[i] /= list.length;
+              mNorm += avgMfcc[i] * avgMfcc[i];
+            }
+            mNorm = Math.sqrt(mNorm) || 1;
+            for (let i = 0; i < NUM_MFCC; i++) avgMfcc[i] /= mNorm;
+            return { pitch: avgPitch, centroid: avgCentroid, mfcc: avgMfcc };
           };
 
           const speakerDistance = (a, b) => {
@@ -1776,34 +1808,34 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             let dot = 0;
             for (let i = 0; i < NUM_MFCC; i++) dot += a.mfcc[i] * b.mfcc[i];
             const cosDist = Math.max(0, 1 - Math.max(-1, Math.min(1, dot)));
-            // Pitch difference in semitones (~2.5 semitones is already meaningful between same-gender speakers)
-            const pitchDiff = Math.abs(a.pitch - b.pitch) / 3.0;
-            const centDiff = Math.abs(a.centroid - b.centroid) * 1.15;
-            return cosDist * 3.8 + pitchDiff * 0.85 + centDiff * 0.55;
+            const centDiff = Math.abs(a.centroid - b.centroid) * 1.1;
+            if (a.pitch !== null && b.pitch !== null) {
+              const pitchDiff = Math.abs(a.pitch - b.pitch) / 2.6;
+              return cosDist * 4.2 + pitchDiff * 0.9 + centDiff * 0.5;
+            }
+            return cosDist * 5.0 + centDiff * 0.7;
           };
 
           const pushFrame = (float32, rate, channel = 'mic') => {
             const now = Date.now();
             const sig16k = downsampleFloat16k(float32, rate);
 
-            // Store rolling 16kHz PCM for live AI voiceprint calibration (mix mic/tab cleanly by taking active track)
-            if (!hasDualTrack || channel === 'tab' || channel === 'mic') {
+            // Store rolling 16kHz PCM for live AI voiceprint calibration
+            if (!hasDualTrack || channel === 'tab') {
               const durMs = (sig16k.length / 16000) * 1000;
               const pcm = new Int16Array(sig16k.length);
               for (let i = 0; i < sig16k.length; i++) {
                 const s = Math.max(-1, Math.min(1, sig16k[i]));
                 pcm[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
               }
-              if (!hasDualTrack || channel === 'tab') {
-                pcmRing.push({ tsStart: now - durMs, tsEnd: now, pcm });
-                while (pcmRing.length > 0 && now - pcmRing[0].tsEnd > AUDIO_RING_MS) {
-                  pcmRing.shift();
-                }
+              pcmRing.push({ tsStart: now - durMs, tsEnd: now, pcm });
+              while (pcmRing.length > 0 && now - pcmRing[0].tsEnd > AUDIO_RING_MS) {
+                pcmRing.shift();
               }
             }
 
             const { rms, feat } = extractFeatureVec(sig16k);
-            if (rms > 0.005 || feat) {
+            if (rms > 0.0035 || feat) {
               frames.push({ ts: now, channel, rms, feat });
             }
             while (frames.length > 0 && now - frames[0].ts > RING_MS) {
@@ -1829,15 +1861,34 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             return encodeInt16Wav(merged, 16000);
           };
 
+          // Real-time mid-stream speaker-turn detector: detects when Speaker B jumps in without a silence pause
+          const hasAcousticSpeakerShift = (sinceEpoch) => {
+            if (!sinceEpoch) return false;
+            const now = Date.now();
+            if (now - sinceEpoch < 1800) return false;
+            const targetChannel = hasDualTrack ? 'tab' : null;
+            const early = frames.filter(
+              (f) => f.feat && (!targetChannel || f.channel === targetChannel) && f.ts >= sinceEpoch && f.ts <= sinceEpoch + 1200
+            );
+            const late = frames.filter(
+              (f) => f.feat && (!targetChannel || f.channel === targetChannel) && f.ts >= now - 1100
+            );
+            if (early.length < 3 || late.length < 3) return false;
+            const vEarly = aggregateFrames(early);
+            const vLate = aggregateFrames(late);
+            if (!vEarly || !vLate) return false;
+            return speakerDistance(vEarly, vLate) > 0.72;
+          };
+
           const identifyRecentSpeaker = (lookbackMs = 4500, opts = {}) => {
             const now = Date.now();
             let recent;
             if (opts && opts.startEpoch && opts.endEpoch && opts.endEpoch >= opts.startEpoch) {
-              const sWin = opts.startEpoch - 250;
-              const eWin = opts.endEpoch + 300;
+              const sWin = opts.startEpoch - 200;
+              const eWin = opts.endEpoch + 250;
               recent = frames.filter((f) => f.ts >= sWin && f.ts <= eWin);
             } else {
-              const cutoff = now - Math.max(1200, Math.min(12000, lookbackMs));
+              const cutoff = now - Math.max(1000, Math.min(10000, lookbackMs));
               recent = frames.filter((f) => f.ts >= cutoff);
             }
 
@@ -1849,7 +1900,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 if (f.channel === 'tab') tabEnergy += f.rms * f.rms;
                 else micEnergy += f.rms * f.rms;
               }
-              if (micEnergy > tabEnergy * 1.3 && micEnergy > 0.0004) {
+              if (micEnergy > tabEnergy * 1.25 && micEnergy > 0.00025) {
                 const changed = lastSpeakerId && lastSpeakerId !== 'spk-me';
                 lastSpeakerId = 'spk-me';
                 return {
@@ -1868,7 +1919,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (usable.length < 2) {
               const fallbackId = lastSpeakerId || 'spk-1';
               if (!speakers.length) {
-                speakers.push({ id: 'spk-1', mfcc: null, pitch: 0, centroid: 0, count: 0 });
+                speakers.push({ id: 'spk-1', mfcc: null, pitch: null, centroid: 0, count: 0 });
               }
               return {
                 speakerId: fallbackId,
@@ -1878,30 +1929,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               };
             }
 
-            // Robust trimmed median/mean across voiced frames of THIS utterance only
-            const sortedByPitch = [...usable].sort((a, b) => a.feat.pitch - b.feat.pitch);
-            const trim = Math.floor(sortedByPitch.length * 0.15);
-            const core = sortedByPitch.slice(trim, sortedByPitch.length - trim || sortedByPitch.length);
-
-            let avgPitch = 0;
-            let avgCentroid = 0;
-            const avgMfcc = new Array(NUM_MFCC).fill(0);
-            for (const f of core) {
-              avgPitch += f.feat.pitch;
-              avgCentroid += f.feat.centroid;
-              for (let i = 0; i < NUM_MFCC; i++) avgMfcc[i] += f.feat.mfcc[i];
-            }
-            avgPitch /= core.length;
-            avgCentroid /= core.length;
-            let mNorm = 0;
-            for (let i = 0; i < NUM_MFCC; i++) {
-              avgMfcc[i] /= core.length;
-              mNorm += avgMfcc[i] * avgMfcc[i];
-            }
-            mNorm = Math.sqrt(mNorm) || 1;
-            for (let i = 0; i < NUM_MFCC; i++) avgMfcc[i] /= mNorm;
-
-            const curFeat = { pitch: avgPitch, centroid: avgCentroid, mfcc: avgMfcc };
+            const curFeat = aggregateFrames(usable);
             const prevStepDist = lastUtteranceVec ? speakerDistance(curFeat, lastUtteranceVec) : 0;
             lastUtteranceVec = curFeat;
 
@@ -1917,29 +1945,31 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               }
             }
 
-            // Tuned threshold for MFCC cosine + semitone pitch: separates both opposite-gender AND distinct same-gender voices
-            const NEW_SPEAKER_THRESHOLD = 1.18;
-            if (!bestSpk || (bestDist > NEW_SPEAKER_THRESHOLD && speakers.length < MAX_SPEAKERS && core.length >= 2)) {
+            // Tuned for real Zoom/Teams/laptop band-limited audio: separates distinct voices reliably
+            const NEW_SPEAKER_THRESHOLD = 0.82;
+            if (!bestSpk || (bestDist > NEW_SPEAKER_THRESHOLD && speakers.length < MAX_SPEAKERS && usable.length >= 2)) {
               const emptySlot = speakers.find((s) => !s.mfcc);
               if (emptySlot) {
-                emptySlot.mfcc = avgMfcc.slice();
-                emptySlot.pitch = avgPitch;
-                emptySlot.centroid = avgCentroid;
+                emptySlot.mfcc = curFeat.mfcc.slice();
+                emptySlot.pitch = curFeat.pitch;
+                emptySlot.centroid = curFeat.centroid;
                 emptySlot.count = 1;
                 bestSpk = emptySlot;
               } else {
                 const newId = `spk-${speakers.length + 1}`;
-                bestSpk = { id: newId, mfcc: avgMfcc.slice(), pitch: avgPitch, centroid: avgCentroid, count: 1 };
+                bestSpk = { id: newId, mfcc: curFeat.mfcc.slice(), pitch: curFeat.pitch, centroid: curFeat.centroid, count: 1 };
                 speakers.push(bestSpk);
               }
-            } else if (bestSpk && bestDist < 0.85) {
+            } else if (bestSpk && bestDist < 0.55) {
               // Only adapt centroid on confident matches so Speaker 2 doesn't corrupt Speaker 1's voiceprint!
               const alpha = Math.max(0.06, 1 / (bestSpk.count + 4));
-              bestSpk.pitch = bestSpk.pitch * (1 - alpha) + avgPitch * alpha;
-              bestSpk.centroid = bestSpk.centroid * (1 - alpha) + avgCentroid * alpha;
+              if (curFeat.pitch !== null) {
+                bestSpk.pitch = bestSpk.pitch === null ? curFeat.pitch : bestSpk.pitch * (1 - alpha) + curFeat.pitch * alpha;
+              }
+              bestSpk.centroid = bestSpk.centroid * (1 - alpha) + curFeat.centroid * alpha;
               let n2 = 0;
               for (let i = 0; i < NUM_MFCC; i++) {
-                bestSpk.mfcc[i] = bestSpk.mfcc[i] * (1 - alpha) + avgMfcc[i] * alpha;
+                bestSpk.mfcc[i] = bestSpk.mfcc[i] * (1 - alpha) + curFeat.mfcc[i] * alpha;
                 n2 += bestSpk.mfcc[i] * bestSpk.mfcc[i];
               }
               n2 = Math.sqrt(n2) || 1;
@@ -1949,7 +1979,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             const changedLikely = Boolean(
               (lastSpeakerId && lastSpeakerId !== bestSpk.id) ||
-              prevStepDist > 0.92
+              prevStepDist > 0.62
             );
             lastSpeakerId = bestSpk.id;
             return {
@@ -1960,10 +1990,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             };
           };
 
-          return { pushFrame, identifyRecentSpeaker, exportAudioSliceWav };
+          return { pushFrame, identifyRecentSpeaker, exportAudioSliceWav, hasAcousticSpeakerShift };
         }
 
-        // ---------- Live Rolling Background AI Speaker Calibration (Every ~45s) ----------
+        // ---------- Live Rolling Background AI Speaker Calibration (Every ~12s) ----------
         let liveDiarizeInFlight = false;
         let lastLiveDiarizeAt = 0;
         let knownVoiceProfiles = {}; // { 'spk-1': '男聲・偏低沉', 'spk-2': '女聲・清亮' }
@@ -1975,15 +2005,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (!speakerTracker || !state.cfg.geminiApiKey.trim()) return;
           if (Date.now() < geminiCooldownUntil) return;
           const now = Date.now();
-          if (now - lastLiveDiarizeAt < 40000) return;
+          if (now - lastLiveDiarizeAt < 12000) return;
 
-          // Collect uncalibrated remote/mic segments within the rolling 60s audio window
+          // Collect remote/mic segments within the rolling 58s audio window
           const cutoff = now - 58000;
           const windowSegs = state.meeting.segments.filter(
             (s) => s.role !== 'me' && s.startEpoch && s.endEpoch && s.startEpoch >= cutoff
           );
           const uncalibrated = windowSegs.filter((s) => !s.aiCalibrated);
-          if (uncalibrated.length < 2) return;
+          if (windowSegs.length < 2 || uncalibrated.length < 1) return;
 
           const minEpoch = Math.min(...windowSegs.map((s) => s.startEpoch));
           const maxEpoch = Math.max(...windowSegs.map((s) => s.endEpoch));
@@ -2203,14 +2233,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
 
             const lastEndsCleanly = /[.!?。！？]$/.test(last.original.trim());
-            const lastIsShort = last.original.trim().length < 22;
-            const incomingIsShort = orig.length < 14;
+            const lastIsShort = last.original.trim().length < 18;
+            const incomingIsShort = orig.length < 12;
             const shouldMerge =
               sameSpeaker &&
               !changedLikely &&
-              gapMs <= 8500 &&
-              last.original.length < 220 &&
-              (!lastEndsCleanly || (lastIsShort && gapMs <= 5500) || (incomingIsShort && gapMs <= 4500));
+              gapMs <= 5000 &&
+              last.original.length < 150 &&
+              (!lastEndsCleanly || (lastIsShort && gapMs <= 3500) || (incomingIsShort && last.original.length < 30 && gapMs <= 2500));
 
             if (shouldMerge) {
               const prevOrig = last.original;
@@ -2842,15 +2872,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               $('interim-trans')?.classList.add('hidden');
             }
 
-            const pauseFlushMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
-            const dynamicMaxMs = Math.max(8000, Math.min(25000, (Number(state.cfg.chunkSec) || 15) * 1000));
-            const effectiveMaxMs = maxChunkMs ? Math.max(8000, dynamicMaxMs) : dynamicMaxMs;
+            const pauseFlushMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
+            const dynamicMaxMs = Math.max(6000, Math.min(20000, (Number(state.cfg.chunkSec) || 10) * 1000));
+            const effectiveMaxMs = maxChunkMs ? Math.max(6000, dynamicMaxMs) : dynamicMaxMs;
 
-            // Require longer pause when only a very short snippet (< 1.5s voice) was spoken
-            const requiredSilence = activeVoiceMs < 1500 ? Math.max(pauseFlushMs + 800, 2600) : pauseFlushMs;
-            const naturalPause = activeVoiceMs >= 700 && silenceMs >= requiredSilence;
-            const softCap = speechMs >= effectiveMaxMs && silenceMs >= 500;
-            const hardCap = speechMs >= effectiveMaxMs + 6000;
+            // Fast natural pause flush (~0.6-1.1s) + soft breath cap (~7s) so user never waits 15-20s for translation
+            const requiredSilence = activeVoiceMs < 1100 ? Math.max(900, Math.min(1600, pauseFlushMs)) : Math.max(550, Math.min(1100, Math.round(pauseFlushMs * 0.65)));
+            const naturalPause = activeVoiceMs >= 650 && silenceMs >= requiredSilence;
+            const softCap = speechMs >= Math.min(effectiveMaxMs, 7500) && silenceMs >= 280;
+            const hardCap = speechMs >= Math.min(effectiveMaxMs + 2000, 12000);
             if (naturalPause) {
               flushSpeech(false);
             } else if (softCap || hardCap) {
@@ -2894,11 +2924,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let pendingSegIds = [];
           let lastTransAt = 0;
 
-          // Client-side smart utterance stitcher (prevents premature mid-sentence splits & 1-char loss)
+          // Client-side low-latency utterance stitcher + live mid-sentence draft translator
           let bufferedFinal = '';
           let currentInterim = '';
+          let livePreviewTrans = '';
+          let previewTimer = null;
+          let previewInFlight = false;
+          let lastPreviewSrc = '';
+          let lastPreviewAt = 0;
           let utteranceStartMs = 0;
           let utteranceStartEpoch = 0;
+          let utteranceEndEpoch = 0;
           let noiseFloor = 0.004;
           let lastVoiceAt = 0;
 
@@ -2907,29 +2943,71 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearTimeout(refreshTimer);
             clearTimeout(transBatchTimer);
             clearTimeout(commitTimer);
+            clearTimeout(previewTimer);
+          };
+
+          const scheduleLivePreviewTranslate = (combined) => {
+            clearTimeout(previewTimer);
+            const clean = String(combined || '').trim();
+            if (!clean || clean.length < 22) return;
+            if (state.cfg.direction === 'en-to-zh' && isPureChineseText(clean)) return;
+            if (Date.now() < geminiCooldownUntil || previewInFlight) return;
+            if (clean === lastPreviewSrc) return;
+            const wait = Math.max(900, lastPreviewAt + 2200 - Date.now());
+            previewTimer = setTimeout(async () => {
+              const latest = joinTranscriptChunks(bufferedFinal, currentInterim).trim();
+              if (!latest || latest.length < 22 || latest === lastPreviewSrc || previewInFlight) return;
+              if (state.cfg.direction === 'en-to-zh' && isPureChineseText(latest)) return;
+              if (Date.now() < geminiCooldownUntil) return;
+              previewInFlight = true;
+              lastPreviewSrc = latest;
+              lastPreviewAt = Date.now();
+              try {
+                const draft = await translateLine(latest);
+                // Only display if the user is still on the same active utterance
+                if (draft && joinTranscriptChunks(bufferedFinal, currentInterim).trim()) {
+                  livePreviewTrans = draft;
+                  $('interim-trans').textContent = '即時譯文：' + draft;
+                  $('interim-trans').classList.remove('hidden');
+                }
+              } catch {
+                // Silent fail for live preview; final commit translator will still run
+              } finally {
+                previewInFlight = false;
+              }
+            }, wait);
           };
 
           const updateLiveInterimUI = () => {
             const combined = joinTranscriptChunks(bufferedFinal, currentInterim);
             if (!combined) {
               $('interim-card').classList.add('hidden');
+              $('interim-trans').classList.add('hidden');
+              livePreviewTrans = '';
+              lastPreviewSrc = '';
               return;
             }
             $('interim-card').classList.remove('hidden');
             $('interim-badge').textContent = currentInterim
-              ? 'Gemini 3.5 Transcribe 即時聽寫中...'
-              : '等待語句完整（說完停頓即寫入）...';
+              ? 'Gemini 3.5 即時同步聽寫中...'
+              : '即時翻譯處理中...';
             $('interim-text').textContent = combined;
-            $('interim-trans').classList.add('hidden');
+            if (livePreviewTrans) {
+              $('interim-trans').textContent = '即時譯文：' + livePreviewTrans;
+              $('interim-trans').classList.remove('hidden');
+            } else {
+              $('interim-trans').classList.add('hidden');
+            }
+            scheduleLivePreviewTranslate(combined);
           };
 
-          // Pace translation calls >= 4.5s apart so Gemini Free Tier (15 RPM) is never exceeded
+          // Fast 900ms batch pacing (with automatic 429 cooldown backoff) for near-instant simultaneous translation
           const scheduleTranslationFlush = () => {
             if (!pendingSegIds.length || transBatchTimer) return;
             const now = Date.now();
             const cooldownWait = Math.max(0, geminiCooldownUntil - now);
-            const paceWait = Math.max(0, lastTransAt + 4600 - now);
-            const delay = Math.max(400, cooldownWait, paceWait);
+            const paceWait = Math.max(0, lastTransAt + 900 - now);
+            const delay = Math.max(150, cooldownWait, paceWait);
             transBatchTimer = setTimeout(async () => {
               transBatchTimer = null;
               if (!pendingSegIds.length) return;
@@ -2981,25 +3059,32 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           const commitUtterance = (includeInterim = false) => {
             clearTimeout(commitTimer);
+            clearTimeout(previewTimer);
             commitTimer = null;
             const text = includeInterim
               ? joinTranscriptChunks(bufferedFinal, currentInterim)
               : bufferedFinal.trim();
             const ts = utteranceStartMs || getCurrentElapsed();
             const nowEp = Date.now();
-            const startEp = utteranceStartEpoch || Math.max(0, (lastVoiceAt || nowEp) - 2800);
-            const endEp = Math.max(startEp + 250, lastVoiceAt || nowEp);
+            const startEp = utteranceStartEpoch || Math.max(0, (utteranceEndEpoch || lastVoiceAt || nowEp) - 2400);
+            const endEp = includeInterim
+              ? Math.max(startEp + 250, lastVoiceAt || nowEp)
+              : Math.max(startEp + 250, utteranceEndEpoch || lastVoiceAt || nowEp);
+            const previewFallback = livePreviewTrans;
             bufferedFinal = '';
             if (includeInterim) currentInterim = '';
+            livePreviewTrans = '';
+            lastPreviewSrc = '';
             utteranceStartMs = 0;
             utteranceStartEpoch = 0;
+            utteranceEndEpoch = 0;
             updateLiveInterimUI();
 
             const clean = String(text || '').trim();
             if (!clean) return;
 
             const spk = speakerTracker
-              ? speakerTracker.identifyRecentSpeaker(Math.max(2500, endEp - startEp + 600), { startEpoch: startEp, endEpoch: endEp })
+              ? speakerTracker.identifyRecentSpeaker(Math.max(2000, endEp - startEp + 450), { startEpoch: startEp, endEpoch: endEp })
               : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client', changedLikely: false };
             const prelimSkip = state.cfg.direction === 'en-to-zh' && isPureChineseText(clean);
             const { seg, skipped } = appendOrMergeSegment({
@@ -3008,7 +3093,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               speakerId: spk.speakerId,
               label: getSpeakerDisplayName(spk.speakerId, spk.label),
               original: clean,
-              translation: prelimSkip ? '' : '翻譯中...',
+              translation: prelimSkip ? '' : (previewFallback || '翻譯中...'),
               timestampMs: ts,
               startEpoch: startEp,
               endEpoch: endEp,
@@ -3024,28 +3109,38 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               if (!pendingSegIds.includes(seg.id)) pendingSegIds.push(seg.id);
               scheduleTranslationFlush();
             }
+            // Trigger live background AI voiceprint calibration as soon as 2+ utterances exist (12s cooldown)
+            void runLiveAiSpeakerCalibration();
           };
 
           const scheduleUtteranceCommit = () => {
             clearTimeout(commitTimer);
             const cur = bufferedFinal.trim();
             if (!cur) return;
-            const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+            const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
             const endsCleanly = /[.!?。！？]$/.test(cur);
-            let waitMs = pauseMs;
-            if (cur.length < 14 && !endsCleanly) {
-              // Very short unpunctuated fragment ("有", "單位", "不一樣") — wait longer for the speaker to finish the thought
-              waitMs = Math.max(pauseMs + 1400, 3200);
-            } else if (endsCleanly && cur.length >= 20) {
-              waitMs = Math.max(1100, Math.round(pauseMs * 0.75));
+            const endsClause = /[,，、;；:：]$/.test(cur);
+            const ageMs = utteranceStartEpoch ? Date.now() - utteranceStartEpoch : 0;
+
+            // Fast simultaneous commit: NEVER wait for a long room silence once a sentence/clause is ready!
+            let waitMs = Math.min(950, pauseMs);
+            if (endsCleanly && cur.length >= 12) {
+              waitMs = 220;
+            } else if (cur.length >= 85 || (endsClause && cur.length >= 42) || (ageMs >= 4200 && cur.length >= 16)) {
+              waitMs = 150;
+            } else if (cur.length < 10 && !endsCleanly) {
+              // Keep very short 1-3 word fragment briefly so it stitches naturally without chopping
+              waitMs = Math.min(1500, Math.max(950, pauseMs));
             }
-            if (cur.length >= 260 && endsCleanly) waitMs = 450;
-            if (cur.length >= 420) waitMs = 150;
 
             commitTimer = setTimeout(() => {
-              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 800;
-              if (speakingNow && bufferedFinal.length < 420) {
-                // Speaker is still talking — wait a bit longer instead of chopping mid-sentence
+              const latest = bufferedFinal.trim();
+              if (!latest) return;
+              const latestAge = utteranceStartEpoch ? Date.now() - utteranceStartEpoch : 0;
+              const latestEndsCleanly = /[.!?。！？]$/.test(latest);
+              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 550;
+              // Only defer briefly if it's still a short unfinished fragment AND younger than 3.8s
+              if (speakingNow && !latestEndsCleanly && latest.length < 48 && latestAge < 3800) {
                 scheduleUtteranceCommit();
                 return;
               }
@@ -3091,7 +3186,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 .filter(Boolean)
                 .slice(0, 300);
               const transcriptionCfg = vocab.length ? { customVocabulary: vocab } : {};
-              const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+              const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
+              const serverSilenceMs = Math.max(450, Math.min(850, Math.round(pauseMs * 0.55)));
               const setupPayload = {
                 model: 'models/gemini-3.5-transcribe-live',
                 generationConfig: {
@@ -3103,9 +3199,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 setupPayload.realtimeInputConfig = {
                   automaticActivityDetection: {
                     startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
-                    endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
-                    prefixPaddingMs: 500,
-                    silenceDurationMs: pauseMs,
+                    endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
+                    prefixPaddingMs: 350,
+                    silenceDurationMs: serverSilenceMs,
                   },
                 };
               }
@@ -3120,8 +3216,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 if (msg.setupComplete) {
                   setupDone = true;
                   flushPreConnectBuffer();
-                  const pauseSec = ((Number(state.cfg.pauseMs) || 1800) / 1000).toFixed(1);
-                  showNotice(`Gemini 3.5 Transcribe Live 已連線（已載入 ${Math.min(300, state.glossary.length)} 筆術語強化｜防早斷句 ${pauseSec} 秒＋防漏字續連緩衝）！`);
+                  showNotice(`Gemini 3.5 Transcribe Live 已連線（低延遲逐句即時翻譯＋即時聲紋校對＋${Math.min(300, state.glossary.length)} 筆藥廠術語）！`);
                   refreshTimer = setTimeout(() => {
                     if (running && ws) ws.close(1000, 'refresh');
                   }, 9 * 60 * 1000);
@@ -3135,17 +3230,36 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 if (!sc) return;
                 const interim = sc.interimInputTranscription?.text;
                 if (interim && interim.trim()) {
+                  // If previous sentence is already complete or aged, commit it IMMEDIATELY so Speaker 2 doesn't stall Speaker 1's translation!
+                  const prevBuf = bufferedFinal.trim();
+                  const prevAge = utteranceStartEpoch ? Date.now() - utteranceStartEpoch : 0;
+                  if (
+                    prevBuf &&
+                    ((/[.!?。！？]$/.test(prevBuf) && prevBuf.length >= 12) ||
+                      prevBuf.length >= 70 ||
+                      (prevAge >= 4200 && prevBuf.length >= 16) ||
+                      (prevBuf.length >= 12 && speakerTracker?.hasAcousticSpeakerShift?.(utteranceStartEpoch)))
+                  ) {
+                    commitUtterance(false);
+                  }
                   if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
-                  if (!utteranceStartEpoch) utteranceStartEpoch = Date.now() - 400;
+                  if (!utteranceStartEpoch) utteranceStartEpoch = Date.now() - 450;
                   currentInterim = interim.trim();
                   lastVoiceAt = Date.now();
-                  clearTimeout(commitTimer);
                   updateLiveInterimUI();
                 }
                 const finalTxt = sc.inputTranscription?.text;
                 if (finalTxt && finalTxt.trim()) {
+                  // Split mid-stream if live acoustic voiceprint detects a new speaker jumped in without silence
+                  if (bufferedFinal.trim().length >= 12 && speakerTracker?.hasAcousticSpeakerShift?.(utteranceStartEpoch)) {
+                    commitUtterance(false);
+                  }
                   if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
-                  if (!utteranceStartEpoch) utteranceStartEpoch = Date.now() - 400;
+                  if (!utteranceStartEpoch) {
+                    const estDurMs = Math.max(800, Math.min(3500, finalTxt.trim().length * 45));
+                    utteranceStartEpoch = Math.max(0, Date.now() - estDurMs);
+                  }
+                  utteranceEndEpoch = Date.now();
                   bufferedFinal = joinTranscriptChunks(bufferedFinal, finalTxt.trim());
                   currentInterim = '';
                   updateLiveInterimUI();
@@ -3342,27 +3456,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               changedLikely: Boolean(spk.changedLikely),
             });
             renderTranscript();
+            void runLiveAiSpeakerCalibration();
           };
 
           const scheduleTurnCommit = (isTurnComplete = false) => {
             clearTimeout(flushTimer);
             const cur = (pendingOrig || pendingTrans).trim();
             if (!cur) return;
-            const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+            const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
             const endsCleanly = /[.!?。！？]$/.test(cur);
+            const ageMs = turnStartEpoch ? Date.now() - turnStartEpoch : 0;
             let delay = isTurnComplete
-              ? (cur.length < 14 && !endsCleanly
-                  ? Math.max(pauseMs + 1200, 3000)
-                  : endsCleanly && cur.length >= 20
-                    ? Math.max(1000, Math.round(pauseMs * 0.7))
-                    : pauseMs)
-              : Math.max(2400, pauseMs + 1000);
-            if (cur.length >= 360) delay = 250;
+              ? (endsCleanly || cur.length >= 16 ? 220 : Math.min(850, pauseMs))
+              : (endsCleanly && cur.length >= 16) || cur.length >= 90 || ageMs >= 4500
+                ? 280
+                : Math.min(1300, pauseMs);
 
             flushTimer = setTimeout(() => {
-              const speakingNow = Date.now() - lastVoiceAt < 800;
-              if (speakingNow && (pendingOrig || pendingTrans).length < 360) {
-                scheduleTurnCommit(true);
+              const latest = (pendingOrig || pendingTrans).trim();
+              if (!latest) return;
+              const latestAge = turnStartEpoch ? Date.now() - turnStartEpoch : 0;
+              const latestEndsCleanly = /[.!?。！？]$/.test(latest);
+              const speakingNow = Date.now() - lastVoiceAt < 550;
+              if (!isTurnComplete && speakingNow && !latestEndsCleanly && latest.length < 55 && latestAge < 4000) {
+                scheduleTurnCommit(false);
                 return;
               }
               commitTurn();
@@ -3432,7 +3549,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 glossaryPromptBlock(),
               ].filter(Boolean).join('\n\n');
 
-              const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+              const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
+              const serverSilenceMs = Math.max(450, Math.min(850, Math.round(pauseMs * 0.55)));
               const setupPayload = {
                 model: 'models/gemini-3.5-live-translate-preview',
                 systemInstruction: { parts: [{ text: sysText }] },
@@ -3450,9 +3568,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 setupPayload.realtimeInputConfig = {
                   automaticActivityDetection: {
                     startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
-                    endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
-                    prefixPaddingMs: 500,
-                    silenceDurationMs: pauseMs,
+                    endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
+                    prefixPaddingMs: 350,
+                    silenceDurationMs: serverSilenceMs,
                   },
                 };
               }
@@ -3599,8 +3717,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
             const now = Date.now();
             const cooldownWait = Math.max(0, geminiCooldownUntil - now);
-            const paceWait = Math.max(0, lastTransAt + 4600 - now);
-            const delay = Math.max(350, cooldownWait, paceWait);
+            const paceWait = Math.max(0, lastTransAt + 900 - now);
+            const delay = Math.max(150, cooldownWait, paceWait);
             transBatchTimer = setTimeout(async () => {
               transBatchTimer = null;
               if (!pendingSegIds.length || !String(state.cfg.geminiApiKey || '').trim()) return;
@@ -3793,20 +3911,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearTimeout(commitTimer);
             const cur = bufferedFinal.trim();
             if (!cur) return;
-            const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+            const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
             const endsCleanly = /[.!?。！？]$/.test(cur);
-            let waitMs = pauseMs;
-            if (cur.length < 14 && !endsCleanly) {
-              waitMs = Math.max(pauseMs + 1200, 3000);
-            } else if (endsCleanly && cur.length >= 22) {
-              waitMs = Math.max(1000, Math.round(pauseMs * 0.72));
+            const endsClause = /[,，、;；:：]$/.test(cur);
+            const ageMs = utteranceStartEpoch ? Date.now() - utteranceStartEpoch : 0;
+            let waitMs = Math.min(950, pauseMs);
+            if (endsCleanly && cur.length >= 12) {
+              waitMs = 220;
+            } else if (cur.length >= 85 || (endsClause && cur.length >= 42) || (ageMs >= 4200 && cur.length >= 16)) {
+              waitMs = 150;
+            } else if (cur.length < 10 && !endsCleanly) {
+              waitMs = Math.min(1500, Math.max(950, pauseMs));
             }
-            if (cur.length >= 240 && endsCleanly) waitMs = 400;
-            if (cur.length >= 400) waitMs = 150;
 
             commitTimer = setTimeout(() => {
-              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 750;
-              if (speakingNow && bufferedFinal.length < 400) {
+              const latest = bufferedFinal.trim();
+              if (!latest) return;
+              const latestAge = utteranceStartEpoch ? Date.now() - utteranceStartEpoch : 0;
+              const latestEndsCleanly = /[.!?。！？]$/.test(latest);
+              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 550;
+              if (speakingNow && !latestEndsCleanly && latest.length < 48 && latestAge < 3800) {
                 scheduleUtteranceCommit();
                 return;
               }
@@ -4133,18 +4257,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearTimeout(commitTimer);
             const cur = bufferedFinal.trim();
             if (!cur) return;
-            const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+            const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
             const endsCleanly = /[.!?。！？]$/.test(cur);
-            let waitMs = fast ? Math.max(700, Math.round(pauseMs * 0.55)) : pauseMs;
-            if (cur.length < 14 && !endsCleanly) {
-              waitMs = Math.max(pauseMs + 1100, 2900);
+            const endsClause = /[,，、;；:：]$/.test(cur);
+            const ageMs = utteranceStartEpoch ? Date.now() - utteranceStartEpoch : 0;
+            let waitMs = fast ? 240 : Math.min(950, pauseMs);
+            if (endsCleanly && cur.length >= 12) {
+              waitMs = 200;
+            } else if (cur.length >= 85 || (endsClause && cur.length >= 42) || (ageMs >= 4200 && cur.length >= 16)) {
+              waitMs = 150;
+            } else if (cur.length < 10 && !endsCleanly) {
+              waitMs = Math.min(1500, Math.max(950, pauseMs));
             }
-            if (cur.length >= 240 && endsCleanly) waitMs = 350;
-            if (cur.length >= 400) waitMs = 150;
 
             commitTimer = setTimeout(() => {
-              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 750;
-              if (speakingNow && bufferedFinal.length < 400) {
+              const latest = bufferedFinal.trim();
+              if (!latest) return;
+              const latestAge = utteranceStartEpoch ? Date.now() - utteranceStartEpoch : 0;
+              const latestEndsCleanly = /[.!?。！？]$/.test(latest);
+              const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 550;
+              if (speakingNow && !latestEndsCleanly && latest.length < 48 && latestAge < 3800) {
                 scheduleUtteranceCommit(false);
                 return;
               }
@@ -5857,10 +5989,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('cfg-gain-db').value = state.cfg.extraGainDb ?? 0;
           $('cfg-gain-label').textContent = `+${state.cfg.extraGainDb ?? 0} dB`;
           $('cfg-live-audio').checked = Boolean(state.cfg.liveAudioOutput);
-          const pauseMs = Math.max(1000, Math.min(3500, Number(state.cfg.pauseMs) || 1800));
+          const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
           if ($('cfg-pause-ms')) $('cfg-pause-ms').value = pauseMs;
           if ($('cfg-pause-label')) $('cfg-pause-label').textContent = (pauseMs / 1000).toFixed(1) + ' 秒';
-          const chunkSec = Math.max(8, Math.min(25, Number(state.cfg.chunkSec) || 15));
+          const chunkSec = Math.max(6, Math.min(20, Number(state.cfg.chunkSec) || 10));
           $('cfg-chunk-sec').value = chunkSec;
           $('cfg-chunk-label').textContent = chunkSec + ' 秒';
           if ($('cfg-webspeech-lang')) $('cfg-webspeech-lang').value = state.cfg.webSpeechLang || 'zh-TW';
@@ -6347,10 +6479,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.extraGainDb = Number($('cfg-gain-db').value) || 0;
           state.cfg.micDeviceId = $('cfg-mic-device').value || '';
           state.cfg.liveAudioOutput = Boolean($('cfg-live-audio').checked);
-          state.cfg.pauseMs = Math.max(1000, Math.min(3500, Number($('cfg-pause-ms')?.value) || 1800));
-          state.cfg.chunkSec = Math.max(8, Math.min(25, Number($('cfg-chunk-sec').value) || 15));
+          state.cfg.pauseMs = Math.max(600, Math.min(3000, Number($('cfg-pause-ms')?.value) || 1100));
+          state.cfg.chunkSec = Math.max(6, Math.min(20, Number($('cfg-chunk-sec').value) || 10));
           state.cfg.webSpeechLang = $('cfg-webspeech-lang')?.value || 'zh-TW';
-          state.cfg.cfgVersion = 2;
+          state.cfg.cfgVersion = 3;
 
           try {
             if (!keepExistingPassVault) {
@@ -7485,7 +7617,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (state.isRecording && !state.isPaused) {
             void runLiveAiSpeakerCalibration();
           }
-        }, 20000);
+        }, 10000);
 
         const _origStartSession = startSession;
         startSession = async function (overrideSource, opts) {
