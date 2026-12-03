@@ -233,9 +233,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button id="btn-flip-order" type="button" data-i18n-title="flipOrderTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer" title="切換原文或譯文置頂">
                 原文優先
               </button>
-              <button id="btn-rediarize-speakers" type="button" data-i18n="btnRediarize" data-i18n-title="btnRediarizeTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用完整錄音檔交由 Gemini AI 全域聲紋精準區分發言者 1／2／3">
-                🎙 AI 精準區分發言者
-              </button>
               <button id="btn-retranscribe-final" type="button" data-i18n="btnRetranscribeFinal" data-i18n-title="btnRetranscribeFinalTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用本機完整錄音檔透過 Soniox Async ($0.10/hr) 或 Gemini 整場零漏句重轉（語者分離更準、轉完立刻刪除雲端檔）">
                 ✨ 散會精轉正式版
               </button>
@@ -292,9 +289,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 </button>
                 <button id="btn-empty-upload" type="button" data-i18n="btnEmptyUpload" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
                   📂 上傳錄音檔轉譯
-                </button>
-                <button id="btn-empty-history" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
-                  🕒 <span data-i18n="btnEmptyHistory">查看歷史會議</span> (<span id="empty-history-count">0</span>)
                 </button>
                 <button id="btn-empty-settings" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
                   開啟完整設定
@@ -557,10 +551,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Tab 3: Audio Recording & Export -->
           <div id="tab-export" class="space-y-3 hidden">
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span data-i18n="exportAudioHeading" class="text-xs font-semibold">會議錄音檔</span>
-                <button id="btn-new-meeting" type="button" data-i18n="btnNewMeetingSmall" class="text-xs text-[var(--link)] font-medium cursor-pointer">＋ 開新會議</button>
-              </div>
+              <div data-i18n="exportAudioHeading" class="text-xs font-semibold">會議錄音檔</div>
               <div id="audio-player-box" class="text-xs text-[var(--muted-foreground)] leading-relaxed">使用「麥克風收音」或「雙軌」結束錄音後，完整音檔會顯示於此供回放與下載。</div>
             </div>
 
@@ -1439,8 +1430,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           micDeviceId: '',
           liveAudioOutput: false,
           cfgVersion: 0,
-          pharmaGlossaryMergedV1: false,
-          pharmaGlossaryMergedV2: false,
           pharmaGlossaryMergedV3: false,
         });
 
@@ -1570,8 +1559,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             flipOrderOrigFirst: '原文優先',
             flipOrderTransFirst: '譯文優先',
             flipOrderTip: '切換原文或譯文置頂',
-            btnRediarize: '🎙 AI 精準區分發言者',
-            btnRediarizeTip: '使用完整錄音檔交由 Gemini AI 全域聲紋精準區分發言者 1／2／3',
             btnQuickDownload: '⬇ 下載逐字稿',
             btnQuickDownloadTip: '一鍵下載完整原語言逐字稿（依時間順序 .txt）',
             processingText: 'AI 正在處理最新語音片段...',
@@ -1582,7 +1569,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             heroDesc: '免安裝軟體、免伺服器，支援現場麥克風與線上會議雙軌收音、即時繁中口譯、自動區分發言者，會後一鍵匯出時間正序原語言逐字稿。',
             btnEmptyStart: '🎙 立即開始錄音',
             btnEmptyUpload: '📂 上傳錄音檔轉譯',
-            btnEmptyHistory: '查看歷史會議',
             btnEmptySettingsReady: '調整語音與加密設定',
             btnEmptySettingsSetup: '開啟完整設定',
             unlockTitle: '🔒 你的 API Key 已加密鎖定',
@@ -1701,9 +1687,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             optSttGeminiAudio: 'Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）',
             optSttGeminiSync: 'Gemini Live 同步口譯（超低延遲串流）',
             optSttWebSpeech: 'Web Speech + Gemini',
-            cfgDirectionLabel: '輸出語言與翻譯方向',
-            optDirZh: '一律繁體中文（外語→繁中・中文正字不翻英）',
-            optDirAuto: '雙向自動（外語→繁中・中文→英文）',
             cfgSonioxLabel: 'Soniox API Key（原生多人語者分離・中英夾雜推薦）',
             linkSonioxConsole: '前往 Soniox Console',
             cfgSonioxPlaceholder: '貼上 Soniox API Key（將與 Gemini Key 一併 AES-256 加密保存）',
@@ -1924,8 +1907,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             flipOrderOrigFirst: 'Original First',
             flipOrderTransFirst: 'Translation First',
             flipOrderTip: 'Toggle whether original or translation appears on top',
-            btnRediarize: '🎙 AI Diarize Speakers',
-            btnRediarizeTip: 'Use full recording with Gemini AI voiceprint analysis to refine Speaker 1/2/3 labels',
             btnQuickDownload: '⬇ Download .txt',
             btnQuickDownloadTip: 'Download complete chronological original-language transcript (.txt)',
             processingText: 'AI is processing the latest speech segment...',
@@ -1936,7 +1917,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             heroDesc: 'Zero installs, zero backend servers. Supports room mic & dual-track online meetings, live bilingual interpretation, speaker diarization, and one-click chronological transcript export.',
             btnEmptyStart: '🎙 Start Recording',
             btnEmptyUpload: '📂 Upload Audio File',
-            btnEmptyHistory: 'View Saved Meetings',
             btnEmptySettingsReady: 'Audio & Security Settings',
             btnEmptySettingsSetup: 'Open Full Settings',
             unlockTitle: '🔒 Your API Keys Are Encrypted & Locked',
@@ -2055,9 +2035,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             optSttGeminiAudio: 'Gemini Smart Chunk WAV (16kHz Lossless · Overlap Protection)',
             optSttGeminiSync: 'Gemini Live Simultaneous Interpreter (Ultra-low Latency)',
             optSttWebSpeech: 'Web Speech + Gemini',
-            cfgDirectionLabel: 'Output Language & Translation Direction',
-            optDirZh: 'Always Traditional Chinese (Foreign → ZH-TW; keep Chinese as-is)',
-            optDirAuto: 'Auto Two-Way (Foreign → ZH-TW; Chinese → English)',
             cfgSonioxLabel: 'Soniox API Key (Native Diarization · Best for Mixed ZH/EN)',
             linkSonioxConsole: 'Open Soniox Console',
             cfgSonioxPlaceholder: 'Paste Soniox API Key (encrypted with AES-256 vault)',
@@ -2362,10 +2339,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.captureSource = 'mic';
           cfgNeedsSave = true;
         }
-        if (state.cfg.sttMode === 'webspeech-claude') {
-          state.cfg.sttMode = 'webspeech-gemini';
-          cfgNeedsSave = true;
-        }
         if ((state.cfg.cfgVersion || 0) < 3) {
           if (!state.cfg.direction) state.cfg.direction = 'en-to-zh';
           state.cfg.pauseMs = 1100;
@@ -2398,8 +2371,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           );
           const { merged } = mergeGlossaryEntries(structuredClone(DEFAULT_GLOSSARY), userCustom);
           state.glossary = merged;
-          state.cfg.pharmaGlossaryMergedV1 = true;
-          state.cfg.pharmaGlossaryMergedV2 = true;
           state.cfg.pharmaGlossaryMergedV3 = true;
           cfgNeedsSave = true;
         }
@@ -7341,11 +7312,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function updateRediarizeButtonState() {
-          const btn = $('btn-rediarize-speakers');
-          if (btn) {
-            const canRun = Boolean(state.audioBlob) && state.meeting.segments.length > 0 && !state.isRecording;
-            btn.classList.toggle('hidden', !canRun);
-          }
           const retransBtn = $('btn-retranscribe-final');
           if (retransBtn) {
             const canRetrans = Boolean(state.audioBlob) && !state.isRecording;
@@ -7476,9 +7442,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             return;
           }
 
-          const topBtn = $('btn-rediarize-speakers');
           const sideBtn = $('btn-dl-rediarize');
-          if (topBtn) { topBtn.disabled = true; topBtn.textContent = 'AI 聲紋比對中...'; }
           if (sideBtn) { sideBtn.disabled = true; sideBtn.textContent = 'AI 聲紋比對中...'; }
           state.pendingJobs += 1;
           updateProcessingUI();
@@ -7566,7 +7530,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (uploadedMeta?.name) {
               void deleteGeminiFileQuietly(uploadedMeta.name, apiKey);
             }
-            if (topBtn) { topBtn.disabled = false; topBtn.textContent = t('btnRediarize'); }
             if (sideBtn) { sideBtn.disabled = false; sideBtn.textContent = t('btnAudioRediarize'); }
             state.pendingJobs = Math.max(0, state.pendingJobs - 1);
             updateProcessingUI();
@@ -8378,7 +8341,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if ($('history-count')) $('history-count').textContent = String(n);
           if ($('side-history-count')) $('side-history-count').textContent = String(n);
           if ($('header-history-count')) $('header-history-count').textContent = String(n);
-          if ($('empty-history-count')) $('empty-history-count').textContent = String(n);
           if ($('mobile-history-count')) $('mobile-history-count').textContent = `(${n})`;
         }
 
@@ -8615,27 +8577,77 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         }
 
-        let micTestTimer = null;
-        let micTestRaf = null;
-        let micTestStream = null;
-        let micTestCtx = null;
+        let micProbeTimer = null;
+        let micProbeRaf = null;
+        let micProbeStream = null;
+        let micProbeCtx = null;
 
-        function stopMicLevelTest() {
-          if (micTestTimer) {
-            clearTimeout(micTestTimer);
-            micTestTimer = null;
+        function stopActiveMicProbe() {
+          if (micProbeTimer) { clearTimeout(micProbeTimer); micProbeTimer = null; }
+          if (micProbeRaf) { cancelAnimationFrame(micProbeRaf); micProbeRaf = null; }
+          if (micProbeStream) {
+            try { micProbeStream.getTracks().forEach((tr) => tr.stop()); } catch {}
+            micProbeStream = null;
           }
-          if (micTestRaf) {
-            cancelAnimationFrame(micTestRaf);
-            micTestRaf = null;
+          if (micProbeCtx) {
+            try { micProbeCtx.close(); } catch {}
+            micProbeCtx = null;
           }
-          if (micTestStream) {
-            try { micTestStream.getTracks().forEach((tr) => tr.stop()); } catch {}
-            micTestStream = null;
-          }
-          if (micTestCtx) {
-            try { micTestCtx.close(); } catch {}
-            micTestCtx = null;
+        }
+
+        async function runMicLevelProbe({ deviceId = '', wrapEl = null, statusEl, pctEl, barEl, onDone = null }) {
+          if (!statusEl || !pctEl || !barEl) return;
+          stopActiveMicProbe();
+          if (wrapEl) wrapEl.classList.remove('hidden');
+          statusEl.textContent = t('micTestRunning');
+          statusEl.style.color = 'var(--foreground)';
+          pctEl.textContent = '0%';
+          barEl.style.width = '0%';
+
+          try {
+            micProbeStream = await navigator.mediaDevices.getUserMedia({
+              audio: deviceId ? { deviceId: { ideal: deviceId }, echoCancellation: false } : { echoCancellation: false },
+            });
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            micProbeCtx = new AudioCtx();
+            const src = micProbeCtx.createMediaStreamSource(micProbeStream);
+            const analyser = micProbeCtx.createAnalyser();
+            analyser.fftSize = 512;
+            src.connect(analyser);
+            const buf = new Float32Array(analyser.fftSize);
+            let peakPct = 0;
+
+            const tick = () => {
+              if (!micProbeCtx) return;
+              analyser.getFloatTimeDomainData(buf);
+              let sum = 0;
+              for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+              const rms = Math.sqrt(sum / buf.length);
+              const pct = Math.min(100, Math.round(rms * 380));
+              if (pct > peakPct) peakPct = pct;
+              barEl.style.width = `${pct}%`;
+              pctEl.textContent = `${pct}%`;
+              micProbeRaf = requestAnimationFrame(tick);
+            };
+            tick();
+
+            micProbeTimer = setTimeout(() => {
+              stopActiveMicProbe();
+              barEl.style.width = `${peakPct}%`;
+              pctEl.textContent = `${peakPct}%`;
+              if (peakPct >= 6) {
+                statusEl.textContent = t('micTestOk', { pct: peakPct });
+                statusEl.style.color = 'var(--success)';
+              } else {
+                statusEl.textContent = t('micTestSilent', { pct: peakPct });
+                statusEl.style.color = 'var(--warning)';
+              }
+              if (typeof onDone === 'function') onDone(peakPct);
+            }, 3000);
+          } catch (err) {
+            stopActiveMicProbe();
+            statusEl.textContent = err?.message || t('micTestSilent', { pct: 0 });
+            statusEl.style.color = 'var(--error)';
           }
         }
 
@@ -8657,66 +8669,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
-        async function runMicLevelTest3s() {
-          const wrap = $('mic-test-wrap');
-          const statusEl = $('mic-test-status');
-          const pctEl = $('mic-test-pct');
-          const barEl = $('mic-test-bar');
-          if (!wrap || !statusEl || !pctEl || !barEl) return;
-          stopMicLevelTest();
-          wrap.classList.remove('hidden');
-          statusEl.textContent = t('micTestRunning');
-          statusEl.style.color = 'var(--foreground)';
-          pctEl.textContent = '0%';
-          barEl.style.width = '0%';
-
-          try {
-            const devId = $('cfg-mic-device')?.value || '';
-            const constraints = {
-              audio: devId ? { deviceId: { ideal: devId }, echoCancellation: false } : { echoCancellation: false },
-            };
-            micTestStream = await navigator.mediaDevices.getUserMedia(constraints);
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            micTestCtx = new AudioCtx();
-            const src = micTestCtx.createMediaStreamSource(micTestStream);
-            const analyser = micTestCtx.createAnalyser();
-            analyser.fftSize = 512;
-            src.connect(analyser);
-            const buf = new Float32Array(analyser.fftSize);
-            let peakPct = 0;
-
-            const tick = () => {
-              if (!micTestCtx) return;
-              analyser.getFloatTimeDomainData(buf);
-              let sum = 0;
-              for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-              const rms = Math.sqrt(sum / buf.length);
-              const pct = Math.min(100, Math.round(rms * 380));
-              if (pct > peakPct) peakPct = pct;
-              barEl.style.width = `${pct}%`;
-              pctEl.textContent = `${pct}%`;
-              micTestRaf = requestAnimationFrame(tick);
-            };
-            tick();
-
-            micTestTimer = setTimeout(() => {
-              stopMicLevelTest();
-              barEl.style.width = `${peakPct}%`;
-              pctEl.textContent = `${peakPct}%`;
-              if (peakPct >= 6) {
-                statusEl.textContent = t('micTestOk', { pct: peakPct });
-                statusEl.style.color = 'var(--success)';
-              } else {
-                statusEl.textContent = t('micTestSilent', { pct: peakPct });
-                statusEl.style.color = 'var(--warning)';
-              }
-              void refreshMicDevices();
-            }, 3000);
-          } catch (err) {
-            stopMicLevelTest();
-            statusEl.textContent = err?.message || t('micTestSilent', { pct: 0 });
-            statusEl.style.color = 'var(--error)';
-          }
+        function runMicLevelTest3s() {
+          return runMicLevelProbe({
+            deviceId: $('cfg-mic-device')?.value || '',
+            wrapEl: $('mic-test-wrap'),
+            statusEl: $('mic-test-status'),
+            pctEl: $('mic-test-pct'),
+            barEl: $('mic-test-bar'),
+            onDone: () => { void refreshMicDevices(); },
+          });
         }
 
         async function refreshMicDevices() {
@@ -8869,7 +8830,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function closeSettings() {
-          stopMicLevelTest();
+          stopActiveMicProbe();
           $('settings-modal').classList.add('hidden');
         }
 
@@ -8978,7 +8939,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         });
 
         $('btn-quick-download-transcript')?.addEventListener('click', downloadTranscriptOneClick);
-        $('btn-rediarize-speakers')?.addEventListener('click', reDiarizeMeetingWithAudio);
         $('btn-retranscribe-final')?.addEventListener('click', retranscribeFullMeetingFromLocalAudio);
 
         $('btn-close-speaker-modal')?.addEventListener('click', closeSpeakerModal);
@@ -10609,9 +10569,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               if (!state.cfg.geminiModel || state.cfg.geminiModel.startsWith('gemini-2.5')) {
                 state.cfg.geminiModel = 'gemini-3.5-flash-lite';
               }
-              if (state.cfg.sttMode === 'webspeech-claude') {
-                state.cfg.sttMode = 'webspeech-gemini';
-              }
               if (!state.cfg.sonioxLangHints) state.cfg.sonioxLangHints = 'zh,en';
               if (!state.cfg.deepgramLang) state.cfg.deepgramLang = 'multi';
               if (!['one-way', 'two-way'].includes(state.cfg.translationMode)) {
@@ -10803,80 +10760,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         const detectedGuideOs = detectUserPlatform();
         let activeGuideOs = detectedGuideOs;
-        let guideMicTimer = null;
-        let guideMicRaf = null;
-        let guideMicStream = null;
-        let guideMicCtx = null;
 
-        function stopGuideMicTest() {
-          if (guideMicTimer) { clearTimeout(guideMicTimer); guideMicTimer = null; }
-          if (guideMicRaf) { cancelAnimationFrame(guideMicRaf); guideMicRaf = null; }
-          if (guideMicStream) {
-            try { guideMicStream.getTracks().forEach((tr) => tr.stop()); } catch {}
-            guideMicStream = null;
-          }
-          if (guideMicCtx) {
-            try { guideMicCtx.close(); } catch {}
-            guideMicCtx = null;
-          }
-        }
-
-        async function runGuideMicTest() {
-          const statusEl = $('guide-mic-status');
-          const pctEl = $('guide-mic-pct');
-          const barEl = $('guide-mic-bar');
-          if (!statusEl || !pctEl || !barEl) return;
-          stopGuideMicTest();
-          statusEl.textContent = t('micTestRunning');
-          statusEl.style.color = 'var(--foreground)';
-          pctEl.textContent = '0%';
-          barEl.style.width = '0%';
-
-          try {
-            const devId = state.cfg.micDeviceId || '';
-            guideMicStream = await navigator.mediaDevices.getUserMedia({
-              audio: devId ? { deviceId: { ideal: devId }, echoCancellation: false } : { echoCancellation: false },
-            });
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            guideMicCtx = new AudioCtx();
-            const src = guideMicCtx.createMediaStreamSource(guideMicStream);
-            const analyser = guideMicCtx.createAnalyser();
-            analyser.fftSize = 512;
-            src.connect(analyser);
-            const buf = new Float32Array(analyser.fftSize);
-            let peakPct = 0;
-
-            const tick = () => {
-              if (!guideMicCtx) return;
-              analyser.getFloatTimeDomainData(buf);
-              let sum = 0;
-              for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-              const rms = Math.sqrt(sum / buf.length);
-              const pct = Math.min(100, Math.round(rms * 380));
-              if (pct > peakPct) peakPct = pct;
-              barEl.style.width = `${pct}%`;
-              pctEl.textContent = `${pct}%`;
-              guideMicRaf = requestAnimationFrame(tick);
-            };
-            tick();
-
-            guideMicTimer = setTimeout(() => {
-              stopGuideMicTest();
-              barEl.style.width = `${peakPct}%`;
-              pctEl.textContent = `${peakPct}%`;
-              if (peakPct >= 6) {
-                statusEl.textContent = t('micTestOk', { pct: peakPct });
-                statusEl.style.color = 'var(--success)';
-              } else {
-                statusEl.textContent = t('micTestSilent', { pct: peakPct });
-                statusEl.style.color = 'var(--warning)';
-              }
-            }, 3000);
-          } catch (err) {
-            stopGuideMicTest();
-            statusEl.textContent = err?.message || t('micTestSilent', { pct: 0 });
-            statusEl.style.color = 'var(--error)';
-          }
+        function runGuideMicTest() {
+          return runMicLevelProbe({
+            deviceId: state.cfg.micDeviceId || '',
+            statusEl: $('guide-mic-status'),
+            pctEl: $('guide-mic-pct'),
+            barEl: $('guide-mic-bar'),
+          });
         }
 
         function buildSampleGlossaryCsv() {
@@ -11183,7 +11074,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function closeGuideModal() {
-          stopGuideMicTest();
+          stopActiveMicProbe();
           if ($('guide-dont-show-again')) {
             state.cfg.hideGuideAuto = Boolean($('guide-dont-show-again').checked);
             saveState();
@@ -11227,14 +11118,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         };
         $('btn-header-history')?.addEventListener('click', jumpToHistoryTab);
-        $('btn-empty-history')?.addEventListener('click', jumpToHistoryTab);
         $('btn-history-new-meeting')?.addEventListener('click', () => openNewMeetingModal('new'));
         $('history-search')?.addEventListener('input', (e) => {
           state.historySearch = e.target.value || '';
           renderExportPanel();
         });
 
-        $('btn-new-meeting').addEventListener('click', () => openNewMeetingModal('new'));
         $('btn-header-new-meeting')?.addEventListener('click', () => openNewMeetingModal('new'));
 
         window.addEventListener('resize', () => setActiveTab(state.mobileTab));
