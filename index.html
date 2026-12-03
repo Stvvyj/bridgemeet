@@ -30,7 +30,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
 .block{display:block}.inline-flex{display:inline-flex}.flex{display:flex}.grid{display:grid}.hidden{display:none}
 .relative{position:relative}.absolute{position:absolute}.fixed{position:fixed}.sticky{position:sticky}
-.inset-0{inset:0}.top-0{top:0}.top-3{top:.75rem}.top-\[98px\]{top:98px}.bottom-3{bottom:.75rem}.left-0{left:0}
+.inset-0{inset:0}.top-0{top:0}.top-3{top:.75rem}.bottom-3{bottom:.75rem}.left-0{left:0}
 .z-10{z-index:10}.z-20{z-index:20}.z-50{z-index:50}
 .overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-x-hidden{overflow-x:hidden}.overflow-y-auto{overflow-y:auto}
 .flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.shrink-0{flex-shrink:0}.basis-\[210px\]{flex-basis:210px}
@@ -40,7 +40,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .p-0{padding:0}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}
 .px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}
 .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}
-.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pl-1\.5{padding-left:.375rem}.pl-4{padding-left:1rem}
+.pt-1{padding-top:.25rem}.pt-1\.5{padding-top:.375rem}.pt-2{padding-top:.5rem}.pl-1\.5{padding-left:.375rem}.pl-4{padding-left:1rem}
 .m-0{margin:0}.mx-auto{margin-left:auto;margin-right:auto}.-ml-1{margin-left:-.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}
 .space-y-1>:not([hidden])~:not([hidden]){margin-top:.25rem}.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:.375rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:.5rem}.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:.625rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
 .w-1{width:.25rem}.w-2{width:.5rem}.w-8{width:2rem}.w-10{width:2.5rem}.w-full{width:100%}
@@ -63,119 +63,139 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .placeholder\:text-\[var\(--placeholder\)\]::placeholder{color:var(--placeholder)}
 .hover\:bg-\[var\(--secondary\)\]:hover{background-color:var(--secondary)}.hover\:border-\[var\(--primary\)\]:hover{border-color:var(--primary)}.hover\:opacity-100:hover{opacity:1}.hover\:opacity-90:hover{opacity:.9}.hover\:text-\[var\(--error\)\]:hover{color:var(--error)}.hover\:text-\[var\(--foreground\)\]:hover{color:var(--foreground)}
 .focus\:bg-\[var\(--content\)\]:focus{background-color:var(--content)}.focus\:border-\[var\(--primary\)\]:focus{border-color:var(--primary)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
-@media (min-width:640px){.sm\:inline{display:inline}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:w-40{width:10rem}}
-@media (min-width:1024px){.lg\:flex{display:flex}.lg\:grid{display:grid}.lg\:hidden{display:none}.lg\:grid-cols-\[minmax\(0\,1fr\)_390px\]{grid-template-columns:minmax(0,1fr) 390px}}
+@media (min-width:640px){.sm\:inline{display:inline}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:w-auto{width:auto}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:w-40{width:10rem}}
+@media (min-width:1024px){.lg\:flex{display:flex}.lg\:inline-flex{display:inline-flex}.lg\:grid{display:grid}.lg\:hidden{display:none}.lg\:grid-cols-\[minmax\(0\,1fr\)_390px\]{grid-template-columns:minmax(0,1fr) 390px}}
     </style>
   </head>
   <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 overflow-x-hidden">
 <div id="app" class="min-h-full w-full max-w-full overflow-x-hidden flex flex-col">
-      <!-- Top Studio Header -->
-      <header class="sticky top-0 z-20 bg-[var(--card)] border-b border-[var(--card-border)] px-3 sm:px-5 py-2.5">
+      <!-- Top Studio Header (Sticky: Brand + Always-Visible Settings/Guide/Lang + Primary Recording Row + Docked Mobile Tabs) -->
+      <header class="sticky top-0 z-20 bg-[var(--card)] border-b border-[var(--card-border)] px-3 sm:px-5 py-2">
         <div class="max-w-7xl mx-auto flex flex-col gap-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <!-- Brand + Subtitle + Meeting Title -->
-            <div class="flex items-center gap-2 min-w-0 flex-1 basis-[210px]">
+          <!-- Row 1: Brand + Right-Docked Utility Controls (Always visible & never clipped on mobile!) -->
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
               <div class="w-8 h-8 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-center shrink-0 text-[var(--primary)]" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path>
                 </svg>
               </div>
               <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
                   <span class="text-xs font-bold tracking-tight text-[var(--foreground)] shrink-0">LingoSpan</span>
-                  <span class="text-xs text-[var(--muted-foreground)] opacity-70 shrink-0">· by FC Kuo</span>
-                  <span id="engine-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] truncate">尚未填入 API Key</span>
+                  <span class="text-xs text-[var(--muted-foreground)] opacity-70 truncate">· by FC Kuo</span>
                 </div>
-                <div id="brand-subtitle" data-i18n="brandSubtitle" class="text-xs text-[var(--link)] font-medium truncate mt-0.5">AI 即時口譯與會議聽寫</div>
-                <input id="meeting-title" type="text" value="" data-i18n-placeholder="meetingTitlePlaceholder" placeholder="未命名會議（開會後自動命名，或點此輸入）" aria-label="會議名稱" class="w-full bg-transparent text-sm font-semibold text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:bg-[var(--content)] rounded px-1 -ml-1 mt-0.5 truncate">
+                <div id="brand-subtitle" data-i18n="brandSubtitle" class="text-xs text-[var(--link)] font-medium truncate">AI 即時口譯與會議聽寫</div>
               </div>
             </div>
 
-            <!-- Primary Controls -->
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <div id="timer-pill" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono text-xs tabular-nums text-[var(--muted-foreground)]">
-                <span id="rec-dot" class="w-2 h-2 rounded-full bg-[var(--muted-foreground)]" style="background: var(--muted-foreground);"></span>
-                <span id="timer-text">00:00</span>
-              </div>
-
-              <button id="btn-start" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 transition">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
-                <span id="btn-start-label" data-i18n="btnStart">開始錄音</span>
-              </button>
-
-              <button id="btn-pause" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">暫停</button>
-
-              <button id="btn-stop" type="button" data-i18n="btnStop" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--error)] text-white text-xs font-semibold cursor-pointer">
-                結束
-              </button>
-
-              <button id="btn-header-new-meeting" type="button" data-i18n-title="newMeetingTooltip" title="儲存目前紀錄並重置為一場全新會議（保留 API Key 與術語表）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
-                <span data-i18n="btnHeaderNewMeeting">＋ 新會議</span>
-              </button>
-
-              <button id="btn-header-history" type="button" data-i18n-title="headerHistoryTooltip" title="開啟本機歷史會議清單（隨時檢視、改名、匯出或刪除過往會議）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)] text-xs font-semibold cursor-pointer hover:opacity-90">
-                <span aria-hidden="true">🕒</span>
-                <span data-i18n="btnHeaderHistory">歷史會議</span>
-                <span id="header-history-count" class="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs leading-none">0</span>
-              </button>
-
-              <button id="btn-lang-toggle" type="button" data-i18n-title="langToggleTooltip" title="切換介面語言（繁體中文 / English）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+            <!-- Utility Buttons: Language + Guide + Settings (ALWAYS visible with clear text on mobile & desktop) -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-lang-toggle" type="button" data-i18n-title="langToggleTooltip" title="切換介面語言（繁體中文 / English）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)] whitespace-nowrap">
                 <span id="lang-pill-zh" class="text-[var(--primary)]">繁中</span>
                 <span class="text-[var(--muted-foreground)] opacity-70">/</span>
                 <span id="lang-pill-en" class="text-[var(--muted-foreground)]">EN</span>
               </button>
 
-              <button id="btn-open-guide" type="button" data-i18n-title="guideBtnTip" title="全平台防呆使用教學（Windows / Mac / Android / iPhone）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">
+              <button id="btn-open-guide" type="button" data-i18n-title="guideBtnTip" title="全平台防呆使用教學（Windows / Mac / Android / iPhone）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer whitespace-nowrap">
                 <span aria-hidden="true">❓</span>
                 <span data-i18n="btnGuide" class="hidden sm:inline">使用教學</span>
               </button>
 
-              <button id="btn-settings" type="button" aria-label="開啟設定" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <button id="btn-settings" type="button" aria-label="開啟設定" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)] text-xs font-semibold cursor-pointer hover:opacity-90 whitespace-nowrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
-                <span data-i18n="btnSettings" class="hidden sm:inline">設定</span>
+                <span data-i18n="btnSettings">設定</span>
               </button>
             </div>
           </div>
 
-          <!-- Compact Capture Mode + Upload Audio + Level Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)] overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="收音模式">
-              <button type="button" data-source="mic" data-i18n="sourceMic" data-i18n-title="sourceMicTip" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-xs" title="單純錄製麥克風收音（適合實體會議室、面對面開會或手機使用）">麥克風</button>
+          <!-- Row 2: Primary Recording Controls + Status Badge (Clean wrapping, zero horizontal clip) -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <div id="timer-pill" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono text-xs tabular-nums text-[var(--muted-foreground)] shrink-0">
+                <span id="rec-dot" class="w-2 h-2 rounded-full bg-[var(--muted-foreground)]" style="background: var(--muted-foreground);"></span>
+                <span id="timer-text">00:00</span>
+              </div>
+
+              <button id="btn-start" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 transition shrink-0">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                <span id="btn-start-label" data-i18n="btnStart">開始錄音</span>
+              </button>
+
+              <button id="btn-pause" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer shrink-0">暫停</button>
+
+              <button id="btn-stop" type="button" data-i18n="btnStop" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--error)] text-white text-xs font-semibold cursor-pointer shrink-0">
+                結束
+              </button>
+
+              <button id="btn-header-new-meeting" type="button" data-i18n-title="newMeetingTooltip" title="儲存目前紀錄並重置為一場全新會議（保留 API Key 與術語表）" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90 shrink-0">
+                <span data-i18n="btnHeaderNewMeeting">＋ 新會議</span>
+              </button>
+
+              <button id="btn-header-history" type="button" data-i18n-title="headerHistoryTooltip" title="開啟本機歷史會議清單（隨時檢視、改名、匯出或刪除過往會議）" class="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
+                <span aria-hidden="true">🕒</span>
+                <span data-i18n="btnHeaderHistory">歷史會議</span>
+                <span id="header-history-count" class="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs leading-none">0</span>
+              </button>
+            </div>
+
+            <span id="engine-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--content)] text-[var(--secondary-foreground)] border border-[var(--border)] truncate max-w-full">尚未填入 API Key</span>
+          </div>
+
+          <!-- Row 3 (Mobile Only < lg): Docked 5-Tab Bar directly inside sticky header — zero gap & zero overlap! -->
+          <nav class="lg:hidden pt-1.5 border-t border-[var(--card-border)]" aria-label="行動版分頁">
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" data-mobile-tab="transcript" data-i18n="mTabTranscript" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">字幕</button>
+              <button type="button" data-mobile-tab="history" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]"><span data-i18n="mTabHistory">歷史</span> <span id="mobile-history-count" class="font-mono opacity-70">(0)</span></button>
+              <button type="button" data-mobile-tab="insights" data-i18n="mTabInsights" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">摘要</button>
+              <button type="button" data-mobile-tab="glossary" data-i18n="mTabGlossary" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">術語</button>
+              <button type="button" data-mobile-tab="export" data-i18n="mTabExport" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">匯出</button>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <!-- Secondary Studio Sub-bar: Meeting Title + Scrollable Audio Capture Controls (Scrolls naturally to maximize mobile reading space) -->
+      <div class="bg-[var(--content)] border-b border-[var(--card-border)] px-3 sm:px-5 py-2">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <input id="meeting-title" type="text" value="" data-i18n-placeholder="meetingTitlePlaceholder" placeholder="未命名會議（開會後自動命名，或點此輸入）" aria-label="會議名稱" class="w-full sm:w-auto flex-1 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full shrink-0">
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0" role="group" aria-label="收音模式">
+              <button type="button" data-source="mic" data-i18n="sourceMic" data-i18n-title="sourceMicTip" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--secondary)] text-[var(--foreground)] shadow-xs" title="單純錄製麥克風收音（適合實體會議室、面對面開會或手機使用）">麥克風</button>
               <button type="button" data-source="dual" data-i18n="sourceDual" data-i18n-title="sourceDualTip" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="同時分開錄製「我的麥克風（我方）」＋「瀏覽器分頁／系統音訊（遠端對方）」，戴耳機開 Teams／Google Meet／Zoom 也能清楚收錄雙方聲音並自動區分我方與對方">雙軌會議</button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5">
-              <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]" role="group" aria-label="麥克風語音加強">
-                <button type="button" data-enhance="off" data-i18n="enhanceOff" data-i18n-title="enhanceOffTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="關閉語音增強（原始收音）">原音</button>
-                <button type="button" data-enhance="laptop" data-i18n="enhanceLaptop" data-i18n-title="enhanceLaptopTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-xs" title="筆電／會議室人聲增強：濾除風扇低頻雜訊、強化英文輔音清晰度並自動放大遠距人聲">筆電增強</button>
-                <button type="button" data-enhance="farfield" data-i18n="enhanceFarfield" data-i18n-title="enhanceFarfieldTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="強效遠距模式：大會議室或產線背景雜音環境使用（+14dB 動態壓縮放大）">遠距強效</button>
-              </div>
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0" role="group" aria-label="麥克風語音加強">
+              <button type="button" data-enhance="off" data-i18n="enhanceOff" data-i18n-title="enhanceOffTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="關閉語音增強（原始收音）">原音</button>
+              <button type="button" data-enhance="laptop" data-i18n="enhanceLaptop" data-i18n-title="enhanceLaptopTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--secondary)] text-[var(--foreground)] shadow-xs" title="筆電／會議室人聲增強：濾除風扇低頻雜訊、強化英文輔音清晰度並自動放大遠距人聲">筆電增強</button>
+              <button type="button" data-enhance="farfield" data-i18n="enhanceFarfield" data-i18n-title="enhanceFarfieldTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="強效遠距模式：大會議室或產線背景雜音環境使用（+14dB 動態壓縮放大）">遠距強效</button>
+            </div>
 
-              <input id="upload-audio-input" type="file" accept="audio/*" class="hidden">
-              <button id="btn-upload-audio" type="button" data-i18n="btnUploadAudio" data-i18n-title="btnUploadAudioTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90 whitespace-nowrap" title="上傳錄音檔（MP3/M4A/WAV/WebM，支援 2 小時以上長會議）立即交給 Gemini 轉錄並翻譯">
-                上傳音檔轉譯
-              </button>
+            <input id="upload-audio-input" type="file" accept="audio/*" class="hidden">
+            <button id="btn-upload-audio" type="button" data-i18n="btnUploadAudio" data-i18n-title="btnUploadAudioTip" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90 whitespace-nowrap shrink-0" title="上傳錄音檔（MP3/M4A/WAV/WebM，支援 2 小時以上長會議）立即交給 Gemini 轉錄並翻譯">
+              上傳音檔轉譯
+            </button>
 
-              <div id="meters-wrap" class="hidden items-center gap-2.5 px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-                <div id="meter-tab-wrap" class="hidden items-center gap-1">
-                  <span data-i18n="meterRemote">客戶</span>
-                  <div class="w-10 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
-                    <div id="meter-tab-bar" class="h-full bg-[var(--chart-1)] rounded-full transition-all duration-75" style="width: 0%"></div>
-                  </div>
+            <div id="meters-wrap" class="hidden items-center gap-2 px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] shrink-0">
+              <div id="meter-tab-wrap" class="hidden items-center gap-1">
+                <span data-i18n="meterRemote">客戶</span>
+                <div class="w-10 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+                  <div id="meter-tab-bar" class="h-full bg-[var(--chart-1)] rounded-full transition-all duration-75" style="width: 0%"></div>
                 </div>
-                <div class="flex items-center gap-1">
-                  <span data-i18n="meterMic">收音</span>
-                  <div class="w-10 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
-                    <div id="meter-mic-bar" class="h-full bg-[var(--success)] rounded-full transition-all duration-75" style="width: 0%"></div>
-                  </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span data-i18n="meterMic">收音</span>
+                <div class="w-10 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+                  <div id="meter-mic-bar" class="h-full bg-[var(--success)] rounded-full transition-all duration-75" style="width: 0%"></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
       <!-- Status Notice Banner -->
       <div id="notice-banner" class="px-3 sm:px-5 py-2 text-xs border-b border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hidden" style="background: color-mix(in srgb, var(--error) 18%, var(--card));">
@@ -200,17 +220,6 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           </div>
         </div>
       </div>
-
-      <!-- Mobile View Switcher Tabs (< lg) -->
-      <nav class="lg:hidden sticky top-[98px] z-10 bg-[var(--card)] border-b border-[var(--card-border)] px-3 py-1.5">
-        <div class="grid grid-cols-5 gap-1">
-          <button type="button" data-mobile-tab="transcript" data-i18n="mTabTranscript" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">字幕</button>
-          <button type="button" data-mobile-tab="history" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]"><span data-i18n="mTabHistory">歷史</span> <span id="mobile-history-count" class="font-mono opacity-70">(0)</span></button>
-          <button type="button" data-mobile-tab="insights" data-i18n="mTabInsights" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">摘要</button>
-          <button type="button" data-mobile-tab="glossary" data-i18n="mTabGlossary" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">術語</button>
-          <button type="button" data-mobile-tab="export" data-i18n="mTabExport" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">匯出</button>
-        </div>
-      </nav>
 
       <!-- Main Responsive Workspace -->
       <main class="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] gap-4 p-3 sm:p-5">
