@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BridgeMeet — 跨國會議即時錄音、語音轉文字與雙語口譯</title>
+    <title>BridgeMeet — AI 即時口譯與會議聽寫</title>
     <meta name="theme-color" content="#101318" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -35,7 +35,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-x-hidden{overflow-x:hidden}.overflow-y-auto{overflow-y:auto}
 .flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.shrink-0{flex-shrink:0}.basis-\[210px\]{flex-basis:210px}
 .items-center{align-items:center}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}
-.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}
 .p-0{padding:0}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}
 .px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}
@@ -44,7 +44,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .m-0{margin:0}.mx-auto{margin-left:auto;margin-right:auto}.-ml-1{margin-left:-.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}
 .space-y-1>:not([hidden])~:not([hidden]){margin-top:.25rem}.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:.375rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:.5rem}.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:.625rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
 .w-1{width:.25rem}.w-2{width:.5rem}.w-8{width:2rem}.w-10{width:2.5rem}.w-full{width:100%}
-.min-w-0{min-width:0}.min-w-\[160px\]{min-width:160px}.max-w-lg{max-width:32rem}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}
+.min-w-0{min-width:0}.min-w-\[160px\]{min-width:160px}.max-w-md{max-width:28rem}.max-w-lg{max-width:32rem}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}
 .h-1\.5{height:.375rem}.h-2{height:.5rem}.h-8{height:2rem}.h-full{height:100%}.min-h-full{min-height:100%}.min-h-\[260px\]{min-height:260px}.max-h-\[90vh\]{max-height:90vh}
 .text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-base{font-size:1rem;line-height:1.5rem}
 .font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
@@ -55,7 +55,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 .text-white{color:#fff}.text-\[var\(--foreground\)\]{color:var(--foreground)}.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}.text-\[var\(--primary\)\]{color:var(--primary)}.text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}.text-\[var\(--secondary-foreground\)\]{color:var(--secondary-foreground)}.text-\[var\(--link\)\]{color:var(--link)}.text-\[var\(--success\)\]{color:var(--success)}.text-\[var\(--error\)\]{color:var(--error)}.text-\[var\(--warning\)\]{color:var(--warning)}
 .accent-\[var\(--primary\)\]{accent-color:var(--primary)}
 .border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-transparent{border-color:transparent}
-.border-\[var\(--border\)\]{border-color:var(--border)}.border-\[var\(--card-border\)\]{border-color:var(--card-border)}.border-\[var\(--warning\)\]{border-color:var(--warning)}.border-\[var\(--primary\)\]{border-color:var(--primary)}
+.border-\[var\(--border\)\]{border-color:var(--border)}.border-\[var\(--card-border\)\]{border-color:var(--card-border)}.border-\[var\(--warning\)\]{border-color:var(--warning)}.border-\[var\(--primary\)\]{border-color:var(--primary)}.border-\[var\(--error\)\]{border-color:var(--error)}
 .rounded{border-radius:.25rem}.rounded-md{border-radius:.375rem}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-r{border-top-right-radius:.25rem;border-bottom-right-radius:.25rem}
 .shadow-xs{box-shadow:0 1px 2px 0 rgba(0,0,0,.22)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,.45),0 8px 10px -6px rgba(0,0,0,.35)}
 .backdrop-blur-xs{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.opacity-70{opacity:.7}
@@ -73,7 +73,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       <header class="sticky top-0 z-20 bg-[var(--card)] border-b border-[var(--card-border)] px-3 sm:px-5 py-2.5">
         <div class="max-w-7xl mx-auto flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <!-- Brand + Meeting Title -->
+            <!-- Brand + Subtitle + Meeting Title -->
             <div class="flex items-center gap-2 min-w-0 flex-1 basis-[210px]">
               <div class="w-8 h-8 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-center shrink-0 text-[var(--primary)]" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -82,11 +82,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                  <span class="text-xs font-bold tracking-tight text-[var(--muted-foreground)] shrink-0">BridgeMeet</span>
+                  <span class="text-xs font-bold tracking-tight text-[var(--foreground)] shrink-0">BridgeMeet</span>
                   <span class="text-xs text-[var(--muted-foreground)] opacity-70 shrink-0">· by FC Kuo</span>
                   <span id="engine-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] truncate">尚未填入 API Key</span>
                 </div>
-                <input id="meeting-title" type="text" value="" placeholder="未命名會議（開會後自動命名，或點此輸入）" aria-label="會議名稱" class="w-full bg-transparent text-sm font-semibold text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:bg-[var(--content)] rounded px-1 -ml-1 mt-0.5 truncate">
+                <div id="brand-subtitle" data-i18n="brandSubtitle" class="text-xs text-[var(--link)] font-medium truncate mt-0.5">AI 即時口譯與會議聽寫</div>
+                <input id="meeting-title" type="text" value="" data-i18n-placeholder="meetingTitlePlaceholder" placeholder="未命名會議（開會後自動命名，或點此輸入）" aria-label="會議名稱" class="w-full bg-transparent text-sm font-semibold text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:bg-[var(--content)] rounded px-1 -ml-1 mt-0.5 truncate">
               </div>
             </div>
 
@@ -99,24 +100,36 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
               <button id="btn-start" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 transition">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
-                <span id="btn-start-label">開始錄音</span>
+                <span id="btn-start-label" data-i18n="btnStart">開始錄音</span>
               </button>
 
               <button id="btn-pause" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">暫停</button>
 
-              <button id="btn-stop" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--error)] text-white text-xs font-semibold cursor-pointer">
+              <button id="btn-stop" type="button" data-i18n="btnStop" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--error)] text-white text-xs font-semibold cursor-pointer">
                 結束
               </button>
 
-              <button id="btn-header-new-meeting" type="button" title="儲存目前紀錄並重置為一場全新會議（保留 API Key 與術語表）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
-                <span>＋ 新會議</span>
+              <button id="btn-header-new-meeting" type="button" data-i18n-title="newMeetingTooltip" title="儲存目前紀錄並重置為一場全新會議（保留 API Key 與術語表）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
+                <span data-i18n="btnHeaderNewMeeting">＋ 新會議</span>
+              </button>
+
+              <button id="btn-header-history" type="button" data-i18n-title="headerHistoryTooltip" title="開啟本機歷史會議清單（隨時檢視、改名、匯出或刪除過往會議）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)] text-xs font-semibold cursor-pointer hover:opacity-90">
+                <span aria-hidden="true">🕒</span>
+                <span data-i18n="btnHeaderHistory">歷史會議</span>
+                <span id="header-history-count" class="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs leading-none">0</span>
+              </button>
+
+              <button id="btn-lang-toggle" type="button" data-i18n-title="langToggleTooltip" title="切換介面語言（繁體中文 / English）" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+                <span id="lang-pill-zh" class="text-[var(--primary)]">繁中</span>
+                <span class="text-[var(--muted-foreground)] opacity-70">/</span>
+                <span id="lang-pill-en" class="text-[var(--muted-foreground)]">EN</span>
               </button>
 
               <button id="btn-settings" type="button" aria-label="開啟設定" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
-                <span class="hidden sm:inline">設定</span>
+                <span data-i18n="btnSettings" class="hidden sm:inline">設定</span>
               </button>
             </div>
           </div>
@@ -124,31 +137,31 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Compact Capture Mode + Upload Audio + Level Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)] overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="收音模式">
-              <button type="button" data-source="mic" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-xs" title="單純錄製麥克風收音（適合實體會議室、面對面開會或手機使用）">麥克風</button>
-              <button type="button" data-source="dual" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="同時分開錄製「我的麥克風（我方）」＋「瀏覽器分頁／系統音訊（遠端對方）」，戴耳機開 Teams／Google Meet／Zoom 也能清楚收錄雙方聲音並自動區分我方與對方">雙軌會議</button>
+              <button type="button" data-source="mic" data-i18n="sourceMic" data-i18n-title="sourceMicTip" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-xs" title="單純錄製麥克風收音（適合實體會議室、面對面開會或手機使用）">麥克風</button>
+              <button type="button" data-source="dual" data-i18n="sourceDual" data-i18n-title="sourceDualTip" class="source-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="同時分開錄製「我的麥克風（我方）」＋「瀏覽器分頁／系統音訊（遠端對方）」，戴耳機開 Teams／Google Meet／Zoom 也能清楚收錄雙方聲音並自動區分我方與對方">雙軌會議</button>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
               <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]" role="group" aria-label="麥克風語音加強">
-                <button type="button" data-enhance="off" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="關閉語音增強（原始收音）">原音</button>
-                <button type="button" data-enhance="laptop" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-xs" title="筆電／會議室人聲增強：濾除風扇低頻雜訊、強化英文輔音清晰度並自動放大遠距人聲">筆電增強</button>
-                <button type="button" data-enhance="farfield" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="強效遠距模式：大會議室或產線背景雜音環境使用（+14dB 動態壓縮放大）">遠距強效</button>
+                <button type="button" data-enhance="off" data-i18n="enhanceOff" data-i18n-title="enhanceOffTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="關閉語音增強（原始收音）">原音</button>
+                <button type="button" data-enhance="laptop" data-i18n="enhanceLaptop" data-i18n-title="enhanceLaptopTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-xs" title="筆電／會議室人聲增強：濾除風扇低頻雜訊、強化英文輔音清晰度並自動放大遠距人聲">筆電增強</button>
+                <button type="button" data-enhance="farfield" data-i18n="enhanceFarfield" data-i18n-title="enhanceFarfieldTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="強效遠距模式：大會議室或產線背景雜音環境使用（+14dB 動態壓縮放大）">遠距強效</button>
               </div>
 
               <input id="upload-audio-input" type="file" accept="audio/*" class="hidden">
-              <button id="btn-upload-audio" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90 whitespace-nowrap" title="上傳錄音檔（MP3/M4A/WAV/WebM，支援 2 小時以上長會議）立即交給 Gemini 轉錄並翻譯">
+              <button id="btn-upload-audio" type="button" data-i18n="btnUploadAudio" data-i18n-title="btnUploadAudioTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90 whitespace-nowrap" title="上傳錄音檔（MP3/M4A/WAV/WebM，支援 2 小時以上長會議）立即交給 Gemini 轉錄並翻譯">
                 上傳音檔轉譯
               </button>
 
               <div id="meters-wrap" class="hidden items-center gap-2.5 px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
                 <div id="meter-tab-wrap" class="hidden items-center gap-1">
-                  <span>客戶</span>
+                  <span data-i18n="meterRemote">客戶</span>
                   <div class="w-10 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
                     <div id="meter-tab-bar" class="h-full bg-[var(--chart-1)] rounded-full transition-all duration-75" style="width: 0%"></div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1">
-                  <span>收音</span>
+                  <span data-i18n="meterMic">收音</span>
                   <div class="w-10 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
                     <div id="meter-mic-bar" class="h-full bg-[var(--success)] rounded-full transition-all duration-75" style="width: 0%"></div>
                   </div>
@@ -163,7 +176,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       <div id="notice-banner" class="px-3 sm:px-5 py-2 text-xs border-b border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hidden" style="background: color-mix(in srgb, var(--error) 18%, var(--card));">
         <div class="max-w-7xl mx-auto flex items-start justify-between gap-3">
           <span id="notice-text" class="leading-relaxed"></span>
-          <button id="notice-close" type="button" class="text-xs opacity-70 hover:opacity-100 cursor-pointer shrink-0">關閉</button>
+          <button id="notice-close" type="button" data-i18n="btnClose" class="text-xs opacity-70 hover:opacity-100 cursor-pointer shrink-0">關閉</button>
         </div>
       </div>
 
@@ -171,10 +184,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       <div id="long-audio-progress" class="hidden px-3 sm:px-5 py-2.5 text-xs border-b border-[var(--card-border)] bg-[var(--card)]">
         <div class="max-w-7xl mx-auto space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span id="progress-label" class="font-medium text-[var(--foreground)]">準備上傳長音檔...</span>
+            <span id="progress-label" data-i18n="progressPrep" class="font-medium text-[var(--foreground)]">準備上傳長音檔...</span>
             <div class="flex items-center gap-2 shrink-0">
               <span id="progress-pct" class="font-mono text-[var(--muted-foreground)]">0%</span>
-              <button id="btn-cancel-upload" type="button" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs cursor-pointer">停止</button>
+              <button id="btn-cancel-upload" type="button" data-i18n="btnCancelUpload" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs cursor-pointer">停止</button>
             </div>
           </div>
           <div class="w-full h-1.5 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--border)]">
@@ -185,11 +198,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
       <!-- Mobile View Switcher Tabs (< lg) -->
       <nav class="lg:hidden sticky top-[98px] z-10 bg-[var(--card)] border-b border-[var(--card-border)] px-3 py-1.5">
-        <div class="grid grid-cols-4 gap-1">
-          <button type="button" data-mobile-tab="transcript" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">雙語字幕</button>
-          <button type="button" data-mobile-tab="insights" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">AI 摘要</button>
-          <button type="button" data-mobile-tab="glossary" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">術語表</button>
-          <button type="button" data-mobile-tab="export" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">錄音匯出</button>
+        <div class="grid grid-cols-5 gap-1">
+          <button type="button" data-mobile-tab="transcript" data-i18n="mTabTranscript" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">字幕</button>
+          <button type="button" data-mobile-tab="history" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]"><span data-i18n="mTabHistory">歷史</span> <span id="mobile-history-count" class="font-mono opacity-70">(0)</span></button>
+          <button type="button" data-mobile-tab="insights" data-i18n="mTabInsights" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">摘要</button>
+          <button type="button" data-mobile-tab="glossary" data-i18n="mTabGlossary" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">術語</button>
+          <button type="button" data-mobile-tab="export" data-i18n="mTabExport" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">匯出</button>
         </div>
       </nav>
 
@@ -200,21 +214,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Filter & Search Bar -->
           <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent">全部 (<span id="count-all">0</span>)</button>
-              <button type="button" data-filter="client" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅客戶</button>
-              <button type="button" data-filter="me" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅我方</button>
+              <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent"><span data-i18n="filterAll">全部</span> (<span id="count-all">0</span>)</button>
+              <button type="button" data-filter="client" data-i18n="filterRemote" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅客戶</button>
+              <button type="button" data-filter="me" data-i18n="filterMe" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅我方</button>
               <div id="speaker-filter-chips" class="flex items-center gap-1.5"></div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-none justify-end min-w-[160px]">
-              <input id="search-input" type="text" placeholder="搜尋原文或中文..." class="w-full sm:w-40 px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-flip-order" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer" title="切換原文或譯文置頂">
+              <input id="search-input" type="text" data-i18n-placeholder="searchTranscriptPlaceholder" placeholder="搜尋原文或中文..." class="w-full sm:w-40 px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+              <button id="btn-flip-order" type="button" data-i18n-title="flipOrderTip" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium whitespace-nowrap cursor-pointer" title="切換原文或譯文置頂">
                 原文優先
               </button>
-              <button id="btn-rediarize-speakers" type="button" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用完整錄音檔交由 Gemini AI 全域聲紋精準區分發言者 1／2／3">
+              <button id="btn-rediarize-speakers" type="button" data-i18n="btnRediarize" data-i18n-title="btnRediarizeTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用完整錄音檔交由 Gemini AI 全域聲紋精準區分發言者 1／2／3">
                 🎙 AI 精準區分發言者
               </button>
-              <button id="btn-quick-download-transcript" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="一鍵下載完整繁體中文逐字稿（依時間順序 .txt）">
+              <button id="btn-quick-download-transcript" type="button" data-i18n="btnQuickDownload" data-i18n-title="btnQuickDownloadTip" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="一鍵下載完整原語言逐字稿（依時間順序 .txt）">
                 ⬇ 下載逐字稿
               </button>
             </div>
@@ -223,14 +237,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Processing Indicator (Top) -->
           <div id="processing-indicator" class="hidden items-center gap-2 text-xs text-[var(--muted-foreground)] px-1">
             <svg class="spin-slow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
-            <span>Gemini 正在處理最新語音片段...</span>
+            <span data-i18n="processingText">Gemini 正在處理最新語音片段...</span>
           </div>
 
           <!-- Interim Speech Preview (Top: Live Streaming Bilingual) -->
           <div id="interim-card" class="hidden bg-[var(--card)] border border-dashed border-[var(--primary)] rounded-xl p-3.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span id="interim-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">辨識中...</span>
-              <span class="text-xs text-[var(--muted-foreground)]">最新對話置頂顯示</span>
+              <span id="interim-badge" data-i18n="interimListening" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">辨識中...</span>
+              <span data-i18n="interimNewestTop" class="text-xs text-[var(--muted-foreground)]">最新對話置頂顯示</span>
             </div>
             <p id="interim-text" class="text-xs sm:text-sm text-[var(--muted-foreground)] m-0 leading-relaxed"></p>
             <p id="interim-trans" class="hidden text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed"></p>
@@ -243,27 +257,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--link)] border border-[var(--border)]" style="background: rgba(43,139,230,0.12);">
                   <span>✦</span>
-                  <span>BridgeMeet · 跨國會議即時聽寫與口譯</span>
+                  <span id="hero-subtitle-pill" data-i18n="heroSubtitlePill">BridgeMeet · AI 即時口譯與會議聽寫</span>
                 </span>
                 <span id="empty-ready-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--success)] border border-[var(--border)]" style="background: rgba(46,194,126,0.12);">
                   <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
-                  <span>Gemini 引擎已就緒</span>
+                  <span data-i18n="engineReadyPill">AI 引擎已就緒</span>
                 </span>
               </div>
 
               <div class="space-y-1.5">
-                <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">打開瀏覽器就能用，即時掌握每一場跨國會議</h1>
-                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                <h1 data-i18n="heroHeading" class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">打開瀏覽器就能用，即時掌握每一場跨國會議</h1>
+                <p data-i18n="heroDesc" class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
                   免安裝軟體、免伺服器，支援現場麥克風與線上會議雙軌收音、即時繁中口譯、自動區分發言者，會後一鍵匯出時間正序原語言逐字稿。
                 </p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button id="btn-empty-start" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shadow-xs">
+                <button id="btn-empty-start" type="button" data-i18n="btnEmptyStart" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shadow-xs">
                   🎙 立即開始錄音
                 </button>
-                <button id="btn-empty-upload" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+                <button id="btn-empty-upload" type="button" data-i18n="btnEmptyUpload" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
                   📂 上傳錄音檔轉譯
+                </button>
+                <button id="btn-empty-history" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+                  🕒 <span data-i18n="btnEmptyHistory">查看歷史會議</span> (<span id="empty-history-count">0</span>)
                 </button>
                 <button id="btn-empty-settings" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
                   開啟完整設定
@@ -275,14 +292,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <div id="gemini-unlock-card" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--primary)] p-4 sm:p-5 space-y-3" style="box-shadow: 0 0 0 1px rgba(43,139,230,0.18);">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="space-y-1">
-                  <div class="text-sm font-bold text-[var(--foreground)]">🔒 你的 Gemini API Key 已加密鎖定</div>
-                  <div class="text-xs text-[var(--muted-foreground)]">請輸入你設定的解鎖密碼以解密本機 AES-256-GCM 密文（密碼不會儲存在裝置中）。</div>
+                  <div data-i18n="unlockTitle" class="text-sm font-bold text-[var(--foreground)]">🔒 你的 API Key 已加密鎖定</div>
+                  <div data-i18n="unlockDesc" class="text-xs text-[var(--muted-foreground)]">請輸入你設定的解鎖密碼以解密本機 AES-256-GCM 密文（密碼不會儲存在裝置中）。</div>
                 </div>
-                <button id="btn-clear-locked-vault" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">忘記密碼？清除重設</button>
+                <button id="btn-clear-locked-vault" type="button" data-i18n="btnForgetPass" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">忘記密碼？清除重設</button>
               </div>
               <div class="flex flex-wrap gap-2">
-                <input id="unlock-passphrase" type="password" placeholder="輸入解鎖密碼..." class="flex-1 min-w-[160px] px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
-                <button id="btn-unlock-vault" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
+                <input id="unlock-passphrase" type="password" data-i18n-placeholder="unlockPlaceholder" placeholder="輸入解鎖密碼..." class="flex-1 min-w-[160px] px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+                <button id="btn-unlock-vault" type="button" data-i18n="btnUnlockVault" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
                   解鎖並啟用
                 </button>
               </div>
@@ -293,20 +310,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <div id="gemini-setup-guide" class="rounded-2xl bg-[var(--card)] border border-[var(--primary)] p-4 sm:p-5 space-y-3" style="box-shadow: 0 0 0 1px rgba(43,139,230,0.18);">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="space-y-1">
-                  <div class="text-sm font-bold text-[var(--foreground)]">首次使用：1 分鐘免費加入 Gemini API Key</div>
-                  <div class="text-xs text-[var(--muted-foreground)]">完成驗證後本引導會自動隱藏，下次開啟免重複設定。</div>
+                  <div data-i18n="setupTitle" class="text-sm font-bold text-[var(--foreground)]">首次使用：1 分鐘免費加入 Gemini API Key</div>
+                  <div data-i18n="setupSubtitle" class="text-xs text-[var(--muted-foreground)]">完成驗證後本引導會自動隱藏，下次開啟免重複設定。</div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">🔒 AES-256 加密存於本機・不經第三方伺服器</span>
+                <span data-i18n="setupSecurityBadge" class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">🔒 AES-256 加密存於本機・不經第三方伺服器</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
                   <div class="flex items-center gap-2">
                     <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold">1</span>
-                    <span class="font-semibold text-[var(--foreground)]">登入 Google AI Studio</span>
+                    <span data-i18n="setupStep1Title" class="font-semibold text-[var(--foreground)]">登入 Google AI Studio</span>
                   </div>
-                  <p class="text-[var(--muted-foreground)] leading-relaxed m-0">使用一般 Google 帳號登入 Google 官方免費開發者後台。</p>
-                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] underline">
+                  <p data-i18n="setupStep1Desc" class="text-[var(--muted-foreground)] leading-relaxed m-0">使用一般 Google 帳號登入 Google 官方免費開發者後台。</p>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-i18n="setupStep1Link" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] underline">
                     前往取得免費 API Key ↗
                   </a>
                 </div>
@@ -314,38 +331,38 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
                   <div class="flex items-center gap-2">
                     <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold">2</span>
-                    <span class="font-semibold text-[var(--foreground)]">建立並複製金鑰</span>
+                    <span data-i18n="setupStep2Title" class="font-semibold text-[var(--foreground)]">建立並複製金鑰</span>
                   </div>
-                  <p class="text-[var(--muted-foreground)] leading-relaxed m-0">點擊頁面上的 <strong>Create API key</strong>，複製以 <code class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">AIzaSy...</code> 開頭的字串。</p>
+                  <p data-i18n-html="setupStep2Desc" class="text-[var(--muted-foreground)] leading-relaxed m-0">點擊頁面上的 <strong>Create API key</strong>，複製以 <code class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">AIzaSy...</code> 開頭的字串。</p>
                 </div>
 
                 <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
                   <div class="flex items-center gap-2">
                     <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold">3</span>
-                    <span class="font-semibold text-[var(--foreground)]">選擇保護方式並啟用</span>
+                    <span data-i18n="setupStep3Title" class="font-semibold text-[var(--foreground)]">選擇保護方式並啟用</span>
                   </div>
-                  <p class="text-[var(--muted-foreground)] leading-relaxed m-0">預設以 AES-256-GCM 加密存於本機；若為共用電腦可選「僅本次分頁暫存」。</p>
+                  <p data-i18n="setupStep3Desc" class="text-[var(--muted-foreground)] leading-relaxed m-0">預設以 AES-256-GCM 加密存於本機；若為共用電腦可選「僅本次分頁暫存」。</p>
                 </div>
               </div>
 
               <div class="space-y-2 pt-1">
                 <div class="flex flex-wrap gap-2">
-                  <input id="home-gemini-key" type="password" placeholder="在此貼上你的 Gemini API Key（AIzaSy...）" class="flex-1 min-w-[160px] px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
-                  <button id="btn-home-save-key" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
+                  <input id="home-gemini-key" type="password" data-i18n-placeholder="homeKeyPlaceholder" placeholder="在此貼上你的 Gemini API Key（AIzaSy...）" class="flex-1 min-w-[160px] px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+                  <button id="btn-home-save-key" type="button" data-i18n="btnHomeSaveKey" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
                     驗證並啟用
                   </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <select id="home-key-mode" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                    <option value="device">🔒 本機 AES-256 加密儲存（推薦・個人裝置免重輸）</option>
-                    <option value="passphrase">🔑 自訂密碼加密（高安全・重開網頁需輸密碼解鎖）</option>
-                    <option value="session">⏱ 僅本次分頁暫存（不寫入硬碟・關閉分頁自動清除）</option>
+                    <option value="device" data-i18n="keyModeDevice">🔒 本機 AES-256 加密儲存（推薦・個人裝置免重輸）</option>
+                    <option value="passphrase" data-i18n="keyModePass">🔑 自訂密碼加密（高安全・重開網頁需輸密碼解鎖）</option>
+                    <option value="session" data-i18n="keyModeSession">⏱ 僅本次分頁暫存（不寫入硬碟・關閉分頁自動清除）</option>
                   </select>
-                  <input id="home-key-passphrase" type="password" placeholder="設定個人解鎖密碼（至少 4 碼）" class="hidden flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--primary)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none">
+                  <input id="home-key-passphrase" type="password" data-i18n-placeholder="homePassPlaceholder" placeholder="設定個人解鎖密碼（至少 4 碼）" class="hidden flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--primary)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none">
                 </div>
               </div>
               <div id="home-gemini-msg" class="hidden p-2 rounded-lg text-xs"></div>
-              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0">
+              <p data-i18n="setupReferrerTip" class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0">
                 🛡 進階安全建議：可在 Google AI Studio / Cloud Console 為此 API Key 設定「HTTP Referrer 網址限制」，限定僅能在這個網址使用。
               </p>
             </div>
@@ -353,20 +370,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <!-- 4 Crisp Feature Highlights -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
-                <div class="font-semibold text-[var(--foreground)]">🎙 麥克風／雙軌會議收音</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">實體會議用麥克風；戴耳機開 Teams／Google Meet／Zoom 時切換「雙軌會議」即可同時收錄我方與對方。</div>
+                <div data-i18n="feat1Title" class="font-semibold text-[var(--foreground)]">🎙 麥克風／雙軌會議收音</div>
+                <div data-i18n="feat1Desc" class="text-[var(--muted-foreground)] leading-relaxed">實體會議用麥克風；戴耳機開 Teams／Google Meet／Zoom 時切換「雙軌會議」即可同時收錄我方與對方。</div>
               </div>
               <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
-                <div class="font-semibold text-[var(--foreground)]">👥 即時區分發言者＋會後校對</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">即時依聲紋標註「發言者 1／2…」，點擊標籤可整場批次改名，會後亦可一鍵用錄音檔 AI 精準校對。</div>
+                <div data-i18n="feat2Title" class="font-semibold text-[var(--foreground)]">👥 即時區分發言者＋會後校對</div>
+                <div data-i18n="feat2Desc" class="text-[var(--muted-foreground)] leading-relaxed">即時依聲紋標註「發言者 1／2…」，點擊標籤可整場批次改名，會後亦可一鍵用錄音檔 AI 精準校對。</div>
               </div>
               <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
-                <div class="font-semibold text-[var(--foreground)]">💊 藥廠 PIC/S GMP 術語表</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">內建 190+ 筆製藥工廠 PIC/S GMP 常用術語（含易錯詞校正，可折疊搜尋、隨時自訂），即時注入語音辨識與翻譯。</div>
+                <div data-i18n="feat3Title" class="font-semibold text-[var(--foreground)]">💊 藥廠 PIC/S GMP 術語表</div>
+                <div data-i18n="feat3Desc" class="text-[var(--muted-foreground)] leading-relaxed">內建 190+ 筆製藥工廠 PIC/S GMP 常用術語（含易錯詞校正，可折疊搜尋、隨時自訂），即時注入語音辨識與翻譯。</div>
               </div>
               <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-1">
-                <div class="font-semibold text-[var(--foreground)]">📄 一鍵匯出原語言逐字稿</div>
-                <div class="text-[var(--muted-foreground)] leading-relaxed">最新對話置頂免下拉；下載與複製自動依時間正序輸出純原語言逐字稿，方便自行整理會議紀要與待辦。</div>
+                <div data-i18n="feat4Title" class="font-semibold text-[var(--foreground)]">📄 一鍵匯出原語言逐字稿</div>
+                <div data-i18n="feat4Desc" class="text-[var(--muted-foreground)] leading-relaxed">最新對話置頂免下拉；下載與複製自動依時間正序輸出純原語言逐字稿，方便自行整理會議紀要與待辦。</div>
               </div>
             </div>
           </div>
@@ -376,11 +393,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           <!-- Quick Manual Translation Composer (div instead of form to work inside sandboxed iframes) -->
           <div id="manual-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2 flex items-center gap-2">
-            <button id="manual-role-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer" title="點擊切換客戶/我方">
+            <button id="manual-role-btn" type="button" data-i18n-title="manualRoleTip" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer" title="點擊切換客戶/我方">
               客戶
             </button>
-            <input id="manual-input" type="text" placeholder="輸入英文或中文句子按翻譯，立即測試口譯與術語表..." class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none px-1">
-            <button id="btn-manual-submit" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 cursor-pointer hover:opacity-90">
+            <input id="manual-input" type="text" data-i18n-placeholder="manualInputPlaceholder" placeholder="輸入英文或中文句子按翻譯，立即測試口譯與術語表..." class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none px-1">
+            <button id="btn-manual-submit" type="button" data-i18n="btnManualSubmit" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 cursor-pointer hover:opacity-90">
               翻譯
             </button>
           </div>
@@ -389,20 +406,37 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         <!-- Right Sidebar Column (Desktop: always visible; Mobile: tabbed) -->
         <aside id="pane-sidebar" class="lg:flex flex-col gap-3 min-w-0 flex">
           <!-- Desktop Sidebar Tabs -->
-          <div class="hidden lg:grid grid-cols-3 gap-1 p-1 bg-[var(--card)] border border-[var(--card-border)] rounded-xl">
-            <button type="button" data-side-tab="insights" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">AI 摘要</button>
-            <button type="button" data-side-tab="glossary" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">術語表 (<span id="glossary-count">7</span>)</button>
-            <button type="button" data-side-tab="export" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">錄音匯出</button>
+          <div class="hidden lg:grid grid-cols-4 gap-1 p-1 bg-[var(--card)] border border-[var(--card-border)] rounded-xl">
+            <button type="button" data-side-tab="history" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]"><span data-i18n="sideTabHistory">歷史會議</span> (<span id="side-history-count">0</span>)</button>
+            <button type="button" data-side-tab="insights" data-i18n="sideTabInsights" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">AI 摘要</button>
+            <button type="button" data-side-tab="glossary" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]"><span data-i18n="sideTabGlossary">術語表</span> (<span id="glossary-count">0</span>)</button>
+            <button type="button" data-side-tab="export" data-i18n="sideTabExport" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">錄音匯出</button>
+          </div>
+
+          <!-- Tab 0: Prominent Saved Meeting History -->
+          <div id="tab-history" class="space-y-3">
+            <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 space-y-3" style="box-shadow: 0 0 0 1px rgba(43,139,230,0.16);">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span aria-hidden="true">🕒</span>
+                  <span data-i18n="historyHeading" class="text-sm font-bold text-[var(--foreground)]">歷史會議清單</span>
+                  <span id="history-count" class="px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono text-xs">0</span>
+                </div>
+                <button id="btn-history-new-meeting" type="button" data-i18n="btnNewMeetingSmall" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">＋ 開新會議</button>
+              </div>
+              <input id="history-search" type="text" data-i18n-placeholder="historySearchPlaceholder" placeholder="搜尋歷史會議名稱或對話內容..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+              <div id="history-list" class="space-y-2 text-xs text-[var(--muted-foreground)]">尚無歷史紀錄</div>
+            </div>
           </div>
 
           <!-- Tab 1: AI Insights & Action Items -->
           <div id="tab-insights" class="space-y-3 hidden">
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-3">
               <div class="grid grid-cols-2 gap-2">
-                <button id="btn-generate-summary" type="button" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+                <button id="btn-generate-summary" type="button" data-i18n="btnGenerateSummary" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
                   生成重點摘要
                 </button>
-                <button id="btn-copy-summary" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+                <button id="btn-copy-summary" type="button" data-i18n="btnCopySummary" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
                   複製重點摘要
                 </button>
               </div>
@@ -415,23 +449,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <div id="tab-glossary" class="hidden space-y-3">
             <div id="glossary-form" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold">新增自訂術語（已內建藥廠術語，即時注入辨識）</span>
-                <button id="btn-reset-glossary" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">重設預設</button>
+                <span data-i18n="glossaryAddHeading" class="text-xs font-semibold">新增自訂術語（已內建藥廠術語，即時注入辨識）</span>
+                <button id="btn-reset-glossary" type="button" data-i18n="btnResetGlossary" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">重設預設</button>
               </div>
-              <input id="g-term" type="text" placeholder="原文縮寫 / 產品名 / 設備名（例：CAPA、WFI、IQ/OQ/PQ）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <input id="g-trans" type="text" placeholder="指定繁體中文譯名（例：矯正與預防措施 (CAPA)）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <input id="g-note" type="text" placeholder="選填分類或備註（例：異常與變更管制）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-add-glossary" type="button" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">加入術語表</button>
+              <input id="g-term" type="text" data-i18n-placeholder="gTermPlaceholder" placeholder="原文縮寫 / 產品名 / 設備名（例：CAPA、WFI、IQ/OQ/PQ）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <input id="g-trans" type="text" data-i18n-placeholder="gTransPlaceholder" placeholder="指定譯名（例：矯正與預防措施 (CAPA)）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <input id="g-note" type="text" data-i18n-placeholder="gNotePlaceholder" placeholder="選填分類或備註（例：異常與變更管制）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <button id="btn-add-glossary" type="button" data-i18n="btnAddGlossary" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">加入術語表</button>
             </div>
 
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <button id="btn-toggle-glossary-list" type="button" class="flex-1 flex items-center justify-between text-xs font-semibold text-[var(--foreground)] cursor-pointer">
-                  <span>已收錄術語清單（<span id="glossary-panel-count">0</span> 筆）</span>
+                  <span><span data-i18n="glossaryListHeading">已收錄術語清單</span>（<span id="glossary-panel-count">0</span> <span data-i18n="unitEntries">筆</span>）</span>
                   <span id="glossary-toggle-label" class="text-xs text-[var(--link)] font-medium">展開清單 ▸</span>
                 </button>
               </div>
-              <input id="glossary-search" type="text" placeholder="搜尋術語、譯名或分類（輸入自動展開）..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+              <input id="glossary-search" type="text" data-i18n-placeholder="glossarySearchPlaceholder" placeholder="搜尋術語、譯名或分類（輸入自動展開）..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
               <div id="glossary-body" class="hidden space-y-2">
                 <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
                   <span id="glossary-match-info">點擊各分類可單獨展開或收合</span>
@@ -442,50 +476,45 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             </div>
           </div>
 
-          <!-- Tab 3: Audio Recording, Export & History -->
-          <div id="tab-export" class="space-y-3">
+          <!-- Tab 3: Audio Recording & Export -->
+          <div id="tab-export" class="space-y-3 hidden">
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold">會議錄音檔</span>
-                <button id="btn-new-meeting" type="button" class="text-xs text-[var(--link)] font-medium cursor-pointer">+ 開新會議</button>
+                <span data-i18n="exportAudioHeading" class="text-xs font-semibold">會議錄音檔</span>
+                <button id="btn-new-meeting" type="button" data-i18n="btnNewMeetingSmall" class="text-xs text-[var(--link)] font-medium cursor-pointer">＋ 開新會議</button>
               </div>
               <div id="audio-player-box" class="text-xs text-[var(--muted-foreground)] leading-relaxed">使用「麥克風收音」或「雙軌」結束錄音後，完整音檔會顯示於此供回放與下載。</div>
             </div>
 
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
-              <div class="text-xs font-semibold">匯出原語言逐字稿（依時間正序）</div>
-              <button id="btn-export-txt" type="button" class="w-full py-2.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
+              <div data-i18n="exportTxtHeading" class="text-xs font-semibold">匯出原語言逐字稿（依時間正序）</div>
+              <button id="btn-export-txt" type="button" data-i18n="btnExportTxt" class="w-full py-2.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
                 ⬇ 匯出並複製原語言逐字稿 (.txt)
               </button>
-              <button id="btn-download-standalone" type="button" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+              <button id="btn-download-standalone" type="button" data-i18n="btnDownloadStandalone" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
                 一鍵複製正式版 index.html（貼上 GitHub Pages 立刻上線）
               </button>
-              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0">
+              <p data-i18n="exportStandaloneHint" class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0">
                 點擊會自動複製完整單檔程式碼（內含防 2 小時休眠 Wake Lock、防當機自動存檔、筆電增強與 Gemini Live），並同步嘗試下載；貼上 GitHub 新檔案即可上線。
               </p>
 
               <div id="code-export-box" class="hidden space-y-2 pt-2 border-t border-[var(--card-border)]">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-[var(--success)]">已產生正式版 index.html 程式碼</span>
-                  <button id="btn-recopy-standalone" type="button" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">全選並複製</button>
+                  <span data-i18n="codeGenerated" class="text-xs font-semibold text-[var(--success)]">已產生正式版 index.html 程式碼</span>
+                  <button id="btn-recopy-standalone" type="button" data-i18n="btnRecopyCode" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">全選並複製</button>
                 </div>
                 <textarea id="standalone-code-area" readonly="" rows="5" class="w-full p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono text-xs text-[var(--muted-foreground)] focus:outline-none"></textarea>
-                <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                <div data-i18n-html="codeNextStep" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
                   下一步：打開 <a href="https://github.com/Stvvyj/bridgemeet/edit/main/index.html" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline">GitHub 編輯 index.html 頁面</a> → 按 <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+A</kbd> 全選刪除 → 按 <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+V</kbd> 貼上 → 點 <strong>Commit changes</strong>（等約 30 秒重新整理即可！）。
                 </div>
               </div>
-            </div>
-
-            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
-              <div class="text-xs font-semibold">本機歷史紀錄 (<span id="history-count">0</span>)</div>
-              <div id="history-list" class="space-y-2 text-xs text-[var(--muted-foreground)]">尚無歷史紀錄</div>
             </div>
           </div>
         </aside>
       </main>
       <footer class="border-t border-[var(--card-border)] px-3 sm:px-5 py-2.5 text-xs text-[var(--muted-foreground)]">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <span>BridgeMeet · 跨國會議即時聽寫與口譯</span>
+          <span id="footer-brand-subtitle" data-i18n="footerSubtitle">BridgeMeet · AI 即時口譯與會議聽寫</span>
           <span>Created by <strong class="font-semibold text-[var(--foreground)]">FC Kuo</strong></span>
         </div>
       </footer>
@@ -493,44 +522,44 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 <div id="settings-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
       <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
-          <h2 class="text-sm font-bold m-0">Gemini 語音與口譯設定</h2>
-          <button id="btn-close-settings" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
+          <h2 data-i18n="settingsTitle" class="text-sm font-bold m-0">語音引擎與口譯設定</h2>
+          <button id="btn-close-settings" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
         </div>
 
         <div id="settings-form" class="p-4 space-y-4 text-xs">
           <!-- Gemini Key -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <label for="cfg-gemini-key" class="font-semibold block">Google Gemini API Key（即時多模態音訊主力）</label>
-              <button id="btn-clear-api-key" type="button" class="text-xs text-[var(--error)] hover:opacity-90 cursor-pointer shrink-0">🗑 清除本機金鑰</button>
+              <label for="cfg-gemini-key" data-i18n="cfgGeminiKeyLabel" class="font-semibold block">Google Gemini API Key（即時多模態音訊主力）</label>
+              <button id="btn-clear-api-key" type="button" data-i18n="btnClearKeys" class="text-xs text-[var(--error)] hover:opacity-90 cursor-pointer shrink-0">🗑 清除本機金鑰</button>
             </div>
             <div class="flex gap-2">
               <input id="cfg-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
               <button id="btn-toggle-keys" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium cursor-pointer shrink-0">顯示</button>
-              <button id="btn-test-gemini" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
+              <button id="btn-test-gemini" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
             </div>
             <div class="flex gap-2">
               <select id="cfg-gemini-model" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推薦：免費額度高、翻譯極速穩定）</option>
-                <option value="gemini-3.6-flash">gemini-3.6-flash（標準 Flash：需帳號支援該模型額度）</option>
-                <option value="gemini-3.8-flash">gemini-3.8-flash（旗艦 Flash：需帳號支援該模型額度）</option>
-                <option value="gemini-4-hydrogen">gemini-4-hydrogen（Gemini 4 快速模型）</option>
+                <option value="gemini-3.5-flash-lite" data-i18n="optGemini35Lite">gemini-3.5-flash-lite（推薦：免費額度高、翻譯極速穩定）</option>
+                <option value="gemini-3.6-flash" data-i18n="optGemini36">gemini-3.6-flash（標準 Flash：需帳號支援該模型額度）</option>
+                <option value="gemini-3.8-flash" data-i18n="optGemini38">gemini-3.8-flash（旗艦 Flash：需帳號支援該模型額度）</option>
+                <option value="gemini-4-hydrogen" data-i18n="optGemini4">gemini-4-hydrogen（Gemini 4 快速模型）</option>
               </select>
-              <button id="btn-list-gemini-models" type="button" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">偵測可用模型</button>
+              <button id="btn-list-gemini-models" type="button" data-i18n="btnListModels" class="px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer shrink-0">偵測可用模型</button>
             </div>
 
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
-              <label for="cfg-key-mode" class="font-semibold block text-xs">API Key 本機加密與保存模式</label>
+              <label for="cfg-key-mode" data-i18n="cfgKeyModeLabel" class="font-semibold block text-xs">API Key 本機加密與保存模式</label>
               <select id="cfg-key-mode" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="device">🔒 本機 AES-256-GCM 加密儲存（推薦・個人裝置免重輸）</option>
-                <option value="passphrase">🔑 自訂密碼 PBKDF2 + AES-256-GCM 加密（高安全・重開需輸密碼）</option>
-                <option value="session">⏱ 僅本次分頁暫存（不寫入硬碟・關閉分頁即自動清除）</option>
+                <option value="device" data-i18n="keyModeDeviceCfg">🔒 本機 AES-256-GCM 加密儲存（推薦・個人裝置免重輸）</option>
+                <option value="passphrase" data-i18n="keyModePassCfg">🔑 自訂密碼 PBKDF2 + AES-256-GCM 加密（高安全・重開需輸密碼）</option>
+                <option value="session" data-i18n="keyModeSessionCfg">⏱ 僅本次分頁暫存（不寫入硬碟・關閉分頁即自動清除）</option>
               </select>
               <div id="cfg-key-passphrase-wrap" class="hidden space-y-1">
-                <input id="cfg-key-passphrase" type="password" placeholder="輸入自訂解鎖密碼（至少 4 碼，更改模式或重設密碼時填入）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none">
-                <p class="text-[var(--muted-foreground)] leading-relaxed m-0">密碼不會存於本機；忘記密碼時可點擊上方「清除本機金鑰」重新輸入 API Key。</p>
+                <input id="cfg-key-passphrase" type="password" data-i18n-placeholder="cfgPassPlaceholder" placeholder="輸入自訂解鎖密碼（至少 4 碼，更改模式或重設密碼時填入）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none">
+                <p data-i18n="cfgPassHint" class="text-[var(--muted-foreground)] leading-relaxed m-0">密碼不會存於本機；忘記密碼時可點擊上方「清除本機金鑰」重新輸入 API Key。</p>
               </div>
-              <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
+              <p data-i18n="cfgKeySecurityDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
                 絕不以明文寫入 localStorage／window.name，且不經過任何第三方伺服器。建議同時在 Google AI Studio 設定 HTTP Referrer 網址白名單。
               </p>
             </div>
@@ -540,21 +569,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Engine & Direction -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
-              <label for="cfg-stt-mode" class="font-semibold block">即時語音引擎模式</label>
+              <label for="cfg-stt-mode" data-i18n="cfgSttModeLabel" class="font-semibold block">即時語音引擎模式</label>
               <select id="cfg-stt-mode" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="gemini-transcribe-live">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯</option>
-                <option value="soniox-live">Soniox STT v6 即時串流（原生多人區分＋中英夾雜最強）</option>
-                <option value="deepgram-live">Deepgram Nova-3 即時串流（原生多人區分・送 $200 額度）</option>
-                <option value="gemini-audio">Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）</option>
-                <option value="gemini-live">Gemini Live 同步口譯（超低延遲串流）</option>
-                <option value="webspeech-gemini">Web Speech + Gemini</option>
+                <option value="gemini-transcribe-live" data-i18n="optSttGeminiLive">Gemini 3.5 Transcribe Live 專用聽寫＋翻譯</option>
+                <option value="soniox-live" data-i18n="optSttSoniox">Soniox STT v6 即時串流（原生多人區分＋中英夾雜最強）</option>
+                <option value="deepgram-live" data-i18n="optSttDeepgram">Deepgram Nova-3 即時串流（原生多人區分・送 $200 額度）</option>
+                <option value="gemini-audio" data-i18n="optSttGeminiAudio">Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）</option>
+                <option value="gemini-live" data-i18n="optSttGeminiSync">Gemini Live 同步口譯（超低延遲串流）</option>
+                <option value="webspeech-gemini" data-i18n="optSttWebSpeech">Web Speech + Gemini</option>
               </select>
             </div>
             <div class="space-y-1">
-              <label for="cfg-direction" class="font-semibold block">輸出語言與翻譯方向</label>
+              <label for="cfg-direction" data-i18n="cfgDirectionLabel" class="font-semibold block">輸出語言與翻譯方向</label>
               <select id="cfg-direction" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="en-to-zh">一律繁體中文（外語→繁中・中文正字不翻英）</option>
-                <option value="auto-bilingual">雙向自動（外語→繁中・中文→英文）</option>
+                <option value="en-to-zh" data-i18n="optDirZh">一律繁體中文（外語→繁中・中文正字不翻英）</option>
+                <option value="auto-bilingual" data-i18n="optDirAuto">雙向自動（外語→繁中・中文→英文）</option>
               </select>
             </div>
           </div>
@@ -562,21 +591,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Soniox Real-Time STT v6 Config (Optional Engine) -->
           <div id="cfg-soniox-box" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <label for="cfg-soniox-key" class="font-semibold text-xs">Soniox API Key（原生多人語者分離・中英夾雜推薦）</label>
-              <a href="https://console.soniox.com/" target="_blank" rel="noopener" class="text-xs text-[var(--link)] underline shrink-0">前往 Soniox Console</a>
+              <label for="cfg-soniox-key" data-i18n="cfgSonioxLabel" class="font-semibold text-xs">Soniox API Key（原生多人語者分離・中英夾雜推薦）</label>
+              <a href="https://console.soniox.com/" target="_blank" rel="noopener" data-i18n="linkSonioxConsole" class="text-xs text-[var(--link)] underline shrink-0">前往 Soniox Console</a>
             </div>
             <div class="flex gap-2">
-              <input id="cfg-soniox-key" type="password" placeholder="貼上 Soniox API Key（將與 Gemini Key 一併 AES-256 加密保存）" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-test-soniox" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
+              <input id="cfg-soniox-key" type="password" data-i18n-placeholder="cfgSonioxPlaceholder" placeholder="貼上 Soniox API Key（將與 Gemini Key 一併 AES-256 加密保存）" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <button id="btn-test-soniox" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
               <select id="cfg-soniox-langs" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="zh,en">中英夾雜自動辨識（zh + en・推薦）</option>
-                <option value="en">英文為主（en・歐美客戶會議）</option>
-                <option value="zh">中文為主（zh）</option>
-                <option value="auto">60+ 語言全自動偵測</option>
+                <option value="zh,en" data-i18n="optSonioxZhEn">中英夾雜自動辨識（zh + en・推薦）</option>
+                <option value="en" data-i18n="optSonioxEn">英文為主（en・歐美客戶會議）</option>
+                <option value="zh" data-i18n="optSonioxZh">中文為主（zh）</option>
+                <option value="auto" data-i18n="optSonioxAuto">60+ 語言全自動偵測</option>
               </select>
-              <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
+              <p data-i18n="cfgSonioxDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
                 自動載入內建藥廠專業術語清單；若同時填入 Gemini Key 會自動即時繁中翻譯。
               </p>
             </div>
@@ -586,20 +615,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Deepgram Nova-3 Config (Optional Engine) -->
           <div id="cfg-deepgram-box" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <label for="cfg-deepgram-key" class="font-semibold text-xs">Deepgram API Key（Nova-3 原生多人區分・註冊送 $200）</label>
-              <a href="https://console.deepgram.com/" target="_blank" rel="noopener" class="text-xs text-[var(--link)] underline shrink-0">前往 Deepgram Console</a>
+              <label for="cfg-deepgram-key" data-i18n="cfgDeepgramLabel" class="font-semibold text-xs">Deepgram API Key（Nova-3 原生多人區分・註冊送 $200）</label>
+              <a href="https://console.deepgram.com/" target="_blank" rel="noopener" data-i18n="linkDeepgramConsole" class="text-xs text-[var(--link)] underline shrink-0">前往 Deepgram Console</a>
             </div>
             <div class="flex gap-2">
-              <input id="cfg-deepgram-key" type="password" placeholder="貼上 Deepgram API Key（將與其他金鑰一併 AES-256 加密保存）" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
-              <button id="btn-test-deepgram" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
+              <input id="cfg-deepgram-key" type="password" data-i18n-placeholder="cfgDeepgramPlaceholder" placeholder="貼上 Deepgram API Key（將與其他金鑰一併 AES-256 加密保存）" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <button id="btn-test-deepgram" type="button" data-i18n="btnTest" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer shrink-0">測試</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
               <select id="cfg-deepgram-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="multi">Nova-3 多語自動切換（55 語・中英夾雜推薦）</option>
-                <option value="zh-TW">Nova-3 繁體中文專用（zh-TW）</option>
-                <option value="en">Nova-3 英文高準度（en・歐美客戶會議）</option>
+                <option value="multi" data-i18n="optDgMulti">Nova-3 多語自動切換（55 語・中英夾雜推薦）</option>
+                <option value="zh-TW" data-i18n="optDgZhTw">Nova-3 繁體中文專用（zh-TW）</option>
+                <option value="en" data-i18n="optDgEn">Nova-3 英文高準度（en・歐美客戶會議）</option>
               </select>
-              <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
+              <p data-i18n="cfgDeepgramDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
                 原生多語者標記＋藥廠 Keyterms 強化；若同時填入 Gemini Key 會自動即時繁中翻譯。
               </p>
             </div>
@@ -608,20 +637,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           <!-- Voice Enhancement & Laptop Mic Boost -->
           <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-            <div class="font-semibold text-xs">麥克風收音加強（內建防爆音限幅器・專治筆電弱收音）</div>
+            <div data-i18n="cfgVoiceHeading" class="font-semibold text-xs">麥克風收音加強（內建防爆音限幅器・專治筆電弱收音）</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="space-y-1">
-                <label for="cfg-enhance" class="text-[var(--muted-foreground)] block">人聲加強模式</label>
+                <label for="cfg-enhance" data-i18n="cfgEnhanceLabel" class="text-[var(--muted-foreground)] block">人聲加強模式</label>
                 <select id="cfg-enhance" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                  <option value="laptop">筆電／會議室增強（推薦：柔和降噪＋防破音限幅）</option>
-                  <option value="farfield">遠距強效（大會議室遠距離收音＋防破音限幅）</option>
-                  <option value="off">原音純淨（零處理・搭配外接好麥克風推薦）</option>
+                  <option value="laptop" data-i18n="optEnhLaptop">筆電／會議室增強（推薦：柔和降噪＋防破音限幅）</option>
+                  <option value="farfield" data-i18n="optEnhFarfield">遠距強效（大會議室遠距離收音＋防破音限幅）</option>
+                  <option value="off" data-i18n="optEnhOff">原音純淨（零處理・搭配外接好麥克風推薦）</option>
                 </select>
               </div>
               <div class="space-y-1">
                 <label for="cfg-mic-device" class="text-[var(--muted-foreground)] flex justify-between">
-                  <span>麥克風輸入裝置</span>
-                  <button id="btn-refresh-mics" type="button" class="text-[var(--link)] cursor-pointer">重新偵測</button>
+                  <span data-i18n="cfgMicDeviceLabel">麥克風輸入裝置</span>
+                  <button id="btn-refresh-mics" type="button" data-i18n="btnRefreshMics" class="text-[var(--link)] cursor-pointer">重新偵測</button>
                 </label>
                 <select id="cfg-mic-device" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"><option value="">系統預設麥克風</option><option value="">麥克風裝置 1</option></select>
               </div>
@@ -629,63 +658,63 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             <div class="space-y-1">
               <label for="cfg-gain-db" class="flex justify-between text-[var(--muted-foreground)]">
-                <span>額外人聲增益（太小聲再微調，過高會降低辨識率）</span>
+                <span data-i18n="cfgGainLabel">額外人聲增益（太小聲再微調，過高會降低辨識率）</span>
                 <span id="cfg-gain-label" class="font-mono text-[var(--foreground)]">+0 dB</span>
               </label>
               <input id="cfg-gain-db" type="range" min="0" max="12" step="1" value="0" class="w-full accent-[var(--primary)]">
             </div>
 
             <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer">
-              <span class="text-[var(--muted-foreground)]">Gemini Live 耳機同步語音播報（建議戴耳機再開啟，避免筆電回音）</span>
+              <span data-i18n="cfgLiveAudioLabel" class="text-[var(--muted-foreground)]">Gemini Live 耳機同步語音播報（建議戴耳機再開啟，避免筆電回音）</span>
               <input id="cfg-live-audio" type="checkbox" class="accent-[var(--primary)]">
             </label>
           </div>
 
           <!-- Anti-Cut & Zero-Word-Loss Segmentation Controls -->
           <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-            <div class="font-semibold text-xs">智慧斷句與防漏字設定（避免話沒講完就被切斷）</div>
+            <div data-i18n="cfgSegHeading" class="font-semibold text-xs">智慧斷句與防漏字設定（避免話沒講完就被切斷）</div>
             <div class="space-y-1">
               <label for="cfg-pause-ms" class="flex justify-between text-[var(--muted-foreground)]">
-                <span>斷句停頓容忍時間（說完停頓多久才斷句，推薦 0.9–1.2 秒最即時）</span>
+                <span data-i18n="cfgPauseLabel">斷句停頓容忍時間（說完停頓多久才斷句，推薦 0.9–1.2 秒最即時）</span>
                 <span id="cfg-pause-label" class="font-mono text-[var(--foreground)]">1.1 秒</span>
               </label>
               <input id="cfg-pause-ms" type="range" min="600" max="3000" step="100" value="1100" class="w-full accent-[var(--primary)]">
             </div>
             <div class="space-y-1">
               <label for="cfg-chunk-sec" class="flex justify-between text-[var(--muted-foreground)]">
-                <span>單句最長等待時間（WAV 模式超時將自動保留 1 秒重疊防漏字）</span>
+                <span data-i18n="cfgChunkLabel">單句最長等待時間（WAV 模式超時將自動保留 1 秒重疊防漏字）</span>
                 <span id="cfg-chunk-label" class="font-mono text-[var(--foreground)]">10 秒</span>
               </label>
               <input id="cfg-chunk-sec" type="range" min="6" max="20" step="1" value="10" class="w-full accent-[var(--primary)]">
             </div>
             <div class="space-y-1">
-              <label for="cfg-webspeech-lang" class="text-[var(--muted-foreground)] block">Web Speech 備援模式辨識語言（僅 Web Speech 模式使用）</label>
+              <label for="cfg-webspeech-lang" data-i18n="cfgWebSpeechLabel" class="text-[var(--muted-foreground)] block">Web Speech 備援模式辨識語言（僅 Web Speech 模式使用）</label>
               <select id="cfg-webspeech-lang" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                <option value="zh-TW">繁體中文／中英夾雜 (zh-TW)</option>
-                <option value="en-US">英文為主 (en-US)</option>
+                <option value="zh-TW" data-i18n="optWsZhTw">繁體中文／中英夾雜 (zh-TW)</option>
+                <option value="en-US" data-i18n="optWsEnUs">英文為主 (en-US)</option>
               </select>
             </div>
           </div>
 
           <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
-            <div class="font-semibold text-xs">金鑰與術語表本機備份（防止預覽視窗重置）</div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
-              系統已同時寫入 localStorage、IndexedDB 與視窗快取。若因聊天預覽沙盒重新建立導致瀏覽器清空暫存，可一鍵匯入本機設定檔秒速還原。
+            <div data-i18n="cfgBackupHeading" class="font-semibold text-xs">金鑰與術語表本機備份（防止預覽視窗重置）</div>
+            <p data-i18n="cfgBackupDesc" class="text-[var(--muted-foreground)] leading-relaxed m-0">
+              系統已同時寫入 localStorage、IndexedDB 與視窗快取。若因瀏覽器清理暫存導致資料重置，可一鍵匯入本機設定檔秒速還原。
             </p>
             <div class="flex flex-wrap gap-2">
-              <button id="btn-export-cfg" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">
+              <button id="btn-export-cfg" type="button" data-i18n="btnExportCfg" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">
                 匯出設定檔 (.json)
               </button>
               <input id="import-cfg-input" type="file" accept=".json,application/json" class="hidden">
-              <button id="btn-import-cfg" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">
+              <button id="btn-import-cfg" type="button" data-i18n="btnImportCfg" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">
                 一鍵匯入設定檔
               </button>
             </div>
           </div>
 
           <div class="flex justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
-            <button id="btn-cancel-settings" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">取消</button>
-            <button id="btn-save-settings" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">儲存設定</button>
+            <button id="btn-cancel-settings" type="button" data-i18n="btnCancel" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">取消</button>
+            <button id="btn-save-settings" type="button" data-i18n="btnSaveSettings" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">儲存設定</button>
           </div>
         </div>
       </div>
@@ -693,30 +722,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 <div id="speaker-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
       <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg shadow-xl">
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
-          <h2 class="text-sm font-bold m-0">設定發言者名稱與歸屬</h2>
-          <button id="btn-close-speaker-modal" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
+          <h2 data-i18n="spkModalTitle" class="text-sm font-bold m-0">設定發言者名稱與歸屬</h2>
+          <button id="btn-close-speaker-modal" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
         </div>
         <div class="p-4 space-y-3 text-xs">
           <div class="space-y-1.5">
-            <label for="spk-name-input" class="font-semibold block">發言者顯示名稱（例：王廠長、QA 主管、發言者 1）</label>
-            <input id="spk-name-input" type="text" placeholder="輸入人名或職稱..." class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+            <label for="spk-name-input" data-i18n="spkNameLabel" class="font-semibold block">發言者顯示名稱（例：王廠長、QA 主管、發言者 1）</label>
+            <input id="spk-name-input" type="text" data-i18n-placeholder="spkNamePlaceholder" placeholder="輸入人名或職稱..." class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
           </div>
           <label class="flex items-center gap-2 cursor-pointer">
             <input id="spk-sync-all" type="checkbox" checked class="accent-[var(--primary)]">
             <span id="spk-sync-label" class="text-[var(--foreground)]">同步套用至本場所有相同發言者的對話</span>
           </label>
           <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
-            <div class="font-semibold text-[var(--muted-foreground)]">或快速將「這一句」改歸屬於其他發言者：</div>
+            <div data-i18n="spkReassignHeading" class="font-semibold text-[var(--muted-foreground)]">或快速將「這一句」改歸屬於其他發言者：</div>
             <div id="spk-quick-list" class="flex flex-wrap gap-1.5"></div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
             <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
               <input id="spk-is-me" type="checkbox" class="accent-[var(--primary)]">
-              <span>標記為「我方」發言</span>
+              <span data-i18n="spkMarkMe">標記為「我方」發言</span>
             </label>
             <div class="flex items-center gap-2">
-              <button id="btn-cancel-speaker-modal" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">取消</button>
-              <button id="btn-save-speaker-modal" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">套用更新</button>
+              <button id="btn-cancel-speaker-modal" type="button" data-i18n="btnCancel" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">取消</button>
+              <button id="btn-save-speaker-modal" type="button" data-i18n="btnApplyUpdate" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">套用更新</button>
             </div>
           </div>
         </div>
@@ -726,19 +755,40 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg shadow-xl">
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
           <h2 id="new-meeting-modal-heading" class="text-sm font-bold m-0">開啟新會議</h2>
-          <button id="btn-close-new-meeting-modal" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
+          <button id="btn-close-new-meeting-modal" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
         </div>
         <div class="p-4 space-y-3 text-xs">
           <div class="space-y-1.5">
-            <label for="new-meeting-title-input" class="font-semibold block">請輸入本次會議名稱（可留空先跳過）</label>
-            <input id="new-meeting-title-input" type="text" placeholder="例：無菌充填線 CAPA 檢討、客戶進度同步..." class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
+            <label for="new-meeting-title-input" data-i18n="newMeetingInputLabel" class="font-semibold block">請輸入本次會議名稱（可留空先跳過）</label>
+            <input id="new-meeting-title-input" type="text" data-i18n-placeholder="newMeetingInputPlaceholder" placeholder="例：無菌充填線 CAPA 檢討、客戶進度同步..." class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
           </div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed m-0">
-            若先按「先跳過」，系統會在會議開始約 2 分鐘並累積足夠對話後，自動依實際討論內容生成繁體中文標題（隨時皆可手動修改）。
+          <p data-i18n="newMeetingSkipHint" class="text-[var(--muted-foreground)] leading-relaxed m-0">
+            若先按「先跳過」，系統會在會議開始約 2 分鐘並累積足夠對話後，自動依實際討論內容生成會議標題（隨時皆可手動修改）。
           </p>
           <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
             <button id="btn-skip-new-meeting" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer hover:border-[var(--primary)]">先跳過（稍後自動命名）</button>
             <button id="btn-confirm-new-meeting" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer hover:opacity-90">建立會議</button>
+          </div>
+        </div>
+      </div>
+    </div>
+<div id="delete-history-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+      <div class="bg-[var(--card)] border border-[var(--error)] rounded-2xl w-full max-w-md shadow-xl">
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
+          <h2 data-i18n="delHistTitle" class="text-sm font-bold text-[var(--error)] m-0">⚠️ 確認刪除歷史會議？</h2>
+          <button id="btn-close-delete-history-modal" type="button" data-i18n="btnClose" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div id="delete-history-target-title" class="text-sm font-bold text-[var(--foreground)]"></div>
+            <div id="delete-history-target-meta" class="font-mono text-xs text-[var(--muted-foreground)]"></div>
+          </div>
+          <p data-i18n="delHistWarning" class="text-[var(--muted-foreground)] leading-relaxed m-0">
+            此動作無法復原，這場會議的完整逐字稿與 AI 摘要將從本機永久刪除。請確認是否真的要刪除？
+          </p>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+            <button id="btn-cancel-delete-history" type="button" data-i18n="btnCancel" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer hover:opacity-90">取消</button>
+            <button id="btn-confirm-delete-history" type="button" data-i18n="btnConfirmDelete" class="px-4 py-2 rounded-lg bg-[var(--error)] text-white font-semibold cursor-pointer hover:opacity-90">確認永久刪除</button>
           </div>
         </div>
       </div>
@@ -1085,6 +1135,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           keyStorageMode: 'device',
           sttMode: 'gemini-transcribe-live',
           direction: 'en-to-zh',
+          uiLang: 'zh',
           pauseMs: 1100,
           chunkSec: 10,
           webSpeechLang: 'zh-TW',
@@ -1106,6 +1157,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         initialCfgLoaded.deepgramApiKey = '';
         if (!initialCfgLoaded.sonioxLangHints) initialCfgLoaded.sonioxLangHints = 'zh,en';
         if (!initialCfgLoaded.deepgramLang) initialCfgLoaded.deepgramLang = 'multi';
+        if (initialCfgLoaded.uiLang !== 'zh' && initialCfgLoaded.uiLang !== 'en') initialCfgLoaded.uiLang = 'zh';
 
         const initialSessionSecrets = readSessionSecrets();
         const initialVault = readStoredVaultSync();
@@ -1131,10 +1183,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           elapsedMs: 0,
           filter: 'all',
           search: '',
+          historySearch: '',
           showTranslationFirst: false,
           manualRole: 'client',
           mobileTab: 'transcript',
-          desktopSideTab: 'export',
+          desktopSideTab: 'history',
           glossaryExpanded: false,
           glossarySearch: '',
           glossaryOpenCats: {},
@@ -1142,6 +1195,589 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           audioUrl: null,
           pendingJobs: 0,
         };
+
+        // ---------- Bilingual UI Dictionary (Traditional Chinese / English) ----------
+        const UI_I18N = {
+          zh: {
+            pageTitle: 'BridgeMeet — AI 即時口譯與會議聽寫',
+            brandSubtitle: 'AI 即時口譯與會議聽寫',
+            heroSubtitlePill: 'BridgeMeet · AI 即時口譯與會議聽寫',
+            footerSubtitle: 'BridgeMeet · AI 即時口譯與會議聽寫',
+            meetingTitlePlaceholder: '未命名會議（開會後自動命名，或點此輸入）',
+            btnStart: '開始錄音',
+            btnPause: '暫停',
+            btnResume: '繼續',
+            btnStop: '結束',
+            btnHeaderNewMeeting: '＋ 新會議',
+            newMeetingTooltip: '儲存目前紀錄並重置為一場全新會議（保留 API Key 與術語表）',
+            btnHeaderHistory: '歷史會議',
+            headerHistoryTooltip: '開啟本機歷史會議清單（隨時檢視、改名、匯出或刪除過往會議）',
+            langToggleTooltip: '切換介面語言（繁體中文 / English）',
+            btnSettings: '設定',
+            sourceMic: '麥克風',
+            sourceMicTip: '單純錄製麥克風收音（適合實體會議室、面對面開會或手機使用）',
+            sourceDual: '雙軌會議',
+            sourceDualTip: '同時分開錄製「我的麥克風（我方）」＋「瀏覽器分頁／系統音訊（遠端對方）」，戴耳機開 Teams／Google Meet／Zoom 也能清楚收錄雙方聲音並自動區分我方與對方',
+            enhanceOff: '原音',
+            enhanceOffTip: '關閉語音增強（原始收音）',
+            enhanceLaptop: '筆電增強',
+            enhanceLaptopTip: '筆電／會議室人聲增強：濾除風扇低頻雜訊、強化英文輔音清晰度並自動放大遠距人聲',
+            enhanceFarfield: '遠距強效',
+            enhanceFarfieldTip: '強效遠距模式：大會議室或產線背景雜音環境使用（+14dB 動態壓縮放大）',
+            btnUploadAudio: '上傳音檔轉譯',
+            btnUploadAudioTip: '上傳錄音檔（MP3/M4A/WAV/WebM，支援 2 小時以上長會議）立即交給 Gemini 轉錄並翻譯',
+            meterRemote: '客戶',
+            meterMic: '收音',
+            btnClose: '關閉',
+            progressPrep: '準備上傳長音檔...',
+            btnCancelUpload: '停止',
+            mTabTranscript: '字幕',
+            mTabHistory: '歷史',
+            mTabInsights: '摘要',
+            mTabGlossary: '術語',
+            mTabExport: '匯出',
+            filterAll: '全部',
+            filterRemote: '僅客戶',
+            filterMe: '僅我方',
+            searchTranscriptPlaceholder: '搜尋原文或中文...',
+            flipOrderOrigFirst: '原文優先',
+            flipOrderTransFirst: '譯文優先',
+            flipOrderTip: '切換原文或譯文置頂',
+            btnRediarize: '🎙 AI 精準區分發言者',
+            btnRediarizeTip: '使用完整錄音檔交由 Gemini AI 全域聲紋精準區分發言者 1／2／3',
+            btnQuickDownload: '⬇ 下載逐字稿',
+            btnQuickDownloadTip: '一鍵下載完整原語言逐字稿（依時間順序 .txt）',
+            processingText: 'AI 正在處理最新語音片段...',
+            interimListening: '辨識中...',
+            interimNewestTop: '最新對話置頂顯示',
+            engineReadyPill: 'AI 引擎已就緒',
+            heroHeading: '打開瀏覽器就能用，即時掌握每一場跨國會議',
+            heroDesc: '免安裝軟體、免伺服器，支援現場麥克風與線上會議雙軌收音、即時繁中口譯、自動區分發言者，會後一鍵匯出時間正序原語言逐字稿。',
+            btnEmptyStart: '🎙 立即開始錄音',
+            btnEmptyUpload: '📂 上傳錄音檔轉譯',
+            btnEmptyHistory: '查看歷史會議',
+            btnEmptySettingsReady: '調整語音與加密設定',
+            btnEmptySettingsSetup: '開啟完整設定',
+            unlockTitle: '🔒 你的 API Key 已加密鎖定',
+            unlockDesc: '請輸入你設定的解鎖密碼以解密本機 AES-256-GCM 密文（密碼不會儲存在裝置中）。',
+            btnForgetPass: '忘記密碼？清除重設',
+            unlockPlaceholder: '輸入解鎖密碼...',
+            btnUnlockVault: '解鎖並啟用',
+            setupTitle: '首次使用：1 分鐘免費加入 Gemini API Key',
+            setupSubtitle: '完成驗證後本引導會自動隱藏，下次開啟免重複設定。',
+            setupSecurityBadge: '🔒 AES-256 加密存於本機・不經第三方伺服器',
+            setupStep1Title: '登入 Google AI Studio',
+            setupStep1Desc: '使用一般 Google 帳號登入 Google 官方免費開發者後台。',
+            setupStep1Link: '前往取得免費 API Key ↗',
+            setupStep2Title: '建立並複製金鑰',
+            setupStep2Desc: '點擊頁面上的 <strong>Create API key</strong>，複製以 <code class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">AIzaSy...</code> 開頭的字串。',
+            setupStep3Title: '選擇保護方式並啟用',
+            setupStep3Desc: '預設以 AES-256-GCM 加密存於本機；若為共用電腦可選「僅本次分頁暫存」。',
+            homeKeyPlaceholder: '在此貼上你的 Gemini API Key（AIzaSy...）',
+            btnHomeSaveKey: '驗證並啟用',
+            keyModeDevice: '🔒 本機 AES-256 加密儲存（推薦・個人裝置免重輸）',
+            keyModePass: '🔑 自訂密碼加密（高安全・重開網頁需輸密碼解鎖）',
+            keyModeSession: '⏱ 僅本次分頁暫存（不寫入硬碟・關閉分頁自動清除）',
+            homePassPlaceholder: '設定個人解鎖密碼（至少 4 碼）',
+            setupReferrerTip: '🛡 進階安全建議：可在 Google AI Studio / Cloud Console 為此 API Key 設定「HTTP Referrer 網址限制」，限定僅能在這個網址使用。',
+            feat1Title: '🎙 麥克風／雙軌會議收音',
+            feat1Desc: '實體會議用麥克風；戴耳機開 Teams／Google Meet／Zoom 時切換「雙軌會議」即可同時收錄我方與對方。',
+            feat2Title: '👥 即時區分發言者＋會後校對',
+            feat2Desc: '即時依聲紋標註「發言者 1／2…」，點擊標籤可整場批次改名，會後亦可一鍵用錄音檔 AI 精準校對。',
+            feat3Title: '💊 藥廠 PIC/S GMP 術語表',
+            feat3Desc: '內建 190+ 筆製藥工廠 PIC/S GMP 常用術語（含易錯詞校正，可折疊搜尋、隨時自訂），即時注入語音辨識與翻譯。',
+            feat4Title: '📄 一鍵匯出原語言逐字稿',
+            feat4Desc: '最新對話置頂免下拉；下載與複製自動依時間正序輸出純原語言逐字稿，方便自行整理會議紀要與待辦。',
+            manualRoleRemote: '客戶',
+            manualRoleMe: '我方',
+            manualRoleTip: '點擊切換客戶/我方',
+            manualInputPlaceholder: '輸入英文或中文句子按翻譯，立即測試口譯與術語表...',
+            btnManualSubmit: '翻譯',
+            sideTabHistory: '歷史會議',
+            sideTabInsights: 'AI 摘要',
+            sideTabGlossary: '術語表',
+            sideTabExport: '錄音匯出',
+            historyHeading: '歷史會議清單',
+            btnNewMeetingSmall: '＋ 開新會議',
+            historySearchPlaceholder: '搜尋歷史會議名稱或對話內容...',
+            historyEmpty: '尚無歷史會議（結束會議或點「＋ 開新會議」後會自動保存於此，方便隨時回看與匯出）。',
+            historyNoMatch: '找不到符合搜尋條件的歷史會議。',
+            historyViewing: '檢視中',
+            historySummaryBadge: '含摘要',
+            historyLines: '{n} 則發言',
+            historyBtnOpen: '開啟',
+            historyBtnRename: '改名',
+            historyBtnExportTxt: '.txt',
+            historyBtnDelete: '刪除',
+            historySave: '儲存',
+            historyRenamePlaceholder: '輸入新的會議名稱',
+            historyLoadedNotice: '已載入歷史會議：「{title}」',
+            historyDeletedNotice: '已永久刪除歷史會議：「{title}」',
+            historyRenamedNotice: '已將歷史會議改名為「{title}」！',
+            historyExportedNotice: '已匯出「{title}」原語言逐字稿 (.txt)！',
+            btnGenerateSummary: '生成重點摘要',
+            btnUpdateSummary: '更新摘要',
+            btnCopySummary: '複製重點摘要',
+            summaryEmpty: '產生逐字稿後，點擊「生成重點摘要」，系統會自動提煉核心重點、已達成決議、負責人待辦事項與潛在風險。',
+            summaryExec: '核心重點摘要',
+            summaryDecisions: '已達成決議',
+            summaryActions: '待辦事項',
+            summaryRisks: '待釐清問題與風險',
+            summaryDue: '期限：{due}',
+            summaryUpdated: '更新於 {time} · {engine}',
+            glossaryAddHeading: '新增自訂術語（已內建藥廠術語，即時注入辨識）',
+            btnResetGlossary: '重設預設',
+            gTermPlaceholder: '原文縮寫 / 產品名 / 設備名（例：CAPA、WFI、IQ/OQ/PQ）',
+            gTransPlaceholder: '指定譯名（例：矯正與預防措施 (CAPA)）',
+            gNotePlaceholder: '選填分類或備註（例：異常與變更管制）',
+            btnAddGlossary: '加入術語表',
+            glossaryListHeading: '已收錄術語清單',
+            unitEntries: '筆',
+            glossaryExpand: '展開清單 ▸',
+            glossaryCollapse: '收合清單 ▾',
+            glossarySearchPlaceholder: '搜尋術語、譯名或分類（輸入自動展開）...',
+            glossaryHint: '點擊各分類可單獨展開或收合',
+            glossaryMatchInfo: '符合「{q}」共 {n} 筆',
+            glossaryNoMatch: '找不到符合的術語，可直接在上方新增。',
+            glossaryExpandAll: '全部展開',
+            glossaryCollapseAll: '全部收合',
+            glossaryDefaultCat: '自訂術語',
+            btnDelete: '刪除',
+            exportAudioHeading: '會議錄音檔',
+            audioEmptyHint: '使用「麥克風收音」或「雙軌」結束錄音後，完整音檔會顯示於此供回放與下載。',
+            btnDownloadAudio: '下載會議錄音檔 ({mb} MB)',
+            btnAudioRediarize: '🎙 用錄音檔 AI 精準區分發言者',
+            exportTxtHeading: '匯出原語言逐字稿（依時間正序）',
+            btnExportTxt: '⬇ 匯出並複製原語言逐字稿 (.txt)',
+            btnDownloadStandalone: '一鍵複製正式版 index.html（貼上 GitHub Pages 立刻上線）',
+            exportStandaloneHint: '點擊會自動複製完整單檔程式碼（內含防 2 小時休眠 Wake Lock、防當機自動存檔、筆電增強與 Gemini Live），並同步嘗試下載；貼上 GitHub 新檔案即可上線。',
+            codeGenerated: '已產生正式版 index.html 程式碼',
+            btnRecopyCode: '全選並複製',
+            codeNextStep: '下一步：打開 <a href="https://github.com/Stvvyj/bridgemeet/edit/main/index.html" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline">GitHub 編輯 index.html 頁面</a> → 按 <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+A</kbd> 全選刪除 → 按 <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+V</kbd> 貼上 → 點 <strong>Commit changes</strong>（等約 30 秒重新整理即可！）。',
+            settingsTitle: '語音引擎與口譯設定',
+            cfgGeminiKeyLabel: 'Google Gemini API Key（即時多模態音訊主力）',
+            btnClearKeys: '🗑 清除本機金鑰',
+            btnShow: '顯示',
+            btnHide: '隱藏',
+            btnTest: '測試',
+            optGemini35Lite: 'gemini-3.5-flash-lite（推薦：免費額度高、翻譯極速穩定）',
+            optGemini36: 'gemini-3.6-flash（標準 Flash：需帳號支援該模型額度）',
+            optGemini38: 'gemini-3.8-flash（旗艦 Flash：需帳號支援該模型額度）',
+            optGemini4: 'gemini-4-hydrogen（Gemini 4 快速模型）',
+            btnListModels: '偵測可用模型',
+            cfgKeyModeLabel: 'API Key 本機加密與保存模式',
+            keyModeDeviceCfg: '🔒 本機 AES-256-GCM 加密儲存（推薦・個人裝置免重輸）',
+            keyModePassCfg: '🔑 自訂密碼 PBKDF2 + AES-256-GCM 加密（高安全・重開需輸密碼）',
+            keyModeSessionCfg: '⏱ 僅本次分頁暫存（不寫入硬碟・關閉分頁即自動清除）',
+            cfgPassPlaceholder: '輸入自訂解鎖密碼（至少 4 碼，更改模式或重設密碼時填入）',
+            cfgPassHint: '密碼不會存於本機；忘記密碼時可點擊上方「清除本機金鑰」重新輸入 API Key。',
+            cfgKeySecurityDesc: '絕不以明文寫入 localStorage／window.name，且不經過任何第三方伺服器。建議同時在 Google AI Studio 設定 HTTP Referrer 網址白名單。',
+            cfgSttModeLabel: '即時語音引擎模式',
+            optSttGeminiLive: 'Gemini 3.5 Transcribe Live 專用聽寫＋翻譯',
+            optSttSoniox: 'Soniox STT v6 即時串流（原生多人區分＋中英夾雜最強）',
+            optSttDeepgram: 'Deepgram Nova-3 即時串流（原生多人區分・送 $200 額度）',
+            optSttGeminiAudio: 'Gemini 智慧斷句（16kHz 無損 WAV・重疊防漏字）',
+            optSttGeminiSync: 'Gemini Live 同步口譯（超低延遲串流）',
+            optSttWebSpeech: 'Web Speech + Gemini',
+            cfgDirectionLabel: '輸出語言與翻譯方向',
+            optDirZh: '一律繁體中文（外語→繁中・中文正字不翻英）',
+            optDirAuto: '雙向自動（外語→繁中・中文→英文）',
+            cfgSonioxLabel: 'Soniox API Key（原生多人語者分離・中英夾雜推薦）',
+            linkSonioxConsole: '前往 Soniox Console',
+            cfgSonioxPlaceholder: '貼上 Soniox API Key（將與 Gemini Key 一併 AES-256 加密保存）',
+            optSonioxZhEn: '中英夾雜自動辨識（zh + en・推薦）',
+            optSonioxEn: '英文為主（en・歐美客戶會議）',
+            optSonioxZh: '中文為主（zh）',
+            optSonioxAuto: '60+ 語言全自動偵測',
+            cfgSonioxDesc: '自動載入內建藥廠專業術語清單；若同時填入 Gemini Key 會自動即時繁中翻譯。',
+            cfgDeepgramLabel: 'Deepgram API Key（Nova-3 原生多人區分・註冊送 $200）',
+            linkDeepgramConsole: '前往 Deepgram Console',
+            cfgDeepgramPlaceholder: '貼上 Deepgram API Key（將與其他金鑰一併 AES-256 加密保存）',
+            optDgMulti: 'Nova-3 多語自動切換（55 語・中英夾雜推薦）',
+            optDgZhTw: 'Nova-3 繁體中文專用（zh-TW）',
+            optDgEn: 'Nova-3 英文高準度（en・歐美客戶會議）',
+            cfgDeepgramDesc: '原生多語者標記＋藥廠 Keyterms 強化；若同時填入 Gemini Key 會自動即時繁中翻譯。',
+            cfgVoiceHeading: '麥克風收音加強（內建防爆音限幅器・專治筆電弱收音）',
+            cfgEnhanceLabel: '人聲加強模式',
+            optEnhLaptop: '筆電／會議室增強（推薦：柔和降噪＋防破音限幅）',
+            optEnhFarfield: '遠距強效（大會議室遠距離收音＋防破音限幅）',
+            optEnhOff: '原音純淨（零處理・搭配外接好麥克風推薦）',
+            cfgMicDeviceLabel: '麥克風輸入裝置',
+            btnRefreshMics: '重新偵測',
+            cfgGainLabel: '額外人聲增益（太小聲再微調，過高會降低辨識率）',
+            cfgLiveAudioLabel: 'Gemini Live 耳機同步語音播報（建議戴耳機再開啟，避免筆電回音）',
+            cfgSegHeading: '智慧斷句與防漏字設定（避免話沒講完就被切斷）',
+            cfgPauseLabel: '斷句停頓容忍時間（說完停頓多久才斷句，推薦 0.9–1.2 秒最即時）',
+            cfgChunkLabel: '單句最長等待時間（WAV 模式超時將自動保留 1 秒重疊防漏字）',
+            cfgWebSpeechLabel: 'Web Speech 備援模式辨識語言（僅 Web Speech 模式使用）',
+            optWsZhTw: '繁體中文／中英夾雜 (zh-TW)',
+            optWsEnUs: '英文為主 (en-US)',
+            cfgBackupHeading: '金鑰與術語表本機備份（防止預覽視窗重置）',
+            cfgBackupDesc: '系統已同時寫入 localStorage、IndexedDB 與視窗快取。若因瀏覽器清理暫存導致資料重置，可一鍵匯入本機設定檔秒速還原。',
+            btnExportCfg: '匯出設定檔 (.json)',
+            btnImportCfg: '一鍵匯入設定檔',
+            btnCancel: '取消',
+            btnSaveSettings: '儲存設定',
+            spkModalTitle: '設定發言者名稱與歸屬',
+            spkNameLabel: '發言者顯示名稱（例：王廠長、QA 主管、發言者 1）',
+            spkNamePlaceholder: '輸入人名或職稱...',
+            spkSyncLabel: '同步套用至本場所有「{name}」的對話',
+            spkReassignHeading: '或快速將「這一句」改歸屬於其他發言者：',
+            spkAddNew: '＋ 新增發言者 {n}',
+            spkMarkMe: '標記為「我方」發言',
+            btnApplyUpdate: '套用更新',
+            spkEditTip: '點擊重新命名（整場同步）或改派發言者',
+            translatingNow: '即時翻譯中...',
+            newMeetingStartHeading: '開始錄音：設定本次會議名稱',
+            newMeetingNewHeading: '開啟新會議',
+            newMeetingInputLabel: '請輸入本次會議名稱（可留空先跳過）',
+            newMeetingInputPlaceholder: '例：無菌充填線 CAPA 檢討、客戶進度同步...',
+            newMeetingSkipHint: '若先按「先跳過」，系統會在會議開始約 2 分鐘並累積足夠對話後，自動依實際討論內容生成會議標題（隨時皆可手動修改）。',
+            newMeetingSkipStart: '先跳過並直接錄音',
+            newMeetingSkipNew: '先跳過（稍後自動命名）',
+            newMeetingConfirmStart: '確定並開始錄音',
+            newMeetingConfirmNew: '建立會議',
+            delHistTitle: '⚠️ 確認刪除歷史會議？',
+            delHistWarning: '此動作無法復原，這場會議的完整逐字稿與 AI 摘要將從本機永久刪除。請確認是否真的要刪除？',
+            btnConfirmDelete: '確認永久刪除',
+            badgeNoKey: '尚未填入 API Key',
+            badgeLocked: '🔒 金鑰已鎖定（請輸入密碼）',
+            badgeReady: '{icon} {engine} 已就緒（{sec}）',
+            secSession: '僅本次分頁',
+            secPass: '密碼加密',
+            secAes: 'AES-256 加密',
+            unitSec: ' 秒',
+            langSwitchedNotice: '已切換為繁體中文介面。',
+          },
+          en: {
+            pageTitle: 'BridgeMeet: Live AI Interpreter & Transcription',
+            brandSubtitle: 'BridgeMeet: Live AI Interpreter & Transcription',
+            heroSubtitlePill: 'BridgeMeet: Live AI Interpreter & Transcription',
+            footerSubtitle: 'BridgeMeet: Live AI Interpreter & Transcription',
+            meetingTitlePlaceholder: 'Untitled meeting (auto-named after start, or click to type)',
+            btnStart: 'Start',
+            btnPause: 'Pause',
+            btnResume: 'Resume',
+            btnStop: 'Stop',
+            btnHeaderNewMeeting: '+ New',
+            newMeetingTooltip: 'Save current meeting and start a fresh one (keeps API keys & glossary)',
+            btnHeaderHistory: 'History',
+            headerHistoryTooltip: 'Open saved meeting history (view, rename, export, or delete past meetings)',
+            langToggleTooltip: 'Switch UI language (Traditional Chinese / English)',
+            btnSettings: 'Settings',
+            sourceMic: 'Mic',
+            sourceMicTip: 'Record from microphone only (best for in-person meetings or mobile)',
+            sourceDual: 'Dual-Track',
+            sourceDualTip: 'Record your microphone (Me) + browser tab/system audio (Remote) separately for Teams / Google Meet / Zoom',
+            enhanceOff: 'Raw',
+            enhanceOffTip: 'Disable voice enhancement (raw mic input)',
+            enhanceLaptop: 'Laptop Boost',
+            enhanceLaptopTip: 'Voice boost for laptops & conference rooms: reduces fan hum and clarifies speech',
+            enhanceFarfield: 'Far-field',
+            enhanceFarfieldTip: 'High-gain far-field mode for large rooms or noisy environments (+14dB compressor)',
+            btnUploadAudio: 'Upload Audio',
+            btnUploadAudioTip: 'Upload MP3/M4A/WAV/WebM recording (supports 2+ hour meetings) for AI transcription & translation',
+            meterRemote: 'Remote',
+            meterMic: 'Mic',
+            btnClose: 'Close',
+            progressPrep: 'Preparing audio upload...',
+            btnCancelUpload: 'Stop',
+            mTabTranscript: 'Live',
+            mTabHistory: 'History',
+            mTabInsights: 'Summary',
+            mTabGlossary: 'Terms',
+            mTabExport: 'Export',
+            filterAll: 'All',
+            filterRemote: 'Remote',
+            filterMe: 'Me',
+            searchTranscriptPlaceholder: 'Search transcript...',
+            flipOrderOrigFirst: 'Original First',
+            flipOrderTransFirst: 'Translation First',
+            flipOrderTip: 'Toggle whether original or translation appears on top',
+            btnRediarize: '🎙 AI Diarize Speakers',
+            btnRediarizeTip: 'Use full recording with Gemini AI voiceprint analysis to refine Speaker 1/2/3 labels',
+            btnQuickDownload: '⬇ Download .txt',
+            btnQuickDownloadTip: 'Download complete chronological original-language transcript (.txt)',
+            processingText: 'AI is processing the latest speech segment...',
+            interimListening: 'Listening...',
+            interimNewestTop: 'Newest on top',
+            engineReadyPill: 'AI Engine Ready',
+            heroHeading: 'Instant browser-based AI interpreter for every global meeting',
+            heroDesc: 'Zero installs, zero backend servers. Supports room mic & dual-track online meetings, live bilingual interpretation, speaker diarization, and one-click chronological transcript export.',
+            btnEmptyStart: '🎙 Start Recording',
+            btnEmptyUpload: '📂 Upload Audio File',
+            btnEmptyHistory: 'View Saved Meetings',
+            btnEmptySettingsReady: 'Audio & Security Settings',
+            btnEmptySettingsSetup: 'Open Full Settings',
+            unlockTitle: '🔒 Your API Keys Are Encrypted & Locked',
+            unlockDesc: 'Enter your passphrase to decrypt the local AES-256-GCM vault (your passphrase is never stored on device).',
+            btnForgetPass: 'Forgot passphrase? Reset',
+            unlockPlaceholder: 'Enter unlock passphrase...',
+            btnUnlockVault: 'Unlock & Enable',
+            setupTitle: 'First-Time Setup: Add a Free Gemini API Key in 1 Minute',
+            setupSubtitle: 'This guide hides automatically once verified — no repeat setup needed.',
+            setupSecurityBadge: '🔒 AES-256 Local Vault · Zero Third-Party Servers',
+            setupStep1Title: 'Sign in to Google AI Studio',
+            setupStep1Desc: 'Sign in with a standard Google account to Google’s official developer console.',
+            setupStep1Link: 'Get Free API Key ↗',
+            setupStep2Title: 'Create & Copy Key',
+            setupStep2Desc: 'Click <strong>Create API key</strong> and copy the key starting with <code class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">AIzaSy...</code>.',
+            setupStep3Title: 'Choose Protection & Enable',
+            setupStep3Desc: 'Encrypted locally with AES-256-GCM by default, or use Session-Only mode on shared devices.',
+            homeKeyPlaceholder: 'Paste your Gemini API Key (AIzaSy...)',
+            btnHomeSaveKey: 'Verify & Enable',
+            keyModeDevice: '🔒 Local AES-256 Encrypted Storage (Recommended · Auto-unlock)',
+            keyModePass: '🔑 Passphrase Encrypted (High Security · Ask on reload)',
+            keyModeSession: '⏱ Session-Only Memory (Not saved to disk · Clears on tab close)',
+            homePassPlaceholder: 'Set personal unlock passphrase (min 4 chars)',
+            setupReferrerTip: '🛡 Security tip: Restrict your API key by HTTP Referrer in Google AI Studio / Cloud Console so it only works on this URL.',
+            feat1Title: '🎙 Mic / Dual-Track Meeting Capture',
+            feat1Desc: 'Use Mic for conference rooms, or switch to Dual-Track for Teams / Google Meet / Zoom while wearing headphones.',
+            feat2Title: '👥 Live Speaker Diarization + Post-Meeting Refinement',
+            feat2Desc: 'Tracks speakers in real time, click any badge to rename across the meeting, or run full-audio AI speaker refinement.',
+            feat3Title: '💊 Pharma PIC/S GMP Glossary',
+            feat3Desc: 'Built-in 190+ pharmaceutical PIC/S GMP terms (collapsible, searchable, customizable) injected directly into ASR & translation.',
+            feat4Title: '📄 One-Click Chronological Transcript',
+            feat4Desc: 'Newest lines stay on top while speaking; downloads and copies export strictly in chronological order.',
+            manualRoleRemote: 'Remote',
+            manualRoleMe: 'Me',
+            manualRoleTip: 'Click to toggle Remote / Me',
+            manualInputPlaceholder: 'Type a sentence to test instant translation & glossary...',
+            btnManualSubmit: 'Translate',
+            sideTabHistory: 'History',
+            sideTabInsights: 'Summary',
+            sideTabGlossary: 'Glossary',
+            sideTabExport: 'Export',
+            historyHeading: 'Saved Meetings',
+            btnNewMeetingSmall: '+ New Meeting',
+            historySearchPlaceholder: 'Search saved meetings by title or transcript...',
+            historyEmpty: 'No saved meetings yet. Meetings are automatically saved here when you stop recording or start a new meeting.',
+            historyNoMatch: 'No saved meetings match your search.',
+            historyViewing: 'Viewing',
+            historySummaryBadge: 'Summary',
+            historyLines: '{n} lines',
+            historyBtnOpen: 'Open',
+            historyBtnRename: 'Rename',
+            historyBtnExportTxt: '.txt',
+            historyBtnDelete: 'Delete',
+            historySave: 'Save',
+            historyRenamePlaceholder: 'Enter new meeting title',
+            historyLoadedNotice: 'Loaded saved meeting: "{title}"',
+            historyDeletedNotice: 'Permanently deleted meeting: "{title}"',
+            historyRenamedNotice: 'Renamed meeting to "{title}"!',
+            historyExportedNotice: 'Exported chronological transcript (.txt) for "{title}"!',
+            btnGenerateSummary: 'Generate Summary',
+            btnUpdateSummary: 'Update Summary',
+            btnCopySummary: 'Copy Summary',
+            summaryEmpty: 'Once you have transcript lines, click "Generate Summary" to extract key takeaways, decisions, action items, and open risks.',
+            summaryExec: 'Executive Summary',
+            summaryDecisions: 'Key Decisions',
+            summaryActions: 'Action Items',
+            summaryRisks: 'Open Questions & Risks',
+            summaryDue: 'Due: {due}',
+            summaryUpdated: 'Updated {time} · {engine}',
+            glossaryAddHeading: 'Add Custom Term (Built-in pharma terms injected automatically)',
+            btnResetGlossary: 'Reset Default',
+            gTermPlaceholder: 'Term / Acronym / Equipment (e.g., CAPA, WFI, IQ/OQ/PQ)',
+            gTransPlaceholder: 'Preferred translation (e.g., Corrective & Preventive Action)',
+            gNotePlaceholder: 'Optional category or note (e.g., Deviations & Change Control)',
+            btnAddGlossary: 'Add to Glossary',
+            glossaryListHeading: 'Glossary Terms',
+            unitEntries: 'items',
+            glossaryExpand: 'Expand ▸',
+            glossaryCollapse: 'Collapse ▾',
+            glossarySearchPlaceholder: 'Search terms, translations, or categories (auto-expands)...',
+            glossaryHint: 'Click any category to expand or collapse',
+            glossaryMatchInfo: '{n} matches for "{q}"',
+            glossaryNoMatch: 'No matching terms found. You can add one above.',
+            glossaryExpandAll: 'Expand All',
+            glossaryCollapseAll: 'Collapse All',
+            glossaryDefaultCat: 'Custom Terms',
+            btnDelete: 'Delete',
+            exportAudioHeading: 'Meeting Recording',
+            audioEmptyHint: 'After stopping a Mic or Dual-Track recording, the full audio file will appear here for playback and download.',
+            btnDownloadAudio: 'Download Audio ({mb} MB)',
+            btnAudioRediarize: '🎙 AI Diarize Speakers from Audio',
+            exportTxtHeading: 'Export Chronological Transcript (Original Language)',
+            btnExportTxt: '⬇ Export & Copy Transcript (.txt)',
+            btnDownloadStandalone: 'Copy Standalone index.html (Ready for GitHub Pages)',
+            exportStandaloneHint: 'Copies the complete self-contained HTML file (with Wake Lock, crash recovery, mic boost, and live engines) and triggers a download.',
+            codeGenerated: 'Standalone index.html generated',
+            btnRecopyCode: 'Select & Copy',
+            codeNextStep: 'Next: Open <a href="https://github.com/Stvvyj/bridgemeet/edit/main/index.html" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline">GitHub index.html editor</a> → press <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+A</kbd> → <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Ctrl+V</kbd> → click <strong>Commit changes</strong>.',
+            settingsTitle: 'Speech Engine & Interpreter Settings',
+            cfgGeminiKeyLabel: 'Google Gemini API Key (Primary Multimodal Engine)',
+            btnClearKeys: '🗑 Clear Local Keys',
+            btnShow: 'Show',
+            btnHide: 'Hide',
+            btnTest: 'Test',
+            optGemini35Lite: 'gemini-3.5-flash-lite (Recommended: fast, stable, high quota)',
+            optGemini36: 'gemini-3.6-flash (Standard Flash: requires account quota)',
+            optGemini38: 'gemini-3.8-flash (Flagship Flash: requires account quota)',
+            optGemini4: 'gemini-4-hydrogen (Gemini 4 fast model)',
+            btnListModels: 'Detect Models',
+            cfgKeyModeLabel: 'Local API Key Encryption Mode',
+            keyModeDeviceCfg: '🔒 Local AES-256-GCM Encrypted (Recommended · Auto-unlock)',
+            keyModePassCfg: '🔑 Passphrase PBKDF2 + AES-256-GCM (High Security · Ask on reload)',
+            keyModeSessionCfg: '⏱ Session-Only Memory (No disk write · Clears on tab close)',
+            cfgPassPlaceholder: 'Enter custom passphrase (min 4 chars)',
+            cfgPassHint: 'Passphrase is never saved locally. If forgotten, click "Clear Local Keys" above to reset.',
+            cfgKeySecurityDesc: 'Never stored in plaintext in localStorage/window.name and never sent to third-party servers. Consider setting HTTP Referrer restrictions in Google AI Studio.',
+            cfgSttModeLabel: 'Real-Time Speech Engine',
+            optSttGeminiLive: 'Gemini 3.5 Transcribe Live (Dedicated ASR + Translation)',
+            optSttSoniox: 'Soniox STT v6 Live Stream (Native Diarization + Mixed ZH/EN)',
+            optSttDeepgram: 'Deepgram Nova-3 Live Stream (Native Diarization · $200 Credit)',
+            optSttGeminiAudio: 'Gemini Smart Chunk WAV (16kHz Lossless · Overlap Protection)',
+            optSttGeminiSync: 'Gemini Live Simultaneous Interpreter (Ultra-low Latency)',
+            optSttWebSpeech: 'Web Speech + Gemini',
+            cfgDirectionLabel: 'Output Language & Translation Direction',
+            optDirZh: 'Always Traditional Chinese (Foreign → ZH-TW; keep Chinese as-is)',
+            optDirAuto: 'Auto Two-Way (Foreign → ZH-TW; Chinese → English)',
+            cfgSonioxLabel: 'Soniox API Key (Native Diarization · Best for Mixed ZH/EN)',
+            linkSonioxConsole: 'Open Soniox Console',
+            cfgSonioxPlaceholder: 'Paste Soniox API Key (encrypted with AES-256 vault)',
+            optSonioxZhEn: 'Mixed Chinese & English (zh + en · Recommended)',
+            optSonioxEn: 'English Primary (en · US/EU Client Meetings)',
+            optSonioxZh: 'Chinese Primary (zh)',
+            optSonioxAuto: 'Auto-Detect (60+ Languages)',
+            cfgSonioxDesc: 'Automatically injects pharma glossary terms; add a Gemini Key for live translation.',
+            cfgDeepgramLabel: 'Deepgram API Key (Nova-3 Native Diarization · $200 Credit)',
+            linkDeepgramConsole: 'Open Deepgram Console',
+            cfgDeepgramPlaceholder: 'Paste Deepgram API Key (encrypted with AES-256 vault)',
+            optDgMulti: 'Nova-3 Multilingual Auto-Switch (55 Langs · Recommended)',
+            optDgZhTw: 'Nova-3 Traditional Chinese (zh-TW)',
+            optDgEn: 'Nova-3 High-Accuracy English (en)',
+            cfgDeepgramDesc: 'Native speaker diarization + pharma keyterms; add a Gemini Key for live translation.',
+            cfgVoiceHeading: 'Microphone Voice Boost (Built-in Anti-Clipping Limiter)',
+            cfgEnhanceLabel: 'Voice Enhancement Mode',
+            optEnhLaptop: 'Laptop / Room Boost (Recommended: gentle denoise + limiter)',
+            optEnhFarfield: 'Far-field Boost (Large rooms / distant speakers + limiter)',
+            optEnhOff: 'Raw Pure Audio (Zero processing · Best for external studio mics)',
+            cfgMicDeviceLabel: 'Microphone Input Device',
+            btnRefreshMics: 'Refresh',
+            cfgGainLabel: 'Extra Voice Gain (Adjust gently; excessive gain lowers ASR accuracy)',
+            cfgLiveAudioLabel: 'Gemini Live Headphone Audio Output (Use headphones to avoid echo)',
+            cfgSegHeading: 'Smart Segmentation & Anti-Cut Controls',
+            cfgPauseLabel: 'Pause Tolerance Before Sentence Split (0.9–1.2s recommended)',
+            cfgChunkLabel: 'Max Utterance Wait Time (WAV mode keeps 1s overlap to prevent word loss)',
+            cfgWebSpeechLabel: 'Web Speech Fallback Language (Web Speech mode only)',
+            optWsZhTw: 'Traditional Chinese / Mixed (zh-TW)',
+            optWsEnUs: 'English Primary (en-US)',
+            cfgBackupHeading: 'Local Config & Glossary Backup',
+            cfgBackupDesc: 'Settings are saved across localStorage & IndexedDB. Export a JSON backup to restore quickly if browser storage is cleared.',
+            btnExportCfg: 'Export Config (.json)',
+            btnImportCfg: 'Import Config',
+            btnCancel: 'Cancel',
+            btnSaveSettings: 'Save Settings',
+            spkModalTitle: 'Rename or Reassign Speaker',
+            spkNameLabel: 'Speaker Display Name (e.g., Plant Director, QA Lead, Speaker 1)',
+            spkNamePlaceholder: 'Enter name or role...',
+            spkSyncLabel: 'Apply to all lines from "{name}" in this meeting',
+            spkReassignHeading: 'Or reassign just this line to another speaker:',
+            spkAddNew: '+ Add Speaker {n}',
+            spkMarkMe: 'Mark as "Me"',
+            btnApplyUpdate: 'Apply Changes',
+            spkEditTip: 'Click to rename speaker (syncs all lines) or reassign',
+            translatingNow: 'Translating...',
+            newMeetingStartHeading: 'Start Recording: Name This Meeting',
+            newMeetingNewHeading: 'Start a New Meeting',
+            newMeetingInputLabel: 'Meeting Title (leave blank to skip for now)',
+            newMeetingInputPlaceholder: 'e.g., Aseptic Filling CAPA Review, Client Sync...',
+            newMeetingSkipHint: 'If you skip now, AI will automatically generate a descriptive title after ~2 minutes of conversation (editable anytime).',
+            newMeetingSkipStart: 'Skip & Start Recording',
+            newMeetingSkipNew: 'Skip (Auto-name Later)',
+            newMeetingConfirmStart: 'Confirm & Start Recording',
+            newMeetingConfirmNew: 'Create Meeting',
+            delHistTitle: '⚠️ Delete Saved Meeting?',
+            delHistWarning: 'This action cannot be undone. The full transcript and AI summary for this meeting will be permanently removed from this device.',
+            btnConfirmDelete: 'Delete Permanently',
+            badgeNoKey: 'No API Key Yet',
+            badgeLocked: '🔒 Keys Locked (Enter Passphrase)',
+            badgeReady: '{icon} {engine} Ready ({sec})',
+            secSession: 'Session Only',
+            secPass: 'Passphrase',
+            secAes: 'AES-256',
+            unitSec: 's',
+            langSwitchedNotice: 'Switched interface to English.',
+          },
+        };
+
+        function isEn() {
+          return state.cfg.uiLang === 'en';
+        }
+
+        function t(key, vars = null) {
+          const lang = isEn() ? 'en' : 'zh';
+          let str = UI_I18N[lang]?.[key] ?? UI_I18N.zh[key] ?? key;
+          if (vars && typeof vars === 'object') {
+            for (const [k, v] of Object.entries(vars)) {
+              str = str.replaceAll(`{${k}}`, String(v ?? ''));
+            }
+          }
+          return str;
+        }
+
+        function applyUiLanguage() {
+          const en = isEn();
+          document.documentElement.lang = en ? 'en' : 'zh-Hant';
+          document.title = t('pageTitle');
+
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            el.textContent = t(el.dataset.i18n);
+          });
+          document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+            el.innerHTML = t(el.dataset.i18nHtml);
+          });
+          document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+            el.placeholder = t(el.dataset.i18nPlaceholder);
+          });
+          document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+            el.title = t(el.dataset.i18nTitle);
+          });
+
+          const pillZh = $('lang-pill-zh');
+          const pillEn = $('lang-pill-en');
+          if (pillZh && pillEn) {
+            pillZh.className = en ? 'text-[var(--muted-foreground)]' : 'text-[var(--primary)]';
+            pillEn.className = en ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]';
+          }
+
+          if ($('btn-flip-order')) {
+            $('btn-flip-order').textContent = state.showTranslationFirst ? t('flipOrderTransFirst') : t('flipOrderOrigFirst');
+          }
+          if ($('manual-role-btn')) {
+            $('manual-role-btn').textContent = state.manualRole === 'client' ? t('manualRoleRemote') : t('manualRoleMe');
+          }
+          if ($('btn-toggle-keys')) {
+            const isPass = $('cfg-gemini-key')?.type === 'password';
+            $('btn-toggle-keys').textContent = isPass ? t('btnShow') : t('btnHide');
+          }
+          if ($('btn-generate-summary')) {
+            $('btn-generate-summary').textContent = state.meeting.summary ? t('btnUpdateSummary') : t('btnGenerateSummary');
+          }
+          if ($('cfg-pause-label')) {
+            const ms = Number($('cfg-pause-ms')?.value || state.cfg.pauseMs || 1100);
+            $('cfg-pause-label').textContent = (ms / 1000).toFixed(1) + t('unitSec');
+          }
+          if ($('cfg-chunk-label')) {
+            const sec = Number($('cfg-chunk-sec')?.value || state.cfg.chunkSec || 10);
+            $('cfg-chunk-label').textContent = sec + t('unitSec');
+          }
+        }
+
+        function setUiLanguage(lang, notify = true) {
+          state.cfg.uiLang = lang === 'en' ? 'en' : 'zh';
+          saveState();
+          applyUiLanguage();
+          updateHeaderState();
+          renderFilterButtons();
+          renderTranscript();
+          renderSummary();
+          renderGlossary();
+          renderExportPanel();
+          setActiveTab(state.mobileTab);
+          if (notify) showNotice(t('langSwitchedNotice'));
+        }
 
         function stripSecretFromCfg(cfg) {
           const clean = { ...(cfg || {}) };
@@ -5421,19 +6057,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             .slice(0, 40) || 'bridgemeet';
         }
 
-        function buildTranscriptTxt() {
-          const m = state.meeting;
+        function buildTranscriptTxt(targetMeeting = null) {
+          const m = targetMeeting || state.meeting;
           const title = getEffectiveMeetingTitle(m);
-          const durMs = state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs);
-          const lines = [
-            `會議名稱：${title}`,
-            `記錄時間：${new Date().toLocaleString('zh-TW')}`,
-            `會議時長：${fmtTime(durMs)}｜發言筆數：${m.segments.length}`,
-            '========================================',
-            '',
-          ];
+          const durMs = targetMeeting ? (m.durationMs || 0) : (state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs));
+          const spkNames = m.speakerNames || {};
+          const lines = isEn()
+            ? [
+                `Meeting Title: ${title}`,
+                `Exported At: ${new Date().toLocaleString('en-US')}`,
+                `Duration: ${fmtTime(durMs)} | Segments: ${m.segments.length}`,
+                '========================================',
+                '',
+              ]
+            : [
+                `會議名稱：${title}`,
+                `記錄時間：${new Date().toLocaleString('zh-TW')}`,
+                `會議時長：${fmtTime(durMs)}｜發言筆數：${m.segments.length}`,
+                '========================================',
+                '',
+              ];
           m.segments.forEach((s) => {
-            const spk = getSpeakerDisplayName(s.speakerId, s.label);
+            const spk = targetMeeting
+              ? (spkNames[s.speakerId] || s.label || s.speakerId || 'Speaker')
+              : getSpeakerDisplayName(s.speakerId, s.label);
             lines.push(`[${fmtTime(s.timestampMs)}] ${spk}`);
             lines.push(s.original);
             lines.push('');
@@ -5552,23 +6199,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 : '🔒';
           const secSuffix =
             state.cfg.keyStorageMode === 'session'
-              ? '僅本次分頁'
+              ? t('secSession')
               : state.cfg.keyStorageMode === 'passphrase'
-                ? '密碼加密'
-                : 'AES-256 加密';
-          let badgeText = '尚未填入 API Key';
+                ? t('secPass')
+                : t('secAes');
+          let badgeText = t('badgeNoKey');
           if (isLocked) {
-            badgeText = '🔒 金鑰已鎖定（請輸入密碼）';
+            badgeText = t('badgeLocked');
           } else if (state.cfg.sttMode === 'soniox-live' && hasS) {
-            badgeText = `${lockIcon} Soniox v6 已就緒（${secSuffix}）`;
+            badgeText = t('badgeReady', { icon: lockIcon, engine: 'Soniox v6', sec: secSuffix });
           } else if (state.cfg.sttMode === 'deepgram-live' && hasD) {
-            badgeText = `${lockIcon} Deepgram Nova-3 已就緒（${secSuffix}）`;
+            badgeText = t('badgeReady', { icon: lockIcon, engine: 'Deepgram Nova-3', sec: secSuffix });
           } else if (hasG) {
-            badgeText = `${lockIcon} Gemini 已就緒（${secSuffix}）`;
+            badgeText = t('badgeReady', { icon: lockIcon, engine: 'Gemini', sec: secSuffix });
           } else if (hasS) {
-            badgeText = `${lockIcon} Soniox 已就緒（${secSuffix}）`;
+            badgeText = t('badgeReady', { icon: lockIcon, engine: 'Soniox', sec: secSuffix });
           } else if (hasD) {
-            badgeText = `${lockIcon} Deepgram 已就緒（${secSuffix}）`;
+            badgeText = t('badgeReady', { icon: lockIcon, engine: 'Deepgram', sec: secSuffix });
           }
           $('engine-badge').textContent = badgeText;
 
@@ -5580,13 +6227,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const readyPill = $('empty-ready-pill');
           if (readyPill) readyPill.classList.toggle('hidden', !hasAny);
           const emptySetBtn = $('btn-empty-settings');
-          if (emptySetBtn) emptySetBtn.textContent = hasAny ? '調整語音與加密設定' : '開啟完整設定';
+          if (emptySetBtn) emptySetBtn.textContent = hasAny ? t('btnEmptySettingsReady') : t('btnEmptySettingsSetup');
 
           $('btn-start').classList.toggle('hidden', state.isRecording);
           $('btn-pause').classList.toggle('hidden', !state.isRecording);
           $('btn-stop').classList.toggle('hidden', !state.isRecording);
-          $('btn-pause').textContent = state.isPaused ? '繼續' : '暫停';
-          $('btn-start-label').textContent = '開始錄音';
+          $('btn-pause').textContent = state.isPaused ? t('btnResume') : t('btnPause');
+          $('btn-start-label').textContent = t('btnStart');
 
           const dot = $('rec-dot');
           if (state.isRecording && !state.isPaused) {
@@ -5676,7 +6323,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const curLabel = getSpeakerDisplayName(sid, seg.label);
           $('spk-name-input').value = curLabel;
           $('spk-sync-all').checked = true;
-          $('spk-sync-label').textContent = `同步套用至本場所有「${curLabel}」的對話`;
+          $('spk-sync-label').textContent = t('spkSyncLabel', { name: curLabel });
           $('spk-is-me').checked = seg.role === 'me';
 
           // Build quick-reassign speaker buttons
@@ -5709,7 +6356,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   }">${escHtml(name)}</button>`
               )
               .join('') +
-            `<button type="button" data-assign-spk="${escHtml(nextId)}" class="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-[var(--border)] text-[var(--link)] cursor-pointer hover:border-[var(--primary)]">＋ 新增發言者 ${maxNum + 1}</button>`;
+            `<button type="button" data-assign-spk="${escHtml(nextId)}" class="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-[var(--border)] text-[var(--link)] cursor-pointer hover:border-[var(--primary)]">${escHtml(t('spkAddNew', { n: maxNum + 1 }))}</button>`;
 
           quickBox.querySelectorAll('[data-assign-spk]').forEach((b) => {
             b.addEventListener('click', () => {
@@ -5936,7 +6583,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const hasTrans = Boolean(seg.translation && seg.translation.trim());
               const origBlock = `<p class="${hasTrans || seg.translating ? 'text-xs sm:text-sm text-[var(--muted-foreground)]' : 'text-sm sm:text-base font-medium text-[var(--foreground)]'} m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
               const transBlock = seg.translating
-                ? `<p class="text-xs text-[var(--muted-foreground)] m-0">即時翻譯中...</p>`
+                ? `<p class="text-xs text-[var(--muted-foreground)] m-0">${escHtml(t('translatingNow'))}</p>`
                 : hasTrans
                   ? `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation)}</p>`
                   : '';
@@ -5945,7 +6592,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
                   <span style="background:${accent}" class="absolute left-0 top-3 bottom-3 w-1 rounded-r"></span>
                   <div class="flex items-center justify-between gap-2 mb-1.5 pl-1.5">
-                    <button type="button" data-edit-speaker="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="點擊重新命名（整場同步）或改派發言者">
+                    <button type="button" data-edit-speaker="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="${escHtml(t('spkEditTip'))}">
                       ${escHtml(displayLabel)} ✎
                     </button>
                     <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(seg.timestampMs)}</span>
@@ -5966,14 +6613,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function renderSummary() {
           const box = $('summary-container');
           const sum = state.meeting.summary;
+          if ($('btn-generate-summary')) {
+            $('btn-generate-summary').textContent = sum ? t('btnUpdateSummary') : t('btnGenerateSummary');
+          }
           if (!sum) {
-            box.innerHTML = `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 text-xs text-[var(--muted-foreground)] leading-relaxed">產生逐字稿後，點擊「生成重點摘要」，系統會以繁體中文自動提煉核心重點、已達成決議、負責人待辦事項與潛在風險。</div>`;
+            box.innerHTML = `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 text-xs text-[var(--muted-foreground)] leading-relaxed">${escHtml(t('summaryEmpty'))}</div>`;
             return;
           }
 
           box.innerHTML = `
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-              <div class="text-xs font-bold text-[var(--muted-foreground)]">核心重點摘要</div>
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryExec'))}</div>
               <ul class="m-0 pl-4 space-y-1.5 text-xs sm:text-sm leading-relaxed">
                 ${sum.executiveSummary.map((p) => `<li>${escHtml(p)}</li>`).join('')}
               </ul>
@@ -5981,7 +6631,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               sum.keyDecisions.length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">已達成決議</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryDecisions'))}</div>
                     <ul class="m-0 pl-4 space-y-1.5 text-xs sm:text-sm leading-relaxed">
                       ${sum.keyDecisions.map((d) => `<li>${escHtml(d)}</li>`).join('')}
                     </ul>
@@ -5991,7 +6641,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               sum.actionItems.length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">待辦事項</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryActions'))}</div>
                     <div class="space-y-2">
                       ${sum.actionItems
                         .map(
@@ -6002,7 +6652,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                             <div class="${a.completed ? 'line-through text-[var(--muted-foreground)]' : ''}">${escHtml(a.task)}</div>
                             <div class="text-[var(--muted-foreground)] mt-1 flex flex-wrap gap-2">
                               <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">${escHtml(a.owner)}</span>
-                              ${a.due ? `<span>期限：${escHtml(a.due)}</span>` : ''}
+                              ${a.due ? `<span>${escHtml(t('summaryDue', { due: a.due }))}</span>` : ''}
                             </div>
                           </div>
                         </label>`
@@ -6015,14 +6665,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               sum.openQuestions.length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">待釐清問題與風險</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryRisks'))}</div>
                     <ul class="m-0 pl-4 space-y-1.5 text-xs leading-relaxed">
                       ${sum.openQuestions.map((q) => `<li>${escHtml(q)}</li>`).join('')}
                     </ul>
                   </div>`
                 : ''
             }
-            <div class="text-xs text-[var(--muted-foreground)] px-1">更新於 ${escHtml(sum.generatedAt)} · ${escHtml(sum.engine || '')}</div>
+            <div class="text-xs text-[var(--muted-foreground)] px-1">${escHtml(t('summaryUpdated', { time: sum.generatedAt, engine: sum.engine || '' }))}</div>
           `;
 
           box.querySelectorAll('[data-action-id]').forEach((cb) => {
@@ -6045,7 +6695,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const bodyEl = $('glossary-body');
           const toggleLbl = $('glossary-toggle-label');
           if (bodyEl) bodyEl.classList.toggle('hidden', !isPanelOpen);
-          if (toggleLbl) toggleLbl.textContent = isPanelOpen ? '收合清單 ▾' : '展開清單 ▸';
+          if (toggleLbl) toggleLbl.textContent = isPanelOpen ? t('glossaryCollapse') : t('glossaryExpand');
 
           const listEl = $('glossary-list');
           if (!listEl) return;
@@ -6067,19 +6717,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const matchInfo = $('glossary-match-info');
           if (matchInfo) {
             matchInfo.textContent = q
-              ? `符合「${state.glossarySearch.trim()}」共 ${filtered.length} 筆`
-              : '點擊各分類可單獨展開或收合';
+              ? t('glossaryMatchInfo', { q: state.glossarySearch.trim(), n: filtered.length })
+              : t('glossaryHint');
           }
 
           if (!filtered.length) {
-            listEl.innerHTML = `<div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">找不到符合的術語，可直接在上方新增。</div>`;
+            listEl.innerHTML = `<div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">${escHtml(t('glossaryNoMatch'))}</div>`;
             return;
           }
 
           // Group terms cleanly by category so long glossaries stay compact & easy to browse
           const groups = new Map();
           for (const g of filtered) {
-            const cat = (g.category || '').trim() || '自訂術語';
+            const cat = (g.category || '').trim() || t('glossaryDefaultCat');
             if (!groups.has(cat)) groups.set(cat, []);
             groups.get(cat).push(g);
           }
@@ -6087,7 +6737,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const catNames = [...groups.keys()];
           const allCatsOpen = catNames.every((c) => Boolean(q) || Boolean(state.glossaryOpenCats[c]));
           if ($('btn-toggle-all-cats')) {
-            $('btn-toggle-all-cats').textContent = allCatsOpen ? '全部收合' : '全部展開';
+            $('btn-toggle-all-cats').textContent = allCatsOpen ? t('glossaryCollapseAll') : t('glossaryExpandAll');
           }
 
           listEl.innerHTML = catNames
@@ -6104,7 +6754,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                           <div class="text-xs text-[var(--foreground)] mt-0.5">${escHtml(g.translation)}</div>
                           ${g.note ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escHtml(g.note)}</div>` : ''}
                         </div>
-                        <button type="button" data-del-term="${g.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">刪除</button>
+                        <button type="button" data-del-term="${g.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">${escHtml(t('btnDelete'))}</button>
                       </div>`
                     )
                     .join('')}</div>`
@@ -6114,7 +6764,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5 space-y-2">
                   <button type="button" data-toggle-cat="${escHtml(cat)}" class="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[var(--foreground)] cursor-pointer">
                     <span>${open ? '▾' : '▸'} ${escHtml(cat)}</span>
-                    <span class="font-mono text-xs text-[var(--muted-foreground)]">${items.length} 筆</span>
+                    <span class="font-mono text-xs text-[var(--muted-foreground)]">${items.length} ${escHtml(t('unitEntries'))}</span>
                   </button>
                   ${rowsHtml}
                 </div>`;
@@ -6140,13 +6790,66 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         let editingHistoryId = null;
+        let pendingDeleteHistoryId = null;
+
+        function fmtHistoryDate(iso) {
+          if (!iso) return '';
+          try {
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return '';
+            return d.toLocaleString(isEn() ? 'en-US' : 'zh-TW', {
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            });
+          } catch {
+            return '';
+          }
+        }
+
+        function openDeleteHistoryModal(historyId) {
+          const rec = state.history.find((h) => h.id === historyId);
+          if (!rec) return;
+          pendingDeleteHistoryId = historyId;
+          const titleEl = $('delete-history-target-title');
+          const metaEl = $('delete-history-target-meta');
+          if (titleEl) titleEl.textContent = rec.title || getEffectiveMeetingTitle(rec);
+          const dateStr = fmtHistoryDate(rec.createdAt);
+          if (metaEl) {
+            metaEl.textContent = [dateStr, fmtTime(rec.durationMs || 0), t('historyLines', { n: (rec.segments || []).length })]
+              .filter(Boolean)
+              .join(' · ');
+          }
+          $('delete-history-modal')?.classList.remove('hidden');
+        }
+
+        function closeDeleteHistoryModal() {
+          pendingDeleteHistoryId = null;
+          $('delete-history-modal')?.classList.add('hidden');
+        }
+
+        function confirmDeleteHistory() {
+          if (!pendingDeleteHistoryId) return;
+          const targetId = pendingDeleteHistoryId;
+          const targetRec = state.history.find((h) => h.id === targetId);
+          if (editingHistoryId === targetId) editingHistoryId = null;
+          state.history = state.history.filter((h) => h.id !== targetId);
+          closeDeleteHistoryModal();
+          saveState();
+          renderExportPanel();
+          if (targetRec) {
+            showNotice(t('historyDeletedNotice', { title: targetRec.title || '' }));
+          }
+        }
 
         function renameHistoryRecord(historyId, newTitleRaw) {
           const rec = state.history.find((h) => h.id === historyId);
           if (!rec) return;
           const nextTitle = String(newTitleRaw || '').trim();
           if (!nextTitle) {
-            showNotice('會議名稱不能空白。', true);
+            showNotice(isEn() ? 'Meeting title cannot be empty.' : '會議名稱不能空白。', true);
             return;
           }
           rec.title = nextTitle;
@@ -6157,7 +6860,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           editingHistoryId = null;
           saveState();
           renderExportPanel();
-          showNotice(`已將歷史會議改名為「${nextTitle}」！`);
+          showNotice(t('historyRenamedNotice', { title: nextTitle }));
+        }
+
+        function syncHistoryCountBadges() {
+          const n = state.history.length;
+          if ($('history-count')) $('history-count').textContent = String(n);
+          if ($('side-history-count')) $('side-history-count').textContent = String(n);
+          if ($('header-history-count')) $('header-history-count').textContent = String(n);
+          if ($('empty-history-count')) $('empty-history-count').textContent = String(n);
+          if ($('mobile-history-count')) $('mobile-history-count').textContent = `(${n})`;
         }
 
         function renderExportPanel() {
@@ -6167,10 +6879,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <audio controls src="${state.audioUrl}" class="w-full mb-2"></audio>
               <div class="space-y-2">
                 <button id="btn-dl-audio" type="button" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
-                  下載會議錄音檔 (${(state.audioBlob.size / 1024 / 1024).toFixed(2)} MB)
+                  ${escHtml(t('btnDownloadAudio', { mb: (state.audioBlob.size / 1024 / 1024).toFixed(2) }))}
                 </button>
                 <button id="btn-dl-rediarize" type="button" class="w-full py-2 rounded-lg bg-[var(--secondary)] hover:border-[var(--primary)] border border-[var(--border)] text-[var(--foreground)] text-xs font-semibold cursor-pointer">
-                  🎙 用錄音檔 AI 精準區分發言者
+                  ${escHtml(t('btnAudioRediarize'))}
                 </button>
               </div>`;
             $('btn-dl-audio').addEventListener('click', () => {
@@ -6178,114 +6890,168 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             });
             $('btn-dl-rediarize').addEventListener('click', reDiarizeMeetingWithAudio);
           } else {
-            box.textContent = '使用「麥克風收音」或「雙軌」結束錄音後，完整音檔會顯示於此供回放與下載。';
+            box.textContent = t('audioEmptyHint');
           }
 
-          $('history-count').textContent = state.history.length;
+          syncHistoryCountBadges();
+
+          const hList = $('history-list');
+          if (!hList) return;
           if (!state.history.length) {
-            $('history-list').textContent = '尚無歷史紀錄（結束會議後會自動保存）。';
-          } else {
-            $('history-list').innerHTML = state.history
-              .map((h) => {
-                if (editingHistoryId === h.id) {
-                  return `
-                    <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--primary)] space-y-2">
-                      <input type="text" data-history-title-input="${h.id}" value="${escHtml(h.title)}" placeholder="輸入新的會議名稱" class="w-full px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(h.durationMs)} · ${h.segments.length} 則發言</span>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <button type="button" data-save-history-title="${h.id}" class="px-2 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">儲存</button>
-                          <button type="button" data-cancel-history-title="${h.id}" class="px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer">取消</button>
-                        </div>
-                      </div>
-                    </div>`;
-                }
+            hList.innerHTML = `<div class="p-3 rounded-lg bg-[var(--content)] border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">${escHtml(t('historyEmpty'))}</div>`;
+            return;
+          }
+
+          const q = (state.historySearch || '').trim().toLowerCase();
+          const filteredHistory = state.history.filter((h) => {
+            if (!q) return true;
+            if (String(h.title || '').toLowerCase().includes(q)) return true;
+            return Array.isArray(h.segments) && h.segments.some((s) =>
+              String(s.original || '').toLowerCase().includes(q) ||
+              String(s.translation || '').toLowerCase().includes(q)
+            );
+          });
+
+          if (!filteredHistory.length) {
+            hList.innerHTML = `<div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">${escHtml(t('historyNoMatch'))}</div>`;
+            return;
+          }
+
+          hList.innerHTML = filteredHistory
+            .map((h) => {
+              const dateStr = fmtHistoryDate(h.createdAt);
+              const metaLine = [dateStr, fmtTime(h.durationMs || 0), t('historyLines', { n: (h.segments || []).length })]
+                .filter(Boolean)
+                .join(' · ');
+              if (editingHistoryId === h.id) {
                 return `
-                  <div data-load-history="${h.id}" class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2 cursor-pointer hover:border-[var(--primary)]">
-                    <div class="min-w-0">
-                      <div class="font-semibold text-[var(--foreground)] truncate">${escHtml(h.title)}</div>
-                      <div class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(h.durationMs)} · ${h.segments.length} 則發言</div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <button type="button" data-rename-history="${h.id}" class="text-xs text-[var(--link)] hover:opacity-90 cursor-pointer" title="修改會議名稱">改名</button>
-                      <button type="button" data-del-history="${h.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">刪除</button>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)] space-y-2">
+                    <input type="text" data-history-title-input="${h.id}" value="${escHtml(h.title)}" placeholder="${escHtml(t('historyRenamePlaceholder'))}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs text-[var(--muted-foreground)]">${escHtml(metaLine)}</span>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-save-history-title="${h.id}" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">${escHtml(t('historySave'))}</button>
+                        <button type="button" data-cancel-history-title="${h.id}" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer">${escHtml(t('btnCancel'))}</button>
+                      </div>
                     </div>
                   </div>`;
-              })
-              .join('');
+              }
+              const isViewing = state.meeting && state.meeting.id === h.id;
+              const hasSum = Boolean(h.summary && Array.isArray(h.summary.executiveSummary) && h.summary.executiveSummary.length);
+              return `
+                <div data-load-history="${h.id}" class="p-3 rounded-xl bg-[var(--content)] border ${isViewing ? 'border-[var(--primary)]' : 'border-[var(--border)]'} space-y-2 cursor-pointer hover:border-[var(--primary)] transition">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <div class="font-semibold text-xs sm:text-sm text-[var(--foreground)] truncate flex-1">${escHtml(h.title)}</div>
+                      ${isViewing ? `<span class="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0">${escHtml(t('historyViewing'))}</span>` : ''}
+                      ${hasSum ? `<span class="px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] text-xs shrink-0">${escHtml(t('historySummaryBadge'))}</span>` : ''}
+                    </div>
+                    <div class="font-mono text-xs text-[var(--muted-foreground)]">${escHtml(metaLine)}</div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-[var(--card-border)]">
+                    <button type="button" data-open-history-btn="${h.id}" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">${escHtml(t('historyBtnOpen'))}</button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-export-history-txt="${h.id}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer" title="Export .txt">${escHtml(t('historyBtnExportTxt'))}</button>
+                      <button type="button" data-rename-history="${h.id}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--link)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">${escHtml(t('historyBtnRename'))}</button>
+                      <button type="button" data-del-history="${h.id}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--error)] hover:border-[var(--error)] text-xs font-medium cursor-pointer">${escHtml(t('historyBtnDelete'))}</button>
+                    </div>
+                  </div>
+                </div>`;
+            })
+            .join('');
 
-            $('history-list').querySelectorAll('[data-load-history]').forEach((el) => {
-              el.addEventListener('click', (e) => {
-                if (e.target.closest('[data-del-history],[data-rename-history]')) return;
-                const rec = state.history.find((h) => h.id === el.dataset.loadHistory);
-                if (!rec || state.isRecording) return;
-                state.meeting = structuredClone(rec);
-                if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
-                state.filter = 'all';
-                $('meeting-title').value = state.meeting.title;
-                state.elapsedMs = rec.durationMs || 0;
-                $('timer-text').textContent = fmtTime(state.elapsedMs);
-                renderFilterButtons();
-                renderTranscript();
-                renderSummary();
-                setActiveTab('transcript');
-                showNotice(`已載入歷史會議：「${rec.title}」`);
-              });
+          const loadHistoryById = (id) => {
+            const rec = state.history.find((h) => h.id === id);
+            if (!rec || state.isRecording) return;
+            state.meeting = structuredClone(rec);
+            if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
+            state.filter = 'all';
+            $('meeting-title').value = state.meeting.title;
+            state.elapsedMs = rec.durationMs || 0;
+            $('timer-text').textContent = fmtTime(state.elapsedMs);
+            renderFilterButtons();
+            renderTranscript();
+            renderSummary();
+            renderExportPanel();
+            setActiveTab('transcript');
+            showNotice(t('historyLoadedNotice', { title: rec.title }));
+          };
+
+          hList.querySelectorAll('[data-load-history]').forEach((el) => {
+            el.addEventListener('click', (e) => {
+              if (e.target.closest('[data-del-history],[data-rename-history],[data-export-history-txt]')) return;
+              loadHistoryById(el.dataset.loadHistory);
             });
+          });
 
-            $('history-list').querySelectorAll('[data-rename-history]').forEach((btn) => {
-              btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                editingHistoryId = btn.dataset.renameHistory;
-                renderExportPanel();
-                const inp = $('history-list').querySelector(`[data-history-title-input="${editingHistoryId}"]`);
-                if (inp) {
-                  inp.focus();
-                  inp.select();
-                }
-              });
+          hList.querySelectorAll('[data-open-history-btn]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              loadHistoryById(btn.dataset.openHistoryBtn);
             });
+          });
 
-            $('history-list').querySelectorAll('[data-save-history-title]').forEach((btn) => {
-              btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const id = btn.dataset.saveHistoryTitle;
-                const inp = $('history-list').querySelector(`[data-history-title-input="${id}"]`);
-                renameHistoryRecord(id, inp ? inp.value : '');
-              });
+          hList.querySelectorAll('[data-export-history-txt]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const rec = state.history.find((h) => h.id === btn.dataset.exportHistoryTxt);
+              if (!rec || !rec.segments?.length) return;
+              const txt = buildTranscriptTxt(rec);
+              const fname = `${sanitizeFilename(rec.title || 'bridgemeet')}${isEn() ? '-transcript.txt' : '-原語言逐字稿.txt'}`;
+              downloadFile('\uFEFF' + txt, fname, 'text/plain;charset=utf-8');
+              showNotice(t('historyExportedNotice', { title: rec.title || '' }));
             });
+          });
 
-            $('history-list').querySelectorAll('[data-cancel-history-title]').forEach((btn) => {
-              btn.addEventListener('click', (e) => {
-                e.stopPropagation();
+          hList.querySelectorAll('[data-rename-history]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              editingHistoryId = btn.dataset.renameHistory;
+              renderExportPanel();
+              const inp = hList.querySelector(`[data-history-title-input="${editingHistoryId}"]`);
+              if (inp) {
+                inp.focus();
+                inp.select();
+              }
+            });
+          });
+
+          hList.querySelectorAll('[data-save-history-title]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const id = btn.dataset.saveHistoryTitle;
+              const inp = hList.querySelector(`[data-history-title-input="${id}"]`);
+              renameHistoryRecord(id, inp ? inp.value : '');
+            });
+          });
+
+          hList.querySelectorAll('[data-cancel-history-title]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              editingHistoryId = null;
+              renderExportPanel();
+            });
+          });
+
+          hList.querySelectorAll('[data-history-title-input]').forEach((inp) => {
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                renameHistoryRecord(inp.dataset.historyTitleInput, inp.value);
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
                 editingHistoryId = null;
                 renderExportPanel();
-              });
+              }
             });
+          });
 
-            $('history-list').querySelectorAll('[data-history-title-input]').forEach((inp) => {
-              inp.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.isComposing) {
-                  e.preventDefault();
-                  renameHistoryRecord(inp.dataset.historyTitleInput, inp.value);
-                } else if (e.key === 'Escape') {
-                  e.preventDefault();
-                  editingHistoryId = null;
-                  renderExportPanel();
-                }
-              });
+          hList.querySelectorAll('[data-del-history]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openDeleteHistoryModal(btn.dataset.delHistory);
             });
-
-            $('history-list').querySelectorAll('[data-del-history]').forEach((btn) => {
-              btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (editingHistoryId === btn.dataset.delHistory) editingHistoryId = null;
-                state.history = state.history.filter((h) => h.id !== btn.dataset.delHistory);
-                saveState();
-                renderExportPanel();
-              });
-            });
-          }
+          });
         }
 
         function setActiveTab(tab) {
@@ -6303,8 +7069,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (tab !== 'transcript') state.desktopSideTab = tab;
           }
 
-          ['insights', 'glossary', 'export'].forEach((t) => {
-            $(`tab-${t}`).classList.toggle('hidden', state.desktopSideTab !== t);
+          ['history', 'insights', 'glossary', 'export'].forEach((paneKey) => {
+            $(`tab-${paneKey}`)?.classList.toggle('hidden', state.desktopSideTab !== paneKey);
           });
 
           document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
@@ -6385,10 +7151,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('cfg-live-audio').checked = Boolean(state.cfg.liveAudioOutput);
           const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
           if ($('cfg-pause-ms')) $('cfg-pause-ms').value = pauseMs;
-          if ($('cfg-pause-label')) $('cfg-pause-label').textContent = (pauseMs / 1000).toFixed(1) + ' 秒';
+          if ($('cfg-pause-label')) $('cfg-pause-label').textContent = (pauseMs / 1000).toFixed(1) + t('unitSec');
           const chunkSec = Math.max(6, Math.min(20, Number(state.cfg.chunkSec) || 10));
           $('cfg-chunk-sec').value = chunkSec;
-          $('cfg-chunk-label').textContent = chunkSec + ' 秒';
+          $('cfg-chunk-label').textContent = chunkSec + t('unitSec');
           if ($('cfg-webspeech-lang')) $('cfg-webspeech-lang').value = state.cfg.webSpeechLang || 'zh-TW';
           $('gemini-test-msg').classList.add('hidden');
           $('soniox-test-msg')?.classList.add('hidden');
@@ -6478,7 +7244,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         $('btn-flip-order').addEventListener('click', () => {
           state.showTranslationFirst = !state.showTranslationFirst;
-          $('btn-flip-order').textContent = state.showTranslationFirst ? '譯文優先' : '原文優先';
+          $('btn-flip-order').textContent = state.showTranslationFirst ? t('flipOrderTransFirst') : t('flipOrderOrigFirst');
           renderTranscript();
         });
 
@@ -6630,11 +7396,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         $('cfg-pause-ms')?.addEventListener('input', (e) => {
           const ms = Number(e.target.value) || 1800;
-          if ($('cfg-pause-label')) $('cfg-pause-label').textContent = (ms / 1000).toFixed(1) + ' 秒';
+          if ($('cfg-pause-label')) $('cfg-pause-label').textContent = (ms / 1000).toFixed(1) + t('unitSec');
         });
 
         $('cfg-chunk-sec').addEventListener('input', (e) => {
-          $('cfg-chunk-label').textContent = e.target.value + ' 秒';
+          $('cfg-chunk-label').textContent = e.target.value + t('unitSec');
         });
 
         $('cfg-stt-mode')?.addEventListener('change', syncSttBoxHighlight);
@@ -6645,7 +7411,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('cfg-gemini-key').type = nextType;
           if ($('cfg-soniox-key')) $('cfg-soniox-key').type = nextType;
           if ($('cfg-deepgram-key')) $('cfg-deepgram-key').type = nextType;
-          $('btn-toggle-keys').textContent = isPass ? '隱藏' : '顯示';
+          $('btn-toggle-keys').textContent = isPass ? t('btnHide') : t('btnShow');
         });
 
         function testSonioxConnection(apiKey) {
@@ -6920,7 +7686,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         $('manual-role-btn').addEventListener('click', () => {
           state.manualRole = state.manualRole === 'client' ? 'me' : 'client';
-          $('manual-role-btn').textContent = state.manualRole === 'client' ? '客戶' : '我方';
+          $('manual-role-btn').textContent = state.manualRole === 'client' ? t('manualRoleRemote') : t('manualRoleMe');
         });
 
         function submitManualTranslation() {
@@ -7573,23 +8339,28 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const modalClone = $('settings-modal').cloneNode(true);
           const speakerModalClone = $('speaker-modal') ? $('speaker-modal').cloneNode(true) : null;
           const newMeetingModalClone = $('new-meeting-modal') ? $('new-meeting-modal').cloneNode(true) : null;
+          const deleteHistoryModalClone = $('delete-history-modal') ? $('delete-history-modal').cloneNode(true) : null;
 
           // Sanitize transient UI & private session data so nothing leaks to a public GitHub repo
           const sanitizeTree = (root) => {
             ['code-export-box', 'notice-banner', 'long-audio-progress', 'processing-indicator', 'interim-card', 'glossary-body', 'btn-rediarize-speakers', 'empty-ready-pill', 'home-gemini-msg', 'gemini-unlock-card', 'unlock-vault-msg', 'home-key-passphrase', 'cfg-key-passphrase-wrap', 'soniox-test-msg', 'deepgram-test-msg'].forEach((id) =>
               root.querySelector('#' + id)?.classList.add('hidden')
             );
-            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list', 'home-gemini-msg', 'unlock-vault-msg', 'soniox-test-msg', 'deepgram-test-msg'].forEach((id) => {
+            ['standalone-code-area', 'notice-text', 'transcript-list', 'summary-container', 'glossary-list', 'speaker-filter-chips', 'spk-quick-list', 'home-gemini-msg', 'unlock-vault-msg', 'soniox-test-msg', 'deepgram-test-msg', 'delete-history-target-title', 'delete-history-target-meta'].forEach((id) => {
               const el = root.querySelector('#' + id);
               if (el) el.textContent = '';
             });
             root.querySelector('#empty-state')?.classList.remove('hidden');
             root.querySelector('#gemini-setup-guide')?.classList.remove('hidden');
-            ['meeting-title', 'new-meeting-title-input', 'cfg-gemini-key', 'cfg-soniox-key', 'cfg-deepgram-key', 'home-gemini-key', 'home-key-passphrase', 'unlock-passphrase', 'cfg-key-passphrase', 'glossary-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
+            ['meeting-title', 'new-meeting-title-input', 'cfg-gemini-key', 'cfg-soniox-key', 'cfg-deepgram-key', 'home-gemini-key', 'home-key-passphrase', 'unlock-passphrase', 'cfg-key-passphrase', 'glossary-search', 'history-search', 'spk-name-input'].forEach((id) => root.querySelector('#' + id)?.removeAttribute('value'));
             const histList = root.querySelector('#history-list');
             if (histList) histList.textContent = '尚無歷史紀錄';
-            const histCount = root.querySelector('#history-count');
-            if (histCount) histCount.textContent = '0';
+            ['history-count', 'side-history-count', 'header-history-count', 'empty-history-count'].forEach((id) => {
+              const el = root.querySelector('#' + id);
+              if (el) el.textContent = '0';
+            });
+            const mHist = root.querySelector('#mobile-history-count');
+            if (mHist) mHist.textContent = '(0)';
             const timerEl = root.querySelector('#timer-text');
             if (timerEl) timerEl.textContent = '00:00';
             const badgeEl = root.querySelector('#engine-badge');
@@ -7612,6 +8383,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (newMeetingModalClone) {
             sanitizeTree(newMeetingModalClone);
             newMeetingModalClone.classList.add('hidden');
+          }
+          if (deleteHistoryModalClone) {
+            sanitizeTree(deleteHistoryModalClone);
+            deleteHistoryModalClone.classList.add('hidden');
           }
 
           // Extract ONLY our own application script (zero preview-host shims or CSP meta tags)
@@ -7645,7 +8420,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-x-hidden{overflow-x:hidden}.overflow-y-auto{overflow-y:auto}',
             '.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.shrink-0{flex-shrink:0}.basis-\\[210px\\]{flex-basis:210px}',
             '.items-center{align-items:center}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}',
-            '.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}',
+            '.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}',
             '.gap-1{gap:.25rem}.gap-1\\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}',
             '.p-0{padding:0}.p-0\\.5{padding:.125rem}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}',
             '.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}',
@@ -7654,7 +8429,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '.m-0{margin:0}.mx-auto{margin-left:auto;margin-right:auto}.-ml-1{margin-left:-.25rem}.mt-0\\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\\.5{margin-top:.375rem}.mb-1\\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}',
             '.space-y-1>:not([hidden])~:not([hidden]){margin-top:.25rem}.space-y-1\\.5>:not([hidden])~:not([hidden]){margin-top:.375rem}.space-y-2>:not([hidden])~:not([hidden]){margin-top:.5rem}.space-y-2\\.5>:not([hidden])~:not([hidden]){margin-top:.625rem}.space-y-3>:not([hidden])~:not([hidden]){margin-top:.75rem}.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}',
             '.w-1{width:.25rem}.w-2{width:.5rem}.w-8{width:2rem}.w-10{width:2.5rem}.w-full{width:100%}',
-            '.min-w-0{min-width:0}.min-w-\\[160px\\]{min-width:160px}.max-w-lg{max-width:32rem}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}',
+            '.min-w-0{min-width:0}.min-w-\\[160px\\]{min-width:160px}.max-w-md{max-width:28rem}.max-w-lg{max-width:32rem}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}',
             '.h-1\\.5{height:.375rem}.h-2{height:.5rem}.h-8{height:2rem}.h-full{height:100%}.min-h-full{min-height:100%}.min-h-\\[260px\\]{min-height:260px}.max-h-\\[90vh\\]{max-height:90vh}',
             '.text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-base{font-size:1rem;line-height:1.5rem}',
             '.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}',
@@ -7665,7 +8440,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '.text-white{color:#fff}.text-\\[var\\(--foreground\\)\\]{color:var(--foreground)}.text-\\[var\\(--muted-foreground\\)\\]{color:var(--muted-foreground)}.text-\\[var\\(--primary\\)\\]{color:var(--primary)}.text-\\[var\\(--primary-foreground\\)\\]{color:var(--primary-foreground)}.text-\\[var\\(--secondary-foreground\\)\\]{color:var(--secondary-foreground)}.text-\\[var\\(--link\\)\\]{color:var(--link)}.text-\\[var\\(--success\\)\\]{color:var(--success)}.text-\\[var\\(--error\\)\\]{color:var(--error)}.text-\\[var\\(--warning\\)\\]{color:var(--warning)}',
             '.accent-\\[var\\(--primary\\)\\]{accent-color:var(--primary)}',
             '.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-transparent{border-color:transparent}',
-            '.border-\\[var\\(--border\\)\\]{border-color:var(--border)}.border-\\[var\\(--card-border\\)\\]{border-color:var(--card-border)}.border-\\[var\\(--warning\\)\\]{border-color:var(--warning)}.border-\\[var\\(--primary\\)\\]{border-color:var(--primary)}',
+            '.border-\\[var\\(--border\\)\\]{border-color:var(--border)}.border-\\[var\\(--card-border\\)\\]{border-color:var(--card-border)}.border-\\[var\\(--warning\\)\\]{border-color:var(--warning)}.border-\\[var\\(--primary\\)\\]{border-color:var(--primary)}.border-\\[var\\(--error\\)\\]{border-color:var(--error)}',
             '.rounded{border-radius:.25rem}.rounded-md{border-radius:.375rem}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-r{border-top-right-radius:.25rem;border-bottom-right-radius:.25rem}',
             '.shadow-xs{box-shadow:0 1px 2px 0 rgba(0,0,0,.22)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,.45),0 8px 10px -6px rgba(0,0,0,.35)}',
             '.backdrop-blur-xs{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.opacity-70{opacity:.7}',
@@ -7686,7 +8461,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '  <head>',
             '    <meta charset="UTF-8" />',
             '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-            '    <title>BridgeMeet — 跨國會議即時錄音、語音轉文字與雙語口譯</title>',
+            '    <title>BridgeMeet — AI 即時口譯與會議聽寫</title>',
             '    <meta name="theme-color" content="#101318" />',
             '    <meta name="apple-mobile-web-app-capable" content="yes" />',
             '    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
@@ -7701,6 +8476,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             modalClone.outerHTML,
             speakerModalClone ? speakerModalClone.outerHTML : '',
             newMeetingModalClone ? newMeetingModalClone.outerHTML : '',
+            deleteHistoryModalClone ? deleteHistoryModalClone.outerHTML : '',
             '    <script id="bridgemeet-app-script">',
             appScript,
             '    <' + '/script>',
@@ -7838,9 +8614,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const heading = $('new-meeting-modal-heading');
           const confirmBtn = $('btn-confirm-new-meeting');
           const skipBtn = $('btn-skip-new-meeting');
-          if (heading) heading.textContent = mode === 'start' ? '開始錄音：設定本次會議名稱' : '開啟新會議';
-          if (confirmBtn) confirmBtn.textContent = mode === 'start' ? '確定並開始錄音' : '建立會議';
-          if (skipBtn) skipBtn.textContent = mode === 'start' ? '先跳過並直接錄音' : '先跳過（稍後自動命名）';
+          if (heading) heading.textContent = mode === 'start' ? t('newMeetingStartHeading') : t('newMeetingNewHeading');
+          if (confirmBtn) confirmBtn.textContent = mode === 'start' ? t('newMeetingConfirmStart') : t('newMeetingConfirmNew');
+          if (skipBtn) skipBtn.textContent = mode === 'start' ? t('newMeetingSkipStart') : t('newMeetingSkipNew');
           if (inp) inp.value = '';
           modal?.classList.remove('hidden');
           setTimeout(() => inp?.focus(), 30);
@@ -7896,8 +8672,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           setActiveTab('transcript');
           showNotice(
             cleanTitle
-              ? `已開啟全新會議：「${cleanTitle}」（前一場紀錄已自動保存至本機歷史紀錄）。`
-              : '已開啟全新會議（先跳過命名，開會約 2 分鐘後將自動依對話內容生成標題）。'
+              ? (isEn()
+                  ? `Started new meeting: "${cleanTitle}" (previous meeting saved to History).`
+                  : `已開啟全新會議：「${cleanTitle}」（前一場紀錄已自動保存至本機歷史紀錄）。`)
+              : (isEn()
+                  ? 'Started new meeting (auto-naming after ~2 minutes of conversation).'
+                  : '已開啟全新會議（先跳過命名，開會約 2 分鐘後將自動依對話內容生成標題）。')
           );
         }
 
@@ -7936,6 +8716,38 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         });
 
+        // Delete History Confirmation Modal handlers
+        $('btn-close-delete-history-modal')?.addEventListener('click', closeDeleteHistoryModal);
+        $('btn-cancel-delete-history')?.addEventListener('click', closeDeleteHistoryModal);
+        $('btn-confirm-delete-history')?.addEventListener('click', confirmDeleteHistory);
+        $('delete-history-modal')?.addEventListener('click', (e) => {
+          if (e.target === $('delete-history-modal')) closeDeleteHistoryModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && pendingDeleteHistoryId) {
+            closeDeleteHistoryModal();
+          }
+        });
+
+        // Bilingual UI Language Switcher + Prominent History Navigation & Search
+        $('btn-lang-toggle')?.addEventListener('click', () => {
+          setUiLanguage(isEn() ? 'zh' : 'en', true);
+        });
+        const jumpToHistoryTab = () => {
+          setActiveTab('history');
+          const el = $('tab-history');
+          if (el && window.innerWidth >= 1024) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        };
+        $('btn-header-history')?.addEventListener('click', jumpToHistoryTab);
+        $('btn-empty-history')?.addEventListener('click', jumpToHistoryTab);
+        $('btn-history-new-meeting')?.addEventListener('click', () => openNewMeetingModal('new'));
+        $('history-search')?.addEventListener('input', (e) => {
+          state.historySearch = e.target.value || '';
+          renderExportPanel();
+        });
+
         $('btn-new-meeting').addEventListener('click', () => openNewMeetingModal('new'));
         $('btn-header-new-meeting')?.addEventListener('click', () => openNewMeetingModal('new'));
 
@@ -7943,6 +8755,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         // Initial Render + async IDB hydration
         $('meeting-title').value = state.meeting.title || '';
+        applyUiLanguage();
         renderSourceButtons();
         renderEnhanceButtons();
         renderFilterButtons();
