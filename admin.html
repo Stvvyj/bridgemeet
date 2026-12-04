@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LingoSpan 存取紀錄與 IP 分析後台</title>
+    <style>
+      :root {
+        --bg: #0f131a;
+        --card: #171d27;
+        --surface: #1e2633;
+        --border: rgba(255, 255, 255, 0.12);
+        --fg: #eef2f7;
+        --muted: #98a4b7;
+        --primary: #2b8be6;
+        --link: #60b4ff;
+        --success: #2ec27e;
+        --warning: #e5a93c;
+        --error: #e05a47;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        line-height: 1.5;
+      }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 18px 16px 40px; }
+      header {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+      }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .brand h1 { margin: 0; font-size: 18px; }
+      .brand small { color: var(--muted); font-size: 12px; display: block; }
+      .card {
+        background: var(--card); border: 1px solid var(--border);
+        border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      }
+      .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+      .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 14px; }
+      .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+      .kpi .label { font-size: 12px; color: var(--muted); }
+      .kpi .val { font-size: 26px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+      input, select, button {
+        font-family: inherit; font-size: 13px; border-radius: 9px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+        padding: 8px 12px; outline: none;
+      }
+      input:focus, select:focus { border-color: var(--primary); }
+      button { cursor: pointer; font-weight: 600; transition: opacity .15s; }
+      button:hover { opacity: .9; }
+      button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+      button.ghost { background: transparent; color: var(--muted); }
+      .badge {
+        display: inline-block; padding: 2px 8px; border-radius: 999px;
+        font-size: 11px; font-weight: 700; background: var(--surface); border: 1px solid var(--border);
+      }
+      .badge.rec { color: var(--success); border-color: rgba(46,194,126,.4); }
+      .badge.open { color: var(--link); border-color: rgba(96,180,255,.35); }
+      .badge.upload { color: var(--warning); border-color: rgba(229,169,60,.4); }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { color: var(--muted); font-weight: 700; white-space: nowrap; background: var(--surface); position: sticky; top: 0; }
+      td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+      .bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 12px; }
+      .bar-track { flex: 1; height: 10px; background: var(--surface); border-radius: 999px; overflow: hidden; }
+      .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+      .status { font-size: 12.5px; padding: 9px 12px; border-radius: 10px; margin-top: 10px; display: none; }
+      .status.ok { display: block; background: rgba(46,194,126,.14); border: 1px solid rgba(46,194,126,.35); color: #9cf2c6; }
+      .status.err { display: block; background: rgba(224,90,71,.16); border: 1px solid rgba(224,90,71,.4); color: #ffb3a8; }
+      details summary { cursor: pointer; font-weight: 700; color: var(--link); font-size: 13px; }
+      ol { padding-left: 20px; font-size: 13px; color: var(--muted); }
+      ol li { margin: 5px 0; }
+      code { background: var(--surface); padding: 1px 6px; border-radius: 5px; font-size: 12px; color: var(--fg); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <span style="font-size:24px;">📊</span>
+          <div>
+            <h1>LingoSpan 訪客 IP 與使用時間後台</h1>
+            <small>Google Sheet + Apps Script 免費存取紀錄儀表板（不記錄任何 API Key、錄音與會議內容）</small>
+          </div>
+        </div>
+        <div class="row">
+          <a href="./index.html" style="color:var(--link);font-size:13px;text-decoration:none;font-weight:600;">← 返回 LingoSpan</a>
+        </div>
+      </header>
+
+      <!-- Connection Card -->
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <input id="api-url" type="url" placeholder="貼上您的 Google Apps Script 網頁應用程式網址（https://script.google.com/macros/s/.../exec）" style="flex:2;min-width:260px;" />
+          <input id="api-token" type="password" placeholder="輸入後台管理密碼（ADMIN_TOKEN）" style="flex:1;min-width:180px;" />
+          <button id="btn-load" class="primary" type="button">🔄 載入紀錄</button>
+          <button id="btn-clear-creds" class="ghost" type="button" title="清除此瀏覽器記住的網址與密碼">清除本機記憶</button>
+        </div>
+        <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted);">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="chk-remember" type="checkbox" checked />
+            記住在此管理員瀏覽器（localStorage，不上傳伺服器）
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="chk-autorefresh" type="checkbox" />
+            每 60 秒自動更新
+          </label>
+        </div>
+        <div id="status-box" class="status"></div>
+
+        <details style="margin-top:12px;">
+          <summary>📖 第一次使用？3 分鐘免費串接 Google Sheet 步驟</summary>
+          <ol>
+            <li>開啟您的 Google 雲端硬碟，新增一份「Google 試算表」（例如 <code>LingoSpan 存取紀錄</code>）。</li>
+            <li>點試算表上方選單 <strong>擴充功能 → Apps Script</strong>，貼上本專案 <code>analytics/google-apps-script.gs</code> 的全部程式碼。</li>
+            <li>把程式碼第一行的 <code>ADMIN_TOKEN</code> 改成您自己的密碼並存檔。</li>
+            <li>點右上角 <strong>部署 → 新增部署作業 → 網頁應用程式</strong>，執行身分選「<strong>我</strong>」，誰可以存取選「<strong>所有人</strong>」，完成授權後複製 <code>https://script.google.com/macros/s/.../exec</code> 網址。</li>
+            <li>把網址貼到上方輸入欄即可查看後台；並把同一個網址設定進 <code>index.html</code> 的 <code>ACCESS_LOG_ENDPOINT</code>（或直接把網址傳給 AI 幫您寫入並推送上線），往後每筆造訪與錄音啟動都會自動寫入您的試算表！</li>
+          </ol>
+        </details>
+      </div>
+
+      <!-- KPI Summary -->
+      <div class="grid-4">
+        <div class="kpi"><div class="label">總紀錄筆數</div><div id="kpi-total" class="val">-</div></div>
+        <div class="kpi"><div class="label">歷史獨立 IP 數</div><div id="kpi-uip" class="val" style="color:var(--link);">-</div></div>
+        <div class="kpi"><div class="label">今日存取次數</div><div id="kpi-today" class="val" style="color:var(--success);">-</div></div>
+        <div class="kpi"><div class="label">今日獨立 IP 數</div><div id="kpi-today-ip" class="val" style="color:var(--warning);">-</div></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">📅 最近 7 天每日使用次數</div>
+          <div id="chart-daily" style="color:var(--muted);font-size:12px;">請先載入紀錄</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">📱 裝置平台與最常出現 IP Top 6</div>
+          <div id="chart-platforms" style="color:var(--muted);font-size:12px;">請先載入紀錄</div>
+        </div>
+      </div>
+
+      <!-- Filters & Table -->
+      <div class="card">
+        <div class="row" style="margin-bottom:12px;">
+          <input id="flt-query" type="text" placeholder="🔍 搜尋 IP、城市、ISP 或裝置..." style="flex:1;min-width:190px;" />
+          <select id="flt-event">
+            <option value="">全部事件</option>
+            <option value="page_open">開啟網頁 (page_open)</option>
+            <option value="record_start">開始錄音 (record_start)</option>
+            <option value="upload_audio">上傳音檔 (upload_audio)</option>
+          </select>
+          <input id="flt-from" type="date" title="起始日期" />
+          <input id="flt-to" type="date" title="結束日期" />
+          <button id="btn-apply-filter" type="button">篩選</button>
+          <button id="btn-export-csv" type="button">⬇ 匯出 CSV</button>
+        </div>
+
+        <div class="table-wrap" style="max-height:540px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>台灣時間</th>
+                <th>IP 位址</th>
+                <th>地區 / ISP</th>
+                <th>事件</th>
+                <th>裝置 / 模式</th>
+                <th>版本</th>
+                <th>解析度</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody">
+              <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">請在上方輸入 Apps Script 網址與管理密碼後點「載入紀錄」</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const LS_URL = 'bm_admin_gas_url_v1';
+        const LS_TOKEN = 'bm_admin_gas_token_v1';
+        const $ = (id) => document.getElementById(id);
+        let currentLogs = [];
+        let refreshTimer = null;
+
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+        function setStatus(msg, ok = true) {
+          const box = $('status-box');
+          box.textContent = msg;
+          box.className = 'status ' + (ok ? 'ok' : 'err');
+        }
+
+        function renderCharts(logs) {
+          // 7-day trend
+          const byDay = new Map();
+          logs.forEach((r) => {
+            const d = String(r.time || '').slice(0, 10);
+            if (!d) return;
+            byDay.set(d, (byDay.get(d) || 0) + 1);
+          });
+          const days = [...byDay.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7).reverse();
+          const maxDay = Math.max(1, ...days.map((d) => d[1]));
+          $('chart-daily').innerHTML = days.length
+            ? days
+                .map(
+                  ([d, cnt]) => `<div class="bar-row">
+                    <span style="width:86px;font-family:monospace;color:var(--muted);">${esc(d)}</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:${Math.round((cnt / maxDay) * 100)}%;"></div></div>
+                    <span style="width:36px;text-align:right;font-weight:700;">${cnt}</span>
+                  </div>`
+                )
+                .join('')
+            : '<div style="color:var(--muted);">尚無資料</div>';
+
+          // Top IPs + Platforms
+          const ipCounts = new Map();
+          const platCounts = new Map();
+          logs.forEach((r) => {
+            if (r.ip) ipCounts.set(r.ip, (ipCounts.get(r.ip) || 0) + 1);
+            const p = `${r.platform || 'Unknown'} (${r.clientMode || 'Web'})`;
+            platCounts.set(p, (platCounts.get(p) || 0) + 1);
+          });
+          const topIps = [...ipCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+          const topPlats = [...platCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+          $('chart-platforms').innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              ${topPlats.map(([p, c]) => `<span class="badge">${esc(p)} · ${c}</span>`).join('') || '<span style="color:var(--muted);">無資料</span>'}
+            </div>
+            ${topIps
+              .map(
+                ([ip, c]) => `<div class="bar-row">
+                  <span style="min-width:125px;font-family:monospace;">${esc(ip)}</span>
+                  <div class="bar-track"><div class="bar-fill" style="background:var(--success);width:${Math.round((c / Math.max(1, topIps[0][1])) * 100)}%;"></div></div>
+                  <span style="width:42px;text-align:right;font-weight:700;">${c} 次</span>
+                </div>`
+              )
+              .join('')}
+          `;
+        }
+
+        function renderTable(logs) {
+          const tbody = $('logs-tbody');
+          if (!logs.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">查無符合條件的存取紀錄</td></tr>';
+            return;
+          }
+          const ipFreq = new Map();
+          logs.forEach((r) => ipFreq.set(r.ip, (ipFreq.get(r.ip) || 0) + 1));
+
+          tbody.innerHTML = logs
+            .map((r) => {
+              const evCls = r.event === 'record_start' ? 'rec' : r.event === 'upload_audio' ? 'upload' : 'open';
+              const evLabel = r.event === 'record_start' ? '🎙 開始錄音' : r.event === 'upload_audio' ? '📂 上傳音檔' : '🌐 開啟網頁';
+              return `<tr>
+                <td class="mono">${esc(r.time)}</td>
+                <td class="mono"><strong>${esc(r.ip)}</strong> <span style="color:var(--muted);font-size:11px;">(${ipFreq.get(r.ip) || 1})</span></td>
+                <td><div>${esc(r.geo || '-')}</div><div style="color:var(--muted);font-size:11px;">${esc(r.isp || '')}</div></td>
+                <td><span class="badge ${evCls}">${evLabel}</span></td>
+                <td><div>${esc(r.platform || '-')} · ${esc(r.clientMode || 'Web')}</div><div style="color:var(--muted);font-size:11px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(r.ua)}">${esc(r.ua)}</div></td>
+                <td class="mono">${esc(r.version || '-')}</td>
+                <td class="mono">${esc(r.screen || '-')}</td>
+              </tr>`;
+            })
+            .join('');
+        }
+
+        async function loadLogs() {
+          const url = $('api-url').value.trim();
+          const token = $('api-token').value.trim();
+          if (!url || !token) {
+            setStatus('請輸入 Apps Script 網頁應用程式網址與管理密碼（ADMIN_TOKEN）。', false);
+            return;
+          }
+          if ($('chk-remember').checked) {
+            localStorage.setItem(LS_URL, url);
+            localStorage.setItem(LS_TOKEN, token);
+          }
+
+          const qs = new URLSearchParams({ token, limit: '1000' });
+          if ($('flt-query').value.trim()) qs.set('ip', $('flt-query').value.trim());
+          if ($('flt-event').value) qs.set('event', $('flt-event').value);
+          if ($('flt-from').value) qs.set('from', $('flt-from').value);
+          if ($('flt-to').value) qs.set('to', $('flt-to').value);
+
+          $('btn-load').disabled = true;
+          $('btn-load').textContent = '載入中...';
+          try {
+            const sep = url.includes('?') ? '&' : '?';
+            const res = await fetch(`${url}${sep}${qs.toString()}`, { method: 'GET', cache: 'no-store' });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || '讀取失敗');
+
+            currentLogs = Array.isArray(data.logs) ? data.logs : [];
+            $('kpi-total').textContent = String(data.total ?? currentLogs.length);
+            $('kpi-uip').textContent = String(data.uniqueIps ?? '-');
+            $('kpi-today').textContent = String(data.todayCount ?? '-');
+            $('kpi-today-ip').textContent = String(data.todayUniqueIps ?? '-');
+
+            renderCharts(currentLogs);
+            renderTable(currentLogs);
+            setStatus(`已同步最新紀錄（顯示 ${currentLogs.length} 筆，最後更新 ${new Date().toLocaleTimeString('zh-TW')}）`, true);
+          } catch (err) {
+            setStatus('載入失敗：' + (err.message || err), false);
+          } finally {
+            $('btn-load').disabled = false;
+            $('btn-load').textContent = '🔄 載入紀錄';
+          }
+        }
+
+        function exportCsv() {
+          if (!currentLogs.length) return setStatus('目前沒有可匯出的紀錄。', false);
+          const header = ['台灣時間', 'IP位址', '地區', 'ISP', '事件', '裝置平台', '模式', '版本', '螢幕解析度', 'UserAgent'];
+          const csvEsc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+          const rows = [header.join(','), ...currentLogs.map((r) => [r.time, r.ip, r.geo, r.isp, r.event, r.platform, r.clientMode, r.version, r.screen, r.ua].map(csvEsc).join(','))];
+          const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `lingospan-access-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        $('btn-load').addEventListener('click', loadLogs);
+        $('btn-apply-filter').addEventListener('click', loadLogs);
+        $('btn-export-csv').addEventListener('click', exportCsv);
+        $('btn-clear-creds').addEventListener('click', () => {
+          localStorage.removeItem(LS_URL);
+          localStorage.removeItem(LS_TOKEN);
+          $('api-url').value = '';
+          $('api-token').value = '';
+          setStatus('已清除本機記住的網址與密碼。', true);
+        });
+        $('chk-autorefresh').addEventListener('change', (e) => {
+          if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+          if (e.target.checked) refreshTimer = setInterval(loadLogs, 60000);
+        });
+
+        const savedUrl = localStorage.getItem(LS_URL);
+        const savedToken = localStorage.getItem(LS_TOKEN);
+        if (savedUrl) $('api-url').value = savedUrl;
+        if (savedToken) $('api-token').value = savedToken;
+        if (savedUrl && savedToken) loadLogs();
+      })();
+    </script>
+  </body>
+</html>

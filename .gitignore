@@ -1,0 +1,12 @@
+# Android build outputs & private signing keys (NEVER commit signing keys!)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/*.jks
+android/*.keystore
+android/signing/
+*.apk
+*.aab
+.DS_Store
+android/.keystore.pass.local

@@ -1,0 +1,333 @@
+package com.lingospan.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.WindowManager
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private lateinit var otaManager: OtaUpdateManager
+    @Volatile
+    private var isRecordingActive: Boolean = false
+    private var pendingWebPermissionRequest: PermissionRequest? = null
+    private var pendingFileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private var batteryPromptShownThisSession: Boolean = false
+
+    private val audioPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val micGranted = grants[Manifest.permission.RECORD_AUDIO] == true ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+        val req = pendingWebPermissionRequest
+        pendingWebPermissionRequest = null
+        if (req != null) {
+            if (micGranted) {
+                req.grant(req.resources)
+            } else {
+                req.deny()
+                Toast.makeText(this, "需要麥克風權限才能進行錄音與即時口譯", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private val fileChooserLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val callback = pendingFileChooserCallback
+        pendingFileChooserCallback = null
+        if (callback == null) return@registerForActivityResult
+
+        val uris = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+        callback.onReceiveValue(uris)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        otaManager = OtaUpdateManager(
+            activity = this,
+            isRecordingProvider = { isRecordingActive },
+            onReloadWebRequested = { webView.loadUrl(BuildConfig.BASE_WEB_ORIGIN) }
+        )
+
+        webView = WebView(this)
+        setContentView(webView)
+
+        configureWebView()
+        requestStartupPermissions()
+        setupBackNavigation()
+
+        webView.loadUrl(BuildConfig.BASE_WEB_ORIGIN)
+
+        // Automatic background dual-layer OTA check shortly after launch
+        webView.postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                otaManager.checkForUpdates(userInitiated = false)
+            }
+        }, 2200L)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun configureWebView() {
+        val settings = webView.settings
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        settings.databaseEnabled = true
+        settings.mediaPlaybackRequiresUserGesture = false
+        settings.allowFileAccess = false
+        settings.allowContentAccess = true
+        settings.cacheMode = WebSettings.LOAD_DEFAULT
+        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        settings.setSupportZoom(false)
+        settings.builtInZoomControls = false
+        settings.displayZoomControls = false
+
+        webView.addJavascriptInterface(BridgeJsInterface(this, otaManager), "AndroidBridge")
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val uri = request?.url ?: return null
+                if (isAppMainDocument(uri)) {
+                    return try {
+                        val stream = otaManager.openActiveWebHtmlStream()
+                        WebResourceResponse(
+                            "text/html",
+                            "UTF-8",
+                            200,
+                            "OK",
+                            mapOf("Cache-Control" to "no-store"),
+                            stream
+                        )
+                    } catch (_: Throwable) {
+                        null
+                    }
+                }
+                return null
+            }
+
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                val uri = request?.url ?: return false
+                if (isAppMainDocument(uri)) return false
+                // Open external links (Google AI Studio, docs, etc.) in external browser
+                return try {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    true
+                } catch (_: Throwable) {
+                    false
+                }
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest?) {
+                if (request == null) return
+                runOnUiThread {
+                    val wantsAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                    if (!wantsAudio) {
+                        request.deny()
+                        return@runOnUiThread
+                    }
+                    if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO)
+                        == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                    } else {
+                        pendingWebPermissionRequest = request
+                        val perms = mutableListOf(Manifest.permission.RECORD_AUDIO)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            perms.add(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        audioPermissionLauncher.launch(perms.toTypedArray())
+                    }
+                }
+            }
+
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                pendingFileChooserCallback?.onReceiveValue(null)
+                pendingFileChooserCallback = filePathCallback
+                return try {
+                    val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                    }
+                    fileChooserLauncher.launch(intent)
+                    true
+                } catch (_: Throwable) {
+                    pendingFileChooserCallback = null
+                    false
+                }
+            }
+        }
+    }
+
+    private fun isAppMainDocument(uri: Uri): Boolean {
+        if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        if (!uri.host.equals("stvvyj.github.io", ignoreCase = true)) return false
+        val path = uri.path.orEmpty()
+        return path == "/lingospan" || path == "/lingospan/" || path == "/lingospan/index.html"
+    }
+
+    private fun requestStartupPermissions() {
+        val needed = mutableListOf<String>()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.RECORD_AUDIO)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (needed.isNotEmpty()) {
+            audioPermissionLauncher.launch(needed.toTypedArray())
+        }
+    }
+
+    fun isBatteryOptimizationIgnored(): Boolean {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        return pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    @SuppressLint("BatteryLife")
+    fun requestBatteryOptimizationExemption() {
+        if (isBatteryOptimizationIgnored()) return
+        try {
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(intent)
+        } catch (_: Throwable) {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    fun onRecordingStateChanged(active: Boolean, title: String) {
+        isRecordingActive = active
+        if (active) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            val svcIntent = Intent(this, RecordingKeepAliveService::class.java).apply {
+                action = RecordingKeepAliveService.ACTION_START
+                putExtra(RecordingKeepAliveService.EXTRA_TITLE, title)
+            }
+            try {
+                ContextCompat.startForegroundService(this, svcIntent)
+            } catch (_: Throwable) {
+            }
+            maybePromptBatteryWhitelistOnce()
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            val stopIntent = Intent(this, RecordingKeepAliveService::class.java).apply {
+                action = RecordingKeepAliveService.ACTION_STOP
+            }
+            try {
+                startService(stopIntent)
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun maybePromptBatteryWhitelistOnce() {
+        if (batteryPromptShownThisSession || isBatteryOptimizationIgnored()) return
+        val prefs = getSharedPreferences("lingospan_app_prefs", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("battery_prompt_shown", false)) return
+        batteryPromptShownThisSession = true
+        prefs.edit().putBoolean("battery_prompt_shown", true).apply()
+
+        AlertDialog.Builder(this)
+            .setTitle("🔋 開啟背景錄音防斷線保護")
+            .setMessage("為了避免手機關閉螢幕或切換 App 時，Android 省電機制中斷錄音與 AI 轉錄，建議允許 LingoSpan「不受電池最佳化限制」。")
+            .setPositiveButton("立即開啟（推薦）") { _, _ -> requestBatteryOptimizationExemption() }
+            .setNegativeButton("稍後再說", null)
+            .show()
+    }
+
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isRecordingActive) {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("正在錄音與轉錄中")
+                        .setMessage("要將 LingoSpan 切換到背景繼續錄音（不中斷轉錄），還是留在畫面？")
+                        .setPositiveButton("縮到背景繼續錄") { _, _ -> moveTaskToBack(true) }
+                        .setNegativeButton("留在畫面", null)
+                        .show()
+                } else {
+                    moveTaskToBack(true)
+                }
+            }
+        })
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // CRITICAL: Never pause WebView timers or audio pipelines while recording so screen-off recording never drops!
+        if (isRecordingActive) {
+            webView.onResume()
+            webView.resumeTimers()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (isRecordingActive) {
+            webView.resumeTimers()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webView.onResume()
+        webView.resumeTimers()
+    }
+
+    override fun onDestroy() {
+        if (isRecordingActive) {
+            val stopIntent = Intent(this, RecordingKeepAliveService::class.java).apply {
+                action = RecordingKeepAliveService.ACTION_STOP
+            }
+            try {
+                startService(stopIntent)
+            } catch (_: Throwable) {
+            }
+        }
+        webView.destroy()
+        super.onDestroy()
+    }
+}
