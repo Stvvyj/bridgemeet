@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BridgeMeet" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/bm_bg</item>
+        <item name="android:statusBarColor">@color/bm_card</item>
+        <item name="android:navigationBarColor">@color/bm_bg</item>
+        <item name="colorPrimary">@color/bm_primary</item>
+    </style>
+</resources>

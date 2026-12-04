@@ -12955,11 +12955,111 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           } catch {}
         }
 
+        // ---------- Optional Privacy-Safe Access Log (Google Apps Script + Google Sheets) ----------
+        // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
+        // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
+        const ACCESS_LOG_ENDPOINT = '';
+        const APP_CLIENT_VERSION = '3.1.0';
+        const ACCESS_SESSION_ID = (() => {
+          try {
+            let sid = sessionStorage.getItem('bm_access_sid_v1');
+            if (!sid) {
+              sid = 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+              sessionStorage.setItem('bm_access_sid_v1', sid);
+            }
+            return sid;
+          } catch {
+            return 's-' + Date.now().toString(36);
+          }
+        })();
+
+        let cachedClientNetInfo = null;
+        async function resolveClientNetInfo() {
+          if (cachedClientNetInfo) return cachedClientNetInfo;
+          try {
+            const raw = sessionStorage.getItem('bm_client_net_v1');
+            if (raw) {
+              cachedClientNetInfo = JSON.parse(raw);
+              return cachedClientNetInfo;
+            }
+          } catch {}
+          const fetchJsonTimed = async (url, timeoutMs = 3500) => {
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), timeoutMs);
+            try {
+              const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+              if (!r.ok) return null;
+              return await r.json();
+            } catch {
+              return null;
+            } finally {
+              clearTimeout(timer);
+            }
+          };
+          let info = { ip: '', geo: '', isp: '' };
+          const w = await fetchJsonTimed('https://ipwho.is/');
+          if (w && w.ip) {
+            info = {
+              ip: String(w.ip || ''),
+              geo: [w.country, w.city].filter(Boolean).join(' / '),
+              isp: String(w.connection?.isp || w.connection?.org || ''),
+            };
+          } else {
+            const f = await fetchJsonTimed('https://api.ipify.org?format=json');
+            if (f && f.ip) info.ip = String(f.ip);
+          }
+          cachedClientNetInfo = info;
+          try { sessionStorage.setItem('bm_client_net_v1', JSON.stringify(info)); } catch {}
+          return info;
+        }
+
+        function detectAccessPlatformLabel() {
+          const ua = navigator.userAgent || '';
+          if (/Android/i.test(ua)) return 'Android';
+          if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPhone/iPad';
+          if (/Mac OS X|Macintosh/i.test(ua)) return 'Mac';
+          if (/Windows/i.test(ua)) return 'Windows';
+          return 'Other';
+        }
+
+        async function sendAccessLogEvent(eventName = 'page_open') {
+          const endpoint = String(ACCESS_LOG_ENDPOINT || '').trim();
+          if (!endpoint || !endpoint.startsWith('https://')) return;
+          try {
+            const net = await resolveClientNetInfo();
+            const payload = {
+              event: String(eventName || 'page_open'),
+              ip: net.ip || '未知(可能被攔截器阻擋)',
+              geo: net.geo || '',
+              isp: net.isp || '',
+              platform: detectAccessPlatformLabel(),
+              clientMode: window.AndroidBridge ? 'Android APK' : 'Web',
+              screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
+              version: APP_CLIENT_VERSION,
+              sessionId: ACCESS_SESSION_ID,
+              ua: String(navigator.userAgent || '').slice(0, 220),
+            };
+            fetch(endpoint, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+              body: JSON.stringify(payload),
+              keepalive: true,
+            }).catch(() => {});
+          } catch {}
+        }
+
+        setTimeout(() => { void sendAccessLogEvent('page_open'); }, 1200);
+        $('upload-audio-input')?.addEventListener('change', (e) => {
+          if (e?.target?.files?.length) void sendAccessLogEvent('upload_audio');
+        });
+
         const _origStartSession = startSession;
         startSession = async function (overrideSource, opts) {
           await _origStartSession(overrideSource, opts);
           if (state.isRecording) {
             void requestWakeLock();
+            void sendAccessLogEvent('record_start');
             try { window.AndroidBridge?.setRecordingState?.(true, getEffectiveMeetingTitle()); } catch {}
           }
         };
