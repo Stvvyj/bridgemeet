@@ -3904,7 +3904,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
         }
 
         function escRegex(str) {
@@ -9008,7 +9009,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             return (
               s.original.toLowerCase().includes(q) ||
               (s.translation || '').toLowerCase().includes(q) ||
-              s.label.toLowerCase().includes(q)
+              String(s.label || '').toLowerCase().includes(q)
             );
           });
 
@@ -9053,7 +9054,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
                   <span style="background:${accent}" class="absolute left-0 top-3 bottom-3 w-1 rounded-r"></span>
                   <div class="flex items-center justify-between gap-2 mb-1.5 pl-1.5">
-                    <button type="button" data-edit-speaker="${seg.id}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="${escHtml(t('spkEditTip'))}">
+                    <button type="button" data-edit-speaker="${escHtml(seg.id)}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="${escHtml(t('spkEditTip'))}">
                       ${escHtml(displayLabel)} ✎
                     </button>
                     <span class="font-mono text-xs text-[var(--muted-foreground)]">${fmtTime(seg.timestampMs)}</span>
@@ -9300,7 +9301,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                           <div class="text-xs text-[var(--foreground)] mt-0.5">${escHtml(g.translation)}</div>
                           ${g.note ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escHtml(g.note)}</div>` : ''}
                         </div>
-                        <button type="button" data-del-term="${g.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">${escHtml(t('btnDelete'))}</button>
+                        <button type="button" data-del-term="${escHtml(g.id)}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0">${escHtml(t('btnDelete'))}</button>
                       </div>`
                     )
                     .join('')}</div>`
@@ -9493,12 +9494,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               if (editingHistoryId === h.id) {
                 return `
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)] space-y-2">
-                    <input type="text" data-history-title-input="${h.id}" value="${escHtml(h.title)}" placeholder="${escHtml(t('historyRenamePlaceholder'))}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+                    <input type="text" data-history-title-input="${escHtml(h.id)}" value="${escHtml(h.title)}" placeholder="${escHtml(t('historyRenamePlaceholder'))}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
                     <div class="flex items-center justify-between gap-2">
                       <span class="font-mono text-xs text-[var(--muted-foreground)]">${escHtml(metaLine)}</span>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" data-save-history-title="${h.id}" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">${escHtml(t('historySave'))}</button>
-                        <button type="button" data-cancel-history-title="${h.id}" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer">${escHtml(t('btnCancel'))}</button>
+                        <button type="button" data-save-history-title="${escHtml(h.id)}" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">${escHtml(t('historySave'))}</button>
+                        <button type="button" data-cancel-history-title="${escHtml(h.id)}" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer">${escHtml(t('btnCancel'))}</button>
                       </div>
                     </div>
                   </div>`;
@@ -9506,7 +9507,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const isViewing = state.meeting && state.meeting.id === h.id;
               const hasSum = Boolean(h.summary && Array.isArray(h.summary.executiveSummary) && h.summary.executiveSummary.length);
               return `
-                <div data-load-history="${h.id}" class="p-3 rounded-xl bg-[var(--content)] border ${isViewing ? 'border-[var(--primary)]' : 'border-[var(--border)]'} space-y-2 cursor-pointer hover:border-[var(--primary)] transition">
+                <div data-load-history="${escHtml(h.id)}" class="p-3 rounded-xl bg-[var(--content)] border ${isViewing ? 'border-[var(--primary)]' : 'border-[var(--border)]'} space-y-2 cursor-pointer hover:border-[var(--primary)] transition">
                   <div class="space-y-1">
                     <div class="flex items-center gap-1.5 min-w-0">
                       <div class="font-semibold text-xs sm:text-sm text-[var(--foreground)] truncate flex-1">${escHtml(h.title)}</div>
@@ -9516,11 +9517,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                     <div class="font-mono text-xs text-[var(--muted-foreground)]">${escHtml(metaLine)}</div>
                   </div>
                   <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-[var(--card-border)]">
-                    <button type="button" data-open-history-btn="${h.id}" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">${escHtml(t('historyBtnOpen'))}</button>
+                    <button type="button" data-open-history-btn="${escHtml(h.id)}" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">${escHtml(t('historyBtnOpen'))}</button>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" data-export-history-txt="${h.id}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer" title="Export .txt">${escHtml(t('historyBtnExportTxt'))}</button>
-                      <button type="button" data-rename-history="${h.id}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--link)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">${escHtml(t('historyBtnRename'))}</button>
-                      <button type="button" data-del-history="${h.id}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--error)] hover:border-[var(--error)] text-xs font-medium cursor-pointer">${escHtml(t('historyBtnDelete'))}</button>
+                      <button type="button" data-export-history-txt="${escHtml(h.id)}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer" title="Export .txt">${escHtml(t('historyBtnExportTxt'))}</button>
+                      <button type="button" data-rename-history="${escHtml(h.id)}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--link)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">${escHtml(t('historyBtnRename'))}</button>
+                      <button type="button" data-del-history="${escHtml(h.id)}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--error)] hover:border-[var(--error)] text-xs font-medium cursor-pointer">${escHtml(t('historyBtnDelete'))}</button>
                     </div>
                   </div>
                 </div>`;
@@ -10236,7 +10237,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         $('btn-start').addEventListener('click', () => startSession());
         $('btn-pause').addEventListener('click', togglePause);
-        $('btn-stop').addEventListener('click', stopSession);
+        $('btn-stop').addEventListener('click', () => stopSession());
         $('btn-empty-start').addEventListener('click', () => startSession());
         $('btn-empty-upload')?.addEventListener('click', () => $('btn-upload-audio').click());
         $('btn-empty-settings').addEventListener('click', openSettings);
@@ -12937,7 +12938,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.1.0';
+        const APP_CLIENT_VERSION = '3.1.2';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');

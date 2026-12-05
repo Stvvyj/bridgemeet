@@ -35,19 +35,32 @@ class RecordingKeepAliveService : Service() {
                 return START_NOT_STICKY
             }
             else -> {
-                val meetingTitle = intent?.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "LingoSpan" }
+                // A null intent means the system re-created the service after killing the process.
+                // The WebView recording is gone at that point, so do not resurrect a microphone
+                // foreground service from the background (Android 14+ throws and crashes the app).
+                if (intent == null) {
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                val meetingTitle = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "LingoSpan" }
                 val notification = buildNotification(meetingTitle)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    startForeground(
-                        NOTIFICATION_ID,
-                        notification,
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                    )
-                } else {
-                    startForeground(NOTIFICATION_ID, notification)
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        startForeground(
+                            NOTIFICATION_ID,
+                            notification,
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                        )
+                    } else {
+                        startForeground(NOTIFICATION_ID, notification)
+                    }
+                } catch (_: Throwable) {
+                    // e.g. ForegroundServiceStartNotAllowedException / SecurityException
+                    stopSelf()
+                    return START_NOT_STICKY
                 }
                 acquireLocks()
-                return START_STICKY
+                return START_NOT_STICKY
             }
         }
     }

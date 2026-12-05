@@ -62,21 +62,28 @@ class BridgeJsInterface(
                 val shareFile = File(exportDir, safeName)
                 FileOutputStream(shareFile).use { it.write(bytes) }
 
-                // Also persist to public Downloads/LingoSpan folder
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val values = ContentValues().apply {
-                        put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
-                        put(MediaStore.MediaColumns.MIME_TYPE, cleanMime)
-                        put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/LingoSpan")
+                // Also persist to public Downloads/LingoSpan folder (best effort)
+                var savedToDownloads = false
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
+                            put(MediaStore.MediaColumns.MIME_TYPE, cleanMime)
+                            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/LingoSpan")
+                        }
+                        val uri = activity.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        if (uri != null) {
+                            activity.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                            savedToDownloads = true
+                        }
+                    } else {
+                        @Suppress("DEPRECATION")
+                        val dlDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "LingoSpan").apply { mkdirs() }
+                        FileOutputStream(File(dlDir, safeName)).use { it.write(bytes) }
+                        savedToDownloads = true
                     }
-                    val uri = activity.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                    if (uri != null) {
-                        activity.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                    }
-                } else {
-                    @Suppress("DEPRECATION")
-                    val dlDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "LingoSpan").apply { mkdirs() }
-                    FileOutputStream(File(dlDir, safeName)).use { it.write(bytes) }
+                } catch (_: Throwable) {
+                    savedToDownloads = false
                 }
 
                 activity.runOnUiThread {
@@ -93,8 +100,22 @@ class BridgeJsInterface(
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
                         activity.startActivity(Intent.createChooser(shareIntent, "分享或存入個人雲端"))
-                    } else {
+                    } else if (savedToDownloads) {
                         Toast.makeText(activity, "已存至「下載/LingoSpan/$safeName」", Toast.LENGTH_LONG).show()
+                    } else {
+                        // Could not write to public storage: fall back to the share sheet so the file is not lost
+                        val contentUri = FileProvider.getUriForFile(
+                            activity,
+                            "${BuildConfig.APPLICATION_ID}.fileprovider",
+                            shareFile
+                        )
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = cleanMime
+                            putExtra(Intent.EXTRA_STREAM, contentUri)
+                            putExtra(Intent.EXTRA_SUBJECT, safeName)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        activity.startActivity(Intent.createChooser(shareIntent, "無法直接存入下載資料夾，請選擇儲存位置"))
                     }
                 }
             } catch (err: Throwable) {

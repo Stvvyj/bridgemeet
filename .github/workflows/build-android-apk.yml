@@ -98,3 +98,23 @@ jobs:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: LingoSpan ${{ steps.ver.outputs.tag }} (Android APK + Dual-Layer OTA)
           files: LingoSpan-v${{ steps.ver.outputs.name }}.apk
+
+      # Publish the new APK to installed apps via the OTA manifest served from GitHub Pages.
+      # Only for properly signed builds: a debug-signed APK cannot upgrade an installed app.
+      - name: Update OTA manifest on main with the released APK
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          APK="$PWD/LingoSpan-v${{ steps.ver.outputs.name }}.apk"
+          git reset --hard -q   # drop the asset/manifest copies made by the earlier sync step
+          git fetch --depth=1 origin main
+          git checkout -B main origin/main
+          node scripts/update-ota-manifest.mjs \
+            --apk-version "${{ steps.ver.outputs.name }}" \
+            --apk-code "${{ steps.ver.outputs.code }}" \
+            --apk-file "$APK" \
+            --apk-url "https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/LingoSpan-v${{ steps.ver.outputs.name }}.apk"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ota-manifest.json android/app/src/main/assets/www/index.html
+          git diff --cached --quiet || git commit -m "chore(ota): publish APK ${{ steps.ver.outputs.tag }} to OTA manifest"
+          git push origin main
