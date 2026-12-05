@@ -391,7 +391,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0" role="group" aria-label="麥克風語音加強">
               <button type="button" data-enhance="off" data-i18n="enhanceOff" data-i18n-title="enhanceOffTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="關閉語音增強（原始收音）">原音</button>
-              <button type="button" data-enhance="laptop" data-i18n="enhanceLaptop" data-i18n-title="enhanceLaptopTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--secondary)] text-[var(--foreground)] shadow-xs" title="筆電／會議室人聲增強：濾除風扇低頻雜訊、強化英文輔音清晰度並自動放大遠距人聲">筆電增強</button>
+              <button type="button" data-enhance="laptop" data-i18n="enhanceLaptop" data-i18n-title="enhanceLaptopTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition bg-[var(--secondary)] text-[var(--foreground)] shadow-xs" title="筆電／會議室人聲增強：濾除風扇低頻雜訊、強化英文輔音清晰度並自動放大遠距人聲">人聲增強</button>
               <button type="button" data-enhance="farfield" data-i18n="enhanceFarfield" data-i18n-title="enhanceFarfieldTip" class="enhance-btn px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="強效遠距模式：大會議室或產線背景雜音環境使用（+14dB 動態壓縮放大）">遠距強效</button>
             </div>
 
@@ -1038,7 +1038,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <div class="space-y-1">
                   <label for="cfg-enhance" data-i18n="cfgEnhanceLabel" class="text-[var(--muted-foreground)] block">人聲加強模式</label>
                   <select id="cfg-enhance" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
-                    <option value="laptop" data-i18n="optEnhLaptop">筆電／會議室增強（推薦：柔和降噪＋防破音限幅）</option>
+                    <option value="laptop" data-i18n="optEnhLaptop">人聲增強（推薦：柔和降噪＋防破音限幅）</option>
                     <option value="farfield" data-i18n="optEnhFarfield">遠距強效（大會議室遠距離收音＋防破音限幅）</option>
                     <option value="off" data-i18n="optEnhOff">原音純淨（零處理・搭配外接好麥克風推薦）</option>
                   </select>
@@ -1895,7 +1895,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             sourceDualTip: '同時分開錄製「我的麥克風（我方）」＋「瀏覽器分頁／系統音訊（遠端對方）」，戴耳機開 Teams／Google Meet／Zoom 也能清楚收錄雙方聲音並自動區分我方與對方',
             enhanceOff: '原音',
             enhanceOffTip: '關閉語音增強（原始收音）',
-            enhanceLaptop: '筆電增強',
+            enhanceLaptop: '人聲增強',
             enhanceLaptopTip: '筆電／會議室人聲增強：濾除風扇低頻雜訊、強化英文輔音清晰度並自動放大遠距人聲',
             enhanceFarfield: '遠距強效',
             enhanceFarfieldTip: '強效遠距模式：大會議室或產線背景雜音環境使用（+14dB 動態壓縮放大）',
@@ -2063,7 +2063,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             cfgDeepgramDesc: '原生多語者標記＋術語表 Keyterms 強化；若同時填入 Gemini Key 會自動即時繁中翻譯。',
             cfgVoiceHeading: '麥克風收音加強（內建防爆音限幅器・專治筆電弱收音）',
             cfgEnhanceLabel: '人聲加強模式',
-            optEnhLaptop: '筆電／會議室增強（推薦：柔和降噪＋防破音限幅）',
+            optEnhLaptop: '人聲增強（推薦：柔和降噪＋防破音限幅）',
             optEnhFarfield: '遠距強效（大會議室遠距離收音＋防破音限幅）',
             optEnhOff: '原音純淨（零處理・搭配外接好麥克風推薦）',
             cfgMicDeviceLabel: '麥克風輸入裝置',
@@ -2298,7 +2298,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             sourceDualTip: 'Record your microphone (Me) + browser tab/system audio (Remote) separately for Teams / Google Meet / Zoom',
             enhanceOff: 'Raw',
             enhanceOffTip: 'Disable voice enhancement (raw mic input)',
-            enhanceLaptop: 'Laptop Boost',
+            enhanceLaptop: 'Voice Boost',
             enhanceLaptopTip: 'Voice boost for laptops & conference rooms: reduces fan hum and clarifies speech',
             enhanceFarfield: 'Far-field',
             enhanceFarfieldTip: 'High-gain far-field mode for large rooms or noisy environments (+14dB compressor)',
@@ -2466,7 +2466,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             cfgDeepgramDesc: 'Native speaker diarization + glossary keyterms; add a Gemini Key for live translation.',
             cfgVoiceHeading: 'Microphone Voice Boost (Built-in Anti-Clipping Limiter)',
             cfgEnhanceLabel: 'Voice Enhancement Mode',
-            optEnhLaptop: 'Laptop / Room Boost (Recommended: gentle denoise + limiter)',
+            optEnhLaptop: 'Voice Boost (Recommended: gentle denoise + limiter)',
             optEnhFarfield: 'Far-field Boost (Large rooms / distant speakers + limiter)',
             optEnhOff: 'Raw Pure Audio (Zero processing · Best for external studio mics)',
             cfgMicDeviceLabel: 'Microphone Input Device',
@@ -8152,7 +8152,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.isPaused = false;
             startTimer();
             updateHeaderState();
-            const enhTag = state.cfg.voiceEnhance === 'farfield' ? '遠距強效收音' : state.cfg.voiceEnhance === 'laptop' ? '筆電人聲增強' : '原音純淨';
+            const enhTag = state.cfg.voiceEnhance === 'farfield' ? '遠距強效收音' : state.cfg.voiceEnhance === 'laptop' ? '人聲增強' : '原音純淨';
             const modeTag =
               state.cfg.sttMode === 'soniox-live'
                 ? 'Soniox STT v6（原生多人區分）'
@@ -8171,7 +8171,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const raw = String(err?.message || err || '');
             if (err?.name === 'NotAllowedError' || raw.toLowerCase().includes('permission')) {
               showNotice(
-                '聊天室預覽框受限於瀏覽器安全沙盒，無法直接開啟麥克風。請到「匯出與錄音檔」點「下載獨立版 index.html」，用筆電 Chrome 直接打開（或拖曳至 Netlify Drop 取得 HTTPS 網址），即可完整啟用筆電人聲增強與 Gemini Live 毫秒級同步口譯！',
+                '聊天室預覽框受限於瀏覽器安全沙盒，無法直接開啟麥克風。請到「匯出與錄音檔」點「下載獨立版 index.html」，用筆電 Chrome 直接打開（或拖曳至 Netlify Drop 取得 HTTPS 網址），即可完整啟用人聲增強與 Gemini Live 毫秒級同步口譯！',
                 true
               );
             } else {
@@ -11303,7 +11303,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 state.cfg.voiceEnhance === 'farfield'
                   ? '遠距強效（+14dB 放大＋壓縮）'
                   : state.cfg.voiceEnhance === 'laptop'
-                    ? '筆電人聲增強（濾低頻＋提清晰度）'
+                    ? '人聲增強（濾低頻＋提清晰度）'
                     : '原音（關閉增強）';
               showNotice(`已即時切換麥克風增強模式：${label}`);
             }
@@ -13436,7 +13436,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   {
                     step: 2,
                     title: 'Room Mic Placement & Keep Screen On While Recording',
-                    desc: 'Place your phone near the center of the table with "Laptop Boost" (or "Far-field" in large rooms), or plug in a USB-C / Bluetooth mic. Keep Chrome in foreground so Android does not pause the mic.',
+                    desc: 'Place your phone near the center of the table with "Voice Boost" (or "Far-field" in large rooms), or plug in a USB-C / Bluetooth mic. Keep Chrome in foreground so Android does not pause the mic.',
                     visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)]">🔆 Keep Chrome open in foreground while recording so Android battery saver will not pause audio capture.</div>`,
                   },
                   {
@@ -13459,7 +13459,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   {
                     step: 2,
                     title: '會議室收音建議＆錄音中保持畫面在前景',
-                    desc: '將手機置於桌面中央並開「筆電增強」（大會議室切「遠距強效」），或外接 USB-C／藍牙麥克風；錄音時請維持 Chrome 在前景，避免 Android 省電機制中斷收音。',
+                    desc: '將手機置於桌面中央並開「人聲增強」（大會議室切「遠距強效」），或外接 USB-C／藍牙麥克風；錄音時請維持 Chrome 在前景，避免 Android 省電機制中斷收音。',
                     visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs text-[var(--warning)]">🔆 錄音期間請保持螢幕在前景不要鎖屏；下方測音條可立即確認手機收音音量。</div>`,
                   },
                   {
@@ -14151,7 +14151,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.8';
+        const APP_CLIENT_VERSION = '3.7.9';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14358,7 +14358,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               zh: {
                 tagline: 'AI 即時口譯與會議聽寫', recording: '錄音中', paused: '已暫停', untitled: '未命名會議',
                 theme: '主題', settings: '設定', titleLabel: '會議名稱', source: '收音方式', srcMic: '麥克風', srcDual: '雙軌會議',
-                enhance: '人聲加強', enhOff: '原音', enhLaptop: '筆電增強', enhFar: '遠距強效', lang: '口譯語言',
+                enhance: '人聲加強', enhOff: '原音', enhLaptop: '人聲增強', enhFar: '遠距強效', lang: '口譯語言',
                 startTitle: '開始錄音', startSub: '點一下開始即時聽寫與翻譯', upload: '上傳音檔轉譯',
                 navMeet: '會議', navMinutes: 'AI摘要', navHistory: '歷史', navMore: '更多',
                 langShort: '口譯語言', present: '投影大字', pause: '暫停', resume: '繼續', stop: '結束', catchup: '分神速覽',
@@ -14372,7 +14372,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               en: {
                 tagline: 'Live AI interpreting & meeting notes', recording: 'Recording', paused: 'Paused', untitled: 'Untitled meeting',
                 theme: 'Theme', settings: 'Settings', titleLabel: 'Meeting title', source: 'Audio source', srcMic: 'Mic', srcDual: 'Dual-Track',
-                enhance: 'Voice Enhancement', enhOff: 'Raw', enhLaptop: 'Laptop Boost', enhFar: 'Far-field', lang: 'Languages',
+                enhance: 'Voice Enhancement', enhOff: 'Raw', enhLaptop: 'Voice Boost', enhFar: 'Far-field', lang: 'Languages',
                 startTitle: 'Start Recording', startSub: 'Tap to start live transcription & translation', upload: 'Upload Audio File',
                 navMeet: 'Meeting', navMinutes: 'AI Summary', navHistory: 'History', navMore: 'More',
                 langShort: 'Languages', present: 'Big captions', pause: 'Pause', resume: 'Resume', stop: 'Stop', catchup: 'Catch up',
