@@ -57,7 +57,7 @@ class MainActivity : AppCompatActivity() {
         pendingWebPermissionRequest = null
         if (req != null) {
             if (micGranted) {
-                req.grant(req.resources)
+                req.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
             } else {
                 req.deny()
                 Toast.makeText(this, "需要麥克風權限才能進行錄音與即時口譯", Toast.LENGTH_LONG).show()
@@ -189,9 +189,12 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 val uri = request?.url ?: return false
                 if (isAppMainDocument(uri)) return false
-                // Open external links (Google AI Studio, docs, etc.) in external browser
+                // Open external links (Google AI Studio, docs, etc.) in external browser.
+                // Only plain web/mail links: never hand intent:, file:, content: or other schemes to the system.
+                val scheme = uri.scheme?.lowercase().orEmpty()
+                if (scheme != "https" && scheme != "http" && scheme != "mailto") return true
                 return try {
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
                     true
                 } catch (_: Throwable) {
                     false
@@ -204,7 +207,10 @@ class MainActivity : AppCompatActivity() {
                 if (request == null) return
                 runOnUiThread {
                     val wantsAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
-                    if (!wantsAudio) {
+                    val fromApp = request.origin?.let {
+                        it.scheme.equals("https", ignoreCase = true) && it.host.equals("stvvyj.github.io", ignoreCase = true)
+                    } == true
+                    if (!wantsAudio || !fromApp) {
                         request.deny()
                         return@runOnUiThread
                     }

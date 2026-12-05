@@ -165,7 +165,7 @@ class OtaUpdateManager(
         if (bytes.size < 16384) return false
 
         val actualSha = sha256Hex(bytes)
-        if (expectedSha256.isNotEmpty() && actualSha != expectedSha256) {
+        if (expectedSha256.length != 64 || !actualSha.equals(expectedSha256, ignoreCase = true)) {
             return false
         }
 
@@ -282,7 +282,7 @@ class OtaUpdateManager(
                 conn.disconnect()
 
                 val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
-                if (expectedSha256.isNotEmpty() && actualSha != expectedSha256) {
+                if (expectedSha256.length != 64 || !actualSha.equals(expectedSha256, ignoreCase = true)) {
                     apkFile.delete()
                     throw IllegalStateException("APK SHA-256 校驗失敗，已中止安裝以保護安全")
                 }
