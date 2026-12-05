@@ -184,6 +184,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app #search-input { min-height: 44px; font-size: 16px !important; border-radius: 12px !important; width: 100% !important; }
       html.bm-app #btn-quick-trans-mode, html.bm-app #btn-flip-order, html.bm-app #btn-sort-order, html.bm-app #btn-quick-download-transcript, html.bm-app #btn-retranscribe-final { min-height: 44px; padding: 0 14px !important; font-size: 14px !important; border-radius: 12px !important; }
       html.bm-app #btn-presentation-mode, html.bm-app #btn-catchup, html.bm-app #btn-pip-captions { display: none !important; }
+      /* One tidy row of four identical buttons (language, order, sort, download) */
+      html.bm-app .bm-toolbar { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      html.bm-app.bm-rec .bm-toolbar { grid-template-columns: 1fr; }
+      html.bm-app .bm-toolbar > button { min-height: 40px !important; padding: 0 4px !important; font-size: 12.5px !important; font-weight: 600 !important; border-radius: 10px !important; background: var(--secondary) !important; color: var(--secondary-foreground) !important; border: 1px solid var(--border) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; justify-content: center; }
+      html.bm-app .bm-toolbar > button.hidden { display: none !important; }
+      html.bm-app .bm-toolbar > #btn-quick-trans-mode { color: var(--link) !important; }
+      html.bm-app .bm-toolbar > #btn-quick-download-transcript { font-size: 0 !important; }
+      html.bm-app .bm-toolbar > #btn-quick-download-transcript::after { content: '下載逐字稿'; font-size: 12.5px; }
       html.bm-rec #btn-flip-order, html.bm-rec #btn-sort-order, html.bm-rec #btn-quick-download-transcript, html.bm-rec #btn-retranscribe-final { display: none !important; }
       html.bm-app #transcript-list article { border-radius: 16px; padding: 16px; }
       html.bm-app #transcript-list article p { font-size: 15px !important; line-height: 1.55 !important; }
@@ -2229,7 +2237,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             themeSystemNotice: '💻 已切換為跟隨系統深淺主題',
             sortOrderTip: '切換「最新對話在上」或「舊對話在上」閱讀順序（匯出永遠依時間正序）',
             sortNewestFirst: '⬇ 最新在上',
-            sortOldestFirst: '⬆ 舊對話在上',
+            sortOldestFirst: '⬆ 最舊在上',
             btnPresentMode: '📺 投影大字',
             btnPresentModeTip: '開啟全螢幕會議室投影大字模式（雙語高對比，按 Esc 退出）',
             presentFontLabel: '字級',
@@ -10867,7 +10875,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function renderQuickTransModeButton() {
           const btn = $('btn-quick-trans-mode');
           if (!btn) return;
-          btn.textContent = `🌍 ${formatActiveLangPairSummary()} ▾`;
+          btn.textContent = document.documentElement.classList.contains('bm-app')
+            ? formatActiveLangPairSummary().replace(/\s+/g, '')
+            : `🌍 ${formatActiveLangPairSummary()} ▾`;
         }
 
         function renderLangPickerModal() {
@@ -13903,11 +13913,49 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           } catch {}
         }
 
+        // In-app OTA: while the app is open and not recording, look for a new version every 10 minutes
+        // and whenever the app comes back to the foreground (the app itself only checks at launch).
+        if (window.AndroidBridge && typeof window.AndroidBridge.checkForUpdates === 'function') {
+          let lastOtaCheckAt = Date.now();
+          const maybeCheckOta = (minGapMs) => {
+            if (state.isRecording || document.hidden) return;
+            if (Date.now() - lastOtaCheckAt < minGapMs) return;
+            lastOtaCheckAt = Date.now();
+            try { window.AndroidBridge.checkForUpdates(false); } catch {}
+          };
+          setInterval(() => maybeCheckOta(10 * 60 * 1000), 60 * 1000);
+          document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeCheckOta(2 * 60 * 1000); });
+        }
+
+        // Applying an update reloads the page: reopen the meeting that was on screen
+        const REOPEN_MEETING_KEY = 'lingospan.reopenMeeting.v1';
+        window.addEventListener('pagehide', () => {
+          try {
+            const id = state.meeting?.id;
+            if (!state.isRecording && id && state.history.some((h) => h.id === id)) sessionStorage.setItem(REOPEN_MEETING_KEY, id);
+            else sessionStorage.removeItem(REOPEN_MEETING_KEY);
+          } catch {}
+        });
+        (function reopenMeetingAfterReload() {
+          let id = '';
+          try { id = sessionStorage.getItem(REOPEN_MEETING_KEY) || ''; sessionStorage.removeItem(REOPEN_MEETING_KEY); } catch {}
+          if (!id) return;
+          let tries = 0;
+          const tryOpen = () => {
+            if (state.isRecording || (state.meeting?.segments?.length && state.meeting.id !== id)) return;
+            if (state.meeting?.id === id && state.meeting.segments?.length) return;
+            const item = document.querySelector(`[data-load-history="${CSS.escape(id)}"]`);
+            if (item) { item.click(); return; }
+            if (++tries < 20) setTimeout(tryOpen, 250);
+          };
+          setTimeout(tryOpen, 300);
+        })();
+
         // ---------- Optional Privacy-Safe Access Log (Google Apps Script + Google Sheets) ----------
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.6.4';
+        const APP_CLIENT_VERSION = '3.7.0';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14241,6 +14289,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button type="button" id="bm-export-share" data-bm="share"></button>`);
             document.body.appendChild(minutesBar);
             const resumeBtn = el('button', { type: 'button', id: 'bm-resume' }, `${ICON.mic}<span data-bm="resume"></span><small data-bm="resumeSub"></small>`);
+            // Transcript toolbar: one row of equal buttons
+            $('btn-quick-trans-mode')?.parentElement?.classList.add('bm-toolbar');
+            try { renderQuickTransModeButton(); } catch {}
             // After a meeting: re-transcribe (left) and resume recording (right) side by side
             const resumeRow = el('div', { id: 'bm-resume-row' }, '');
             const retransBtn = $('btn-retranscribe-final');

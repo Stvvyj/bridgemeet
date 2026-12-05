@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var rootContainer: FrameLayout
     private lateinit var otaManager: OtaUpdateManager
+    private var lastOtaCheckAt = System.currentTimeMillis()
     @Volatile
     private var isRecordingActive: Boolean = false
     private var pendingWebPermissionRequest: PermissionRequest? = null
@@ -378,6 +379,12 @@ class MainActivity : AppCompatActivity() {
         if (webViewDestroyed) return
         webView.onResume()
         webView.resumeTimers()
+        // Back in the foreground and not recording: look for updates (at most every 10 minutes)
+        val now = System.currentTimeMillis()
+        if (!isRecordingActive && now - lastOtaCheckAt > 10 * 60 * 1000L) {
+            lastOtaCheckAt = now
+            otaManager.checkForUpdates(userInitiated = false)
+        }
     }
 
     override fun onDestroy() {
