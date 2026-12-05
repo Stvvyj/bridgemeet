@@ -1115,6 +1115,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         </div>
       </div>
     </div>
+<div id="confirm-new-meeting-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-new-meeting-heading">
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-md shadow-xl">
+        <div class="px-4 py-3.5 border-b border-[var(--card-border)]">
+          <h2 id="confirm-new-meeting-heading" class="text-base font-bold m-0">開始新會議？</h2>
+        </div>
+        <div class="p-4 space-y-3 text-sm">
+          <p id="confirm-new-meeting-body" class="m-0 leading-relaxed text-[var(--foreground)]"></p>
+          <p id="confirm-new-meeting-audio" class="hidden m-0 leading-relaxed px-3 py-2 rounded-lg border border-[var(--warning)] text-[var(--warning)]"></p>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button id="btn-cancel-confirm-new-meeting" type="button" class="px-4 py-2.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">取消</button>
+            <button id="btn-ok-confirm-new-meeting" type="button" class="px-4 py-2.5 rounded-lg bg-[var(--error)] text-white font-semibold cursor-pointer">開新會議</button>
+          </div>
+        </div>
+      </div>
+    </div>
 <div id="new-meeting-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden">
       <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl w-full max-w-lg shadow-xl">
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-[var(--card-border)]">
@@ -12568,13 +12583,46 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         };
         $('btn-header-history')?.addEventListener('click', jumpToHistoryTab);
-        $('btn-history-new-meeting')?.addEventListener('click', () => openNewMeetingModal('new'));
+        // Starting a new meeting clears the screen and deletes the local recording, so always ask first
+        // (skipped when the current meeting is still empty and nothing could be lost).
+        function confirmThenNewMeeting() {
+          const n = state.meeting.segments.length;
+          if (!n && !state.isRecording && !state.audioBlob) {
+            openNewMeetingModal('new');
+            return;
+          }
+          const title = getEffectiveMeetingTitle(state.meeting);
+          $('confirm-new-meeting-heading').textContent = isEn() ? 'Start a new meeting?' : '開始新會議？';
+          $('confirm-new-meeting-body').textContent = isEn()
+            ? `${state.isRecording ? 'Recording will stop. ' : ''}"${title}" (${n} lines) will be saved to History and the screen will be cleared.`
+            : `${state.isRecording ? '錄音會先停止。' : ''}目前的會議「${title}」（${n} 則發言）會保存到「歷史」，然後清空畫面。`;
+          const audioNote = $('confirm-new-meeting-audio');
+          const hasAudio = Boolean(state.audioBlob || state.isRecording);
+          audioNote.classList.toggle('hidden', !hasAudio);
+          audioNote.textContent = isEn()
+            ? 'The local recording of this meeting will be deleted, so "Full Re-Transcribe" will no longer be possible for it.'
+            : '⚠ 這場會議的本機錄音檔會被刪除，之後就無法再對它使用「散會精轉正式版」。';
+          $('btn-cancel-confirm-new-meeting').textContent = isEn() ? 'Cancel' : '取消';
+          $('btn-ok-confirm-new-meeting').textContent = isEn() ? 'New meeting' : '開新會議';
+          $('confirm-new-meeting-modal').classList.remove('hidden');
+          setTimeout(() => $('btn-cancel-confirm-new-meeting')?.focus(), 30);
+        }
+        $('btn-cancel-confirm-new-meeting')?.addEventListener('click', () => $('confirm-new-meeting-modal').classList.add('hidden'));
+        $('confirm-new-meeting-modal')?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+        });
+        $('btn-ok-confirm-new-meeting')?.addEventListener('click', () => {
+          $('confirm-new-meeting-modal').classList.add('hidden');
+          openNewMeetingModal('new');
+        });
+
+        $('btn-history-new-meeting')?.addEventListener('click', () => confirmThenNewMeeting());
         $('history-search')?.addEventListener('input', (e) => {
           state.historySearch = e.target.value || '';
           renderExportPanel();
         });
 
-        $('btn-header-new-meeting')?.addEventListener('click', () => openNewMeetingModal('new'));
+        $('btn-header-new-meeting')?.addEventListener('click', () => confirmThenNewMeeting());
 
         window.addEventListener('resize', () => setActiveTab(state.mobileTab));
 
@@ -13015,7 +13063,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.1.6';
+        const APP_CLIENT_VERSION = '3.1.7';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -13239,6 +13287,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <div class="bm-rec-text"><div class="bm-rec-label" id="bm-rec-label"></div><div class="bm-rec-title" id="bm-rec-title"></div></div>
                 <span class="bm-timer" id="bm-timer">00:00</span>
               </div>
+              <button type="button" class="bm-iconbtn" id="bm-btn-new" data-bm-aria="newMeeting">${ICON.plus}</button>
               <button type="button" class="bm-iconbtn" id="bm-btn-theme" data-bm-aria="theme">${ICON.theme}</button>
               <button type="button" class="bm-iconbtn" id="bm-btn-settings" data-bm-aria="settings">${ICON.gear}</button>`);
             const appRoot = $('app');
@@ -13309,6 +13358,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const closeSheet = () => sheet.classList.remove('open');
 
             // Wiring
+            $('bm-btn-new').addEventListener('click', () => clickEl('btn-header-new-meeting'));
             $('bm-btn-theme').addEventListener('click', () => clickEl('btn-theme-toggle'));
             $('bm-btn-settings').addEventListener('click', () => clickEl('btn-settings'));
             $('bm-engine').addEventListener('click', () => clickEl('btn-settings'));
