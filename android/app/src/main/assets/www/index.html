@@ -4342,13 +4342,59 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           banner.style.background = isError ? 'color-mix(in srgb, var(--error) 18%, var(--card))' : '';
         }
 
+        // Repair the usual ways an LLM breaks JSON: a bare " inside a string (e.g. quotes in a
+        // translation), raw newlines inside strings, trailing commas, or an answer cut off mid-way.
+        function repairJsonText(src) {
+          let out = '';
+          let inStr = false;
+          const stack = [];
+          for (let i = 0; i < src.length; i++) {
+            const ch = src[i];
+            if (inStr) {
+              if (ch === '\\') { out += ch + (src[i + 1] ?? ''); i++; continue; }
+              if (ch === '\n') { out += '\\n'; continue; }
+              if (ch === '\r') continue;
+              if (ch === '"') {
+                let j = i + 1;
+                while (j < src.length && /\s/.test(src[j])) j++;
+                const nx = src[j];
+                if (nx === undefined || nx === ',' || nx === '}' || nx === ']' || nx === ':') { inStr = false; out += ch; }
+                else out += '\\"';
+                continue;
+              }
+              out += ch;
+              continue;
+            }
+            if (ch === '"') { inStr = true; out += ch; continue; }
+            if (ch === '{' || ch === '[') stack.push(ch === '{' ? '}' : ']');
+            else if (ch === '}' || ch === ']') stack.pop();
+            out += ch;
+          }
+          if (inStr) out += '"';
+          out = out.replace(/,\s*$/, '');
+          while (stack.length) out += stack.pop();
+          return out.replace(/,(\s*[}\]])/g, '$1');
+        }
+
         function parseJsonSafe(raw) {
           const trimmed = String(raw || '').trim();
           const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
           const candidate = fenced ? fenced[1].trim() : trimmed;
           const a = candidate.indexOf('{');
           const b = candidate.lastIndexOf('}');
-          return JSON.parse(a >= 0 && b > a ? candidate.slice(a, b + 1) : candidate);
+          const body = a >= 0 && b > a ? candidate.slice(a, b + 1) : candidate;
+          try {
+            return JSON.parse(body);
+          } catch (firstErr) {
+            try {
+              return JSON.parse(repairJsonText(a >= 0 ? candidate.slice(a) : candidate));
+            } catch {
+              // Last resort for single-field answers like {"translation":"..."}
+              const m = candidate.match(/"translation"\s*:\s*"([\s\S]*)"\s*}?\s*$/);
+              if (m) return { translation: m[1].replace(/\\"/g, '"').replace(/\\n/g, '\n') };
+              throw firstErr;
+            }
+          }
         }
 
         function directionRule() {
@@ -6315,7 +6361,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               jsonMode: true,
               fastThinking: true,
             });
-            const arr = parseJsonSafe(raw)?.translations;
+            let arr = null;
+            try { arr = parseJsonSafe(raw)?.translations; } catch {}
             if (Array.isArray(arr) && arr.length === targets.length) outs = arr.map((x) => String(x || '').trim());
           }
           if (!outs) {
@@ -6323,8 +6370,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             outs = [];
             for (const txt of snap) {
               try { outs.push(String((await translateLine(txt)) || '').trim()); } catch (err) {
-                if (outs.length === 0) throw err; // nothing done yet: let the caller's transient retry handle it
-                outs.push('');
+                const transient = Boolean(err?.transient || isTransientGeminiError(err?.status, String(err?.message || err || '')));
+                if (transient && outs.length === 0) throw err; // let the caller back off and retry the batch
+                outs.push(''); // bad/unparsable answer: this line is retried (max 3) by the caller
               }
             }
           }
@@ -13208,7 +13256,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.1.8';
+        const APP_CLIENT_VERSION = '3.1.9';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
