@@ -1615,6 +1615,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         const STORAGE_CFG = 'bridgemeet.standalone.cfg.v1';
         const STORAGE_GLOSSARY = 'bridgemeet.standalone.glossary.v1';
         const STORAGE_HISTORY = 'bridgemeet.standalone.history.v1';
+        const HISTORY_LIMIT = 50; // meetings kept in History (full copy lives in IndexedDB)
         const STORAGE_KEY_VAULT = 'bridgemeet.keyvault.v1';
         const SESSION_KEY_SLOT = 'bridgemeet.session.apikey.v1';
         const IDB_DEVICE_CRYPTO_KEY = 'bridgemeet.devicekey.v1';
@@ -3125,6 +3126,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
         // Remove recordings whose meeting no longer exists anywhere (deleted or dropped from History)
         async function pruneRecordingArchive() {
+          await historyReady;
+          if (!historyHydrated) return;
           await refreshArchivedRecordingIndex();
           const keep = new Set(state.history.map((h) => h.id));
           if (state.meeting?.id) keep.add(state.meeting.id);
@@ -3478,18 +3481,46 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return structuredClone(fallback);
         }
 
+        // Full History lives in IndexedDB. Until it has been read back at startup, never overwrite it
+        // with the (possibly shorter) localStorage cache.
+        let historyHydrated = false;
+        const historyReady = (async () => {
+          try {
+            const stored = await getIdbKey(STORAGE_HISTORY);
+            const fromIdb = Array.isArray(stored) ? stored : [];
+            const byId = new Map();
+            for (const h of [...state.history, ...fromIdb]) {
+              if (h && h.id && !byId.has(h.id)) byId.set(h.id, h);
+            }
+            const merged = [...byId.values()]
+              .sort((x, y) => String(y.recordedAt || y.startedAt || y.createdAt || '').localeCompare(String(x.recordedAt || x.startedAt || x.createdAt || '')))
+              .slice(0, HISTORY_LIMIT);
+            const changed = merged.length !== state.history.length || merged.some((h, i) => h.id !== state.history[i]?.id);
+            state.history = merged;
+            historyHydrated = true;
+            saveState();
+            if (changed) { try { renderExportPanel(); } catch {} }
+          } catch {
+            historyHydrated = true;
+          }
+        })();
+
         function saveState() {
-          const compactHistory = state.history.slice(0, 12);
+          const fullHistory = state.history.slice(0, HISTORY_LIMIT);
           const safeCfg = stripSecretFromCfg(state.cfg);
           try {
             localStorage.setItem(STORAGE_CFG, JSON.stringify(safeCfg));
             localStorage.setItem(STORAGE_GLOSSARY, JSON.stringify(state.glossary));
-            try {
-              localStorage.setItem(STORAGE_HISTORY, JSON.stringify(compactHistory));
-            } catch {
-              localStorage.setItem(STORAGE_HISTORY, JSON.stringify(compactHistory.slice(0, 3)));
-            }
           } catch {}
+          // localStorage (~5 MB) is only a quick-start cache of the newest meetings;
+          // the complete History is stored in IndexedDB.
+          for (const n of [fullHistory.length, 20, 10, 5, 2, 0]) {
+            try {
+              localStorage.setItem(STORAGE_HISTORY, JSON.stringify(fullHistory.slice(0, n)));
+              break;
+            } catch {}
+          }
+          if (historyHydrated) void saveIdbKey(STORAGE_HISTORY, fullHistory);
           void saveIdbKey(STORAGE_CFG, safeCfg);
           void saveIdbKey(STORAGE_GLOSSARY, state.glossary);
         }
@@ -7437,6 +7468,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             startLevelMeter(hasTab);
             state.isRecording = true;
+            if (!state.meeting.recordedAt) state.meeting.recordedAt = new Date().toISOString();
             state.isPaused = false;
             startTimer();
             updateHeaderState();
@@ -9228,7 +9260,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.meeting.segments = result.segments;
             state.meeting.summary = null;
             state.filter = 'all';
-            state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, 10);
+            state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, HISTORY_LIMIT);
             saveState();
 
             const uniqueSpkCount = new Set(result.segments.map((s) => s.speakerId)).size;
@@ -9628,18 +9660,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         let editingHistoryId = null;
         let pendingDeleteHistoryId = null;
 
+        // When the meeting actually took place: first recording start, else when it was created
+        function meetingWhen(m) {
+          return (m && (m.recordedAt || m.startedAt || m.createdAt)) || '';
+        }
+
         function fmtHistoryDate(iso) {
           if (!iso) return '';
           try {
             const d = new Date(iso);
             if (Number.isNaN(d.getTime())) return '';
-            return d.toLocaleString(isEn() ? 'en-US' : 'zh-TW', {
-              month: '2-digit',
-              day: '2-digit',
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false,
-            });
+            const pad = (n) => String(n).padStart(2, '0');
+            const wk = isEn() ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] : '日一二三四五六'[d.getDay()];
+            return isEn()
+              ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} (${wk}) ${pad(d.getHours())}:${pad(d.getMinutes())}`
+              : `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}（${wk}）${pad(d.getHours())}:${pad(d.getMinutes())}`;
           } catch {
             return '';
           }
@@ -9652,7 +9687,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const titleEl = $('delete-history-target-title');
           const metaEl = $('delete-history-target-meta');
           if (titleEl) titleEl.textContent = rec.title || getEffectiveMeetingTitle(rec);
-          const dateStr = fmtHistoryDate(rec.createdAt);
+          const dateStr = fmtHistoryDate(meetingWhen(rec));
           if (metaEl) {
             metaEl.textContent = [dateStr, fmtTime(rec.durationMs || 0), t('historyLines', { n: (rec.segments || []).length })]
               .filter(Boolean)
@@ -9765,7 +9800,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           hList.innerHTML = filteredHistory
             .map((h) => {
-              const dateStr = fmtHistoryDate(h.createdAt);
+              const dateStr = fmtHistoryDate(meetingWhen(h));
               const metaLine = [dateStr, fmtTime(h.durationMs || 0), t('historyLines', { n: (h.segments || []).length })]
                 .filter(Boolean)
                 .join(' · ');
@@ -9792,7 +9827,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                       ${isViewing ? `<span class="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0">${escHtml(t('historyViewing'))}</span>` : ''}
                       ${hasSum ? `<span class="px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] text-xs shrink-0">${escHtml(t('historySummaryBadge'))}</span>` : ''}
                     </div>
-                    <div class="font-mono text-xs text-[var(--muted-foreground)]">${escHtml(metaLine)}</div>
+                    ${dateStr ? `<div class="text-xs sm:text-sm font-semibold text-[var(--link)]">📅 ${escHtml(dateStr)}</div>` : ''}
+                    <div class="font-mono text-xs text-[var(--muted-foreground)]">${escHtml([(isEn() ? 'Duration ' : '時長 ') + fmtTime(h.durationMs || 0), t('historyLines', { n: (h.segments || []).length })].join(' · '))}</div>
                   </div>
                   <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-[var(--card-border)]">
                     <button type="button" data-open-history-btn="${escHtml(h.id)}" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">${escHtml(t('historyBtnOpen'))}</button>
@@ -12179,7 +12215,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             setLongProgress(true, `全部完成！共轉錄並翻譯 ${totalAdded} 段發言`, 100);
             updateRediarizeButtonState();
             if (state.meeting.segments.length > 0) {
-              state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, 10);
+              state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, HISTORY_LIMIT);
               saveState();
               renderExportPanel();
             }
@@ -12308,7 +12344,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (!String(state.meeting.title || '').trim()) {
               state.meeting.title = getEffectiveMeetingTitle(state.meeting);
             }
-            state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, 10);
+            state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, HISTORY_LIMIT);
             saveState();
           }
           // Keep this meeting's recording (downloadable from History) instead of throwing it away.
@@ -13281,7 +13317,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.1.9';
+        const APP_CLIENT_VERSION = '3.2.0';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
