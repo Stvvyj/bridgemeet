@@ -1203,6 +1203,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
     <script id="lingospan-app-script">
 
       (() => {
+        // Phase 4 shared state (declared early: applyUiLanguage() runs during init and reads these)
+        let pipWindow = null;
+        let pipFontPx = 18;
+        let userScrolledAway = false;
+        let lastRenderedSegCount = 0;
+
         // ---------- Default Data ----------
         // Internal silent recognition boost (people & equipment vendors): injected into STT & translation prompts only, NEVER shown in UI or exported
         const INTERNAL_SILENT_GLOSSARY = [
@@ -12586,10 +12592,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }, 10000);
 
         // ---------- Phase 4: Theme Switcher, Sort/Smart-Scroll, Presentation Mode & Document PiP ----------
-        let pipWindow = null;
-        let pipFontPx = 18;
-        let userScrolledAway = false;
-        let lastRenderedSegCount = 0;
+        // (Phase 4 state vars are declared at the top of the script to avoid TDZ errors during init)
 
         function resolveEffectiveTheme(mode = state.cfg.themeMode || 'dark') {
           if (mode === 'light') return 'light';
