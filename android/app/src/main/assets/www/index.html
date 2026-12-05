@@ -1163,7 +1163,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <div id="delete-history-target-meta" class="font-mono text-xs text-[var(--muted-foreground)]"></div>
           </div>
           <p data-i18n="delHistWarning" class="text-[var(--muted-foreground)] leading-relaxed m-0">
-            此動作無法復原，這場會議的完整逐字稿與 AI 摘要將從本機永久刪除。請確認是否真的要刪除？
+            此動作無法復原，這場會議的完整逐字稿、AI 摘要與錄音檔將從本機永久刪除。請確認是否真的要刪除？
           </p>
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
             <button id="btn-cancel-delete-history" type="button" data-i18n="btnCancel" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer hover:opacity-90">取消</button>
@@ -2090,7 +2090,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             newMeetingConfirmStart: '確定並開始錄音',
             newMeetingConfirmNew: '建立會議',
             delHistTitle: '⚠️ 確認刪除歷史會議？',
-            delHistWarning: '此動作無法復原，這場會議的完整逐字稿與 AI 摘要將從本機永久刪除。請確認是否真的要刪除？',
+            delHistWarning: '此動作無法復原，這場會議的完整逐字稿、AI 摘要與錄音檔將從本機永久刪除。請確認是否真的要刪除？',
             btnConfirmDelete: '確認永久刪除',
             badgeNoKey: '尚未填入 API Key',
             badgeLocked: '🔒 金鑰已鎖定（請輸入密碼）',
@@ -2493,7 +2493,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             newMeetingConfirmStart: 'Confirm & Start Recording',
             newMeetingConfirmNew: 'Create Meeting',
             delHistTitle: '⚠️ Delete Saved Meeting?',
-            delHistWarning: 'This action cannot be undone. The full transcript and AI summary for this meeting will be permanently removed from this device.',
+            delHistWarning: 'This action cannot be undone. The full transcript, AI summary and recording of this meeting will be permanently removed from this device.',
             btnConfirmDelete: 'Delete Permanently',
             badgeNoKey: 'No API Key Yet',
             badgeLocked: '🔒 Keys Locked (Enter Passphrase)',
@@ -3021,6 +3021,111 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           } catch {
             return null;
           }
+        }
+
+        // ---------- Per-meeting Recording Archive (IndexedDB) ----------
+        // Every meeting keeps its own recording until the user deletes that meeting from History.
+        function openRecordingArchiveDb() {
+          return new Promise((resolve, reject) => {
+            if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
+            const req = indexedDB.open('lingospan-recordings-v1', 1);
+            req.onupgradeneeded = () => {
+              if (!req.result.objectStoreNames.contains('rec')) req.result.createObjectStore('rec', { keyPath: 'id' });
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        }
+        const archivedRecordingSizes = new Map(); // meetingId -> bytes (for the History list)
+        async function recordingArchiveTx(mode, fn) {
+          const db = await openRecordingArchiveDb();
+          try {
+            return await new Promise((resolve, reject) => {
+              const tx = db.transaction('rec', mode);
+              let out;
+              Promise.resolve(fn(tx.objectStore('rec'), (v) => { out = v; })).catch(reject);
+              tx.oncomplete = () => resolve(out);
+              tx.onerror = () => reject(tx.error);
+              tx.onabort = () => reject(tx.error);
+            });
+          } finally {
+            db.close();
+          }
+        }
+        async function archiveSaveRecording(meetingId, blob) {
+          if (!meetingId || !blob || !blob.size) return false;
+          try {
+            await recordingArchiveTx('readwrite', (store) => {
+              store.put({ id: meetingId, blob, mimeType: blob.type || 'audio/webm', size: blob.size, savedAt: new Date().toISOString() });
+            });
+            archivedRecordingSizes.set(meetingId, blob.size);
+            return true;
+          } catch {
+            return false;
+          }
+        }
+        async function archiveGetRecording(meetingId) {
+          if (!meetingId) return null;
+          try {
+            const row = await recordingArchiveTx('readonly', (store, set) => {
+              const req = store.get(meetingId);
+              req.onsuccess = () => set(req.result || null);
+            });
+            return row?.blob && row.blob.size ? row.blob : null;
+          } catch {
+            return null;
+          }
+        }
+        async function archiveDeleteRecording(meetingId) {
+          if (!meetingId) return;
+          archivedRecordingSizes.delete(meetingId);
+          try { await recordingArchiveTx('readwrite', (store) => { store.delete(meetingId); }); } catch {}
+        }
+        async function refreshArchivedRecordingIndex() {
+          try {
+            const rows = await recordingArchiveTx('readonly', (store, set) => {
+              const out = [];
+              const req = store.openCursor();
+              req.onsuccess = () => {
+                const c = req.result;
+                if (!c) { set(out); return; }
+                out.push({ id: c.value.id, size: c.value.size || c.value.blob?.size || 0 });
+                c.continue();
+              };
+            });
+            archivedRecordingSizes.clear();
+            (rows || []).forEach((r) => archivedRecordingSizes.set(r.id, r.size));
+          } catch {}
+          return archivedRecordingSizes;
+        }
+        // Remove recordings whose meeting no longer exists anywhere (deleted or dropped from History)
+        async function pruneRecordingArchive() {
+          await refreshArchivedRecordingIndex();
+          const keep = new Set(state.history.map((h) => h.id));
+          if (state.meeting?.id) keep.add(state.meeting.id);
+          for (const id of [...archivedRecordingSizes.keys()]) {
+            if (!keep.has(id)) await archiveDeleteRecording(id);
+          }
+        }
+        function audioFileExt(blob) {
+          const ty = String(blob?.type || '');
+          return ty.includes('mp4') || ty.includes('m4a') ? 'm4a' : ty.includes('ogg') ? 'ogg' : ty.includes('wav') ? 'wav' : ty.includes('mpeg') ? 'mp3' : 'webm';
+        }
+        function setCurrentAudioBlob(blob) {
+          state.audioBlob = blob || null;
+          if (state.audioUrl) { try { URL.revokeObjectURL(state.audioUrl); } catch {} }
+          state.audioUrl = blob ? URL.createObjectURL(blob) : null;
+        }
+        // Make sure the meeting on screen has its recording in the archive before it is cleared/switched
+        async function archiveCurrentMeetingAudio() {
+          let blob = state.audioBlob;
+          if (!blob) {
+            const backup = await loadAudioBackupSession();
+            if (backup?.blob && (!backup.meetingId || backup.meetingId === state.meeting.id)) blob = backup.blob;
+          }
+          if (!blob || !state.meeting?.id) return true;
+          if (archivedRecordingSizes.get(state.meeting.id) === blob.size) return true;
+          return archiveSaveRecording(state.meeting.id, blob);
         }
 
         async function getIdbKey(k) {
@@ -7585,6 +7690,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.audioBlob = blob;
             if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
             state.audioUrl = URL.createObjectURL(blob);
+            void archiveSaveRecording(state.meeting.id, blob);
           }
 
           state.meeting.durationMs = state.elapsedMs;
@@ -8983,10 +9089,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             showNotice(isEn() ? 'Please stop recording first before running full re-transcription.' : '請先按下「結束」停止錄音，再執行散會整場精轉。', true);
             return;
           }
-          let audioBlob = state.audioBlob;
+          let audioBlob = state.audioBlob || (await archiveGetRecording(state.meeting.id));
+          if (audioBlob && !state.audioBlob) setCurrentAudioBlob(audioBlob);
           if (!audioBlob) {
             const restored = await loadAudioBackupSession();
-            if (restored?.blob) {
+            if (restored?.blob && (!restored.meetingId || restored.meetingId === state.meeting.id)) {
               audioBlob = restored.blob;
               state.audioBlob = audioBlob;
               if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
@@ -9486,13 +9593,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('delete-history-modal')?.classList.add('hidden');
         }
 
-        function confirmDeleteHistory() {
+        async function confirmDeleteHistory() {
           if (!pendingDeleteHistoryId) return;
           const targetId = pendingDeleteHistoryId;
           const targetRec = state.history.find((h) => h.id === targetId);
           if (editingHistoryId === targetId) editingHistoryId = null;
           state.history = state.history.filter((h) => h.id !== targetId);
           closeDeleteHistoryModal();
+          if (state.meeting && state.meeting.id === targetId && !state.isRecording) {
+            // Deleting the meeting that is on screen: clear the screen too, so it is not saved back
+            state.meeting.segments = [];
+            setCurrentAudioBlob(null);
+            await resetToNewMeeting('', true);
+          }
+          if (!state.meeting || state.meeting.id !== targetId) await archiveDeleteRecording(targetId);
           saveState();
           renderExportPanel();
           if (targetRec) {
@@ -9610,6 +9724,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-[var(--card-border)]">
                     <button type="button" data-open-history-btn="${escHtml(h.id)}" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold cursor-pointer">${escHtml(t('historyBtnOpen'))}</button>
                     <div class="flex items-center gap-1.5 shrink-0">
+                      ${archivedRecordingSizes.has(h.id) ? `<button type="button" data-dl-history-audio="${escHtml(h.id)}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--success)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">${escHtml(isEn() ? `🎙 Audio ${(archivedRecordingSizes.get(h.id) / 1048576).toFixed(1)}MB` : `🎙 錄音 ${(archivedRecordingSizes.get(h.id) / 1048576).toFixed(1)}MB`)}</button>` : ''}
                       <button type="button" data-export-history-txt="${escHtml(h.id)}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer" title="Export .txt">${escHtml(t('historyBtnExportTxt'))}</button>
                       <button type="button" data-rename-history="${escHtml(h.id)}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--link)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">${escHtml(t('historyBtnRename'))}</button>
                       <button type="button" data-del-history="${escHtml(h.id)}" class="px-2 py-1 rounded-md bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--error)] hover:border-[var(--error)] text-xs font-medium cursor-pointer">${escHtml(t('historyBtnDelete'))}</button>
@@ -9619,9 +9734,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             })
             .join('');
 
-          const loadHistoryById = (id) => {
+          const loadHistoryById = async (id) => {
             const rec = state.history.find((h) => h.id === id);
             if (!rec || state.isRecording) return;
+            if (state.meeting.id !== rec.id) {
+              const ok = await archiveCurrentMeetingAudio();
+              if (ok && (state.audioBlob || archivedRecordingSizes.has(state.meeting.id))) void clearAudioBackupDb();
+              setCurrentAudioBlob(await archiveGetRecording(rec.id));
+            }
             state.meeting = structuredClone(rec);
             if (!state.meeting.speakerNames) state.meeting.speakerNames = {};
             state.filter = 'all';
@@ -9633,13 +9753,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             renderTranscript();
             renderSummary();
             renderExportPanel();
+            updateRediarizeButtonState();
             setActiveTab('transcript');
             showNotice(t('historyLoadedNotice', { title: rec.title }));
           };
 
           hList.querySelectorAll('[data-load-history]').forEach((el) => {
             el.addEventListener('click', (e) => {
-              if (e.target.closest('[data-del-history],[data-rename-history],[data-export-history-txt]')) return;
+              if (e.target.closest('[data-del-history],[data-rename-history],[data-export-history-txt],[data-dl-history-audio]')) return;
               loadHistoryById(el.dataset.loadHistory);
             });
           });
@@ -9648,6 +9769,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btn.addEventListener('click', (e) => {
               e.stopPropagation();
               loadHistoryById(btn.dataset.openHistoryBtn);
+            });
+          });
+
+          hList.querySelectorAll('[data-dl-history-audio]').forEach((btn) => {
+            btn.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              const id = btn.dataset.dlHistoryAudio;
+              const rec = state.history.find((h) => h.id === id);
+              const blob = (state.meeting.id === id && state.audioBlob) || (await archiveGetRecording(id));
+              if (!blob) {
+                showNotice(isEn() ? 'This recording is no longer available.' : '找不到這場會議的錄音檔。', true);
+                return;
+              }
+              downloadFile(blob, `${sanitizeFilename(rec?.title || 'lingospan')}.${audioFileExt(blob)}`);
             });
           });
 
@@ -11840,6 +11975,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.audioBlob = file;
           if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
           state.audioUrl = URL.createObjectURL(file);
+          void archiveSaveRecording(state.meeting.id, file);
           if (durationSec > 0) {
             state.meeting.durationMs = Math.round(durationSec * 1000);
             state.elapsedMs = state.meeting.durationMs;
@@ -12102,9 +12238,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.history = [structuredClone(state.meeting), ...state.history.filter((h) => h.id !== state.meeting.id)].slice(0, 10);
             saveState();
           }
+          // Keep this meeting's recording (downloadable from History) instead of throwing it away.
+          // The live backup is only cleared once the archive copy is safely written.
+          const archivedOk = state.meeting.segments.length > 0 ? await archiveCurrentMeetingAudio() : true;
           try { localStorage.removeItem('lingospan.autosave.v1'); } catch {}
           void saveIdbKey('lingospan.autosave.v1', null);
-          void clearAudioBackupDb();
+          if (archivedOk) void clearAudioBackupDb();
+          setTimeout(() => { void pruneRecordingArchive().then(() => { try { renderExportPanel(); } catch {} }); }, 1500);
           geminiCooldownUntil = 0;
           audioChunkQueue.length = 0;
           failedAudioRecoveryQueue.length = 0;
@@ -12599,9 +12739,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const audioNote = $('confirm-new-meeting-audio');
           const hasAudio = Boolean(state.audioBlob || state.isRecording);
           audioNote.classList.toggle('hidden', !hasAudio);
+          audioNote.className = audioNote.className.replace('border-[var(--warning)] text-[var(--warning)]', 'border-[var(--success)] text-[var(--success)]');
           audioNote.textContent = isEn()
-            ? 'The local recording of this meeting will be deleted, so "Full Re-Transcribe" will no longer be possible for it.'
-            : '⚠ 這場會議的本機錄音檔會被刪除，之後就無法再對它使用「散會精轉正式版」。';
+            ? '🎙 The recording is kept with this meeting in History: download it or run "Full Re-Transcribe" any time. It is only deleted when you delete the meeting.'
+            : '🎙 錄音檔會跟著這場會議保存在「歷史」裡，隨時可以下載或打開後做「散會精轉」；只有在你刪除這場會議時才會一起刪除。';
           $('btn-cancel-confirm-new-meeting').textContent = isEn() ? 'Cancel' : '取消';
           $('btn-ok-confirm-new-meeting').textContent = isEn() ? 'New meeting' : '開新會議';
           $('confirm-new-meeting-modal').classList.remove('hidden');
@@ -12692,6 +12833,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
             if (document.visibilityState === 'visible') {
               void requestWakeLock();
+              // Coming back from another app: if Android cut the microphone while we were in the
+              // background, grab it again so recording continues without the user doing anything.
+              const micTrack = mediaStreamMic?.getAudioTracks?.()[0];
+              if (micTrack && micTrack.readyState === 'ended') void handleMicTrackDisconnected();
             }
           }
         });
@@ -13063,7 +13208,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.1.7';
+        const APP_CLIENT_VERSION = '3.1.8';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -13196,17 +13341,29 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         (async function restoreAudioBackupIfPresent() {
           try {
+            await refreshArchivedRecordingIndex();
             if (state.audioBlob || state.isRecording) return;
             const backup = await loadAudioBackupSession();
-            if (!backup || !backup.blob || backup.blob.size < 2048) return;
-            state.audioBlob = backup.blob;
-            if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-            state.audioUrl = URL.createObjectURL(backup.blob);
-            renderExportPanel();
-            updateRediarizeButtonState();
-            const mb = (backup.blob.size / 1024 / 1024).toFixed(2);
-            showNotice(t('audioBackupRestored', { mb }));
-          } catch {}
+            if (backup?.blob && backup.blob.size >= 2048 && backup.meetingId && backup.meetingId !== state.meeting.id) {
+              // Live backup belongs to another (earlier) meeting: file it under that meeting instead
+              if (await archiveSaveRecording(backup.meetingId, backup.blob)) void clearAudioBackupDb();
+            } else if (backup?.blob && backup.blob.size >= 2048) {
+              setCurrentAudioBlob(backup.blob);
+              renderExportPanel();
+              updateRediarizeButtonState();
+              showNotice(t('audioBackupRestored', { mb: (backup.blob.size / 1024 / 1024).toFixed(2) }));
+              return;
+            }
+            const archived = await archiveGetRecording(state.meeting.id);
+            if (archived && !state.audioBlob && !state.isRecording) {
+              setCurrentAudioBlob(archived);
+              updateRediarizeButtonState();
+            }
+          } catch {
+          } finally {
+            try { renderExportPanel(); } catch {}
+            setTimeout(() => { void pruneRecordingArchive(); }, 4000);
+          }
         })();
 
         // ---------- Global Non-Fatal Error Isolation (Never Crash Active Recording) ----------
