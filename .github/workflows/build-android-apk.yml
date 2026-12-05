@@ -21,6 +21,9 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      # `secrets` cannot be used directly in a step-level `if:`; expose a flag via job env instead.
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -60,11 +63,11 @@ jobs:
         run: node scripts/update-ota-manifest.mjs --web-version "${{ steps.ver.outputs.name }}" --apk-version "${{ steps.ver.outputs.name }}" --apk-code "${{ steps.ver.outputs.code }}"
 
       - name: Decode signing keystore (if configured)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: env.HAS_KEYSTORE == 'true'
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/keystore.jks
 
-      - name: Build signed Release APK
+      - name: Build APK (signed release, or debug-signed fallback without keystore)
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/keystore.jks
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
@@ -73,8 +76,15 @@ jobs:
           BRIDGEMEET_APK_VERSION_NAME: ${{ steps.ver.outputs.name }}
           BRIDGEMEET_APK_VERSION_CODE: ${{ steps.ver.outputs.code }}
         run: |
-          gradle -p android assembleRelease
-          cp android/app/build/outputs/apk/release/app-release.apk "BridgeMeet-v${{ steps.ver.outputs.name }}.apk"
+          OUT="BridgeMeet-v${{ steps.ver.outputs.name }}.apk"
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            gradle -p android assembleRelease
+            cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 not configured; building a debug-signed APK. Each CI run uses a different debug key, so installed apps cannot upgrade in place — configure the signing secrets for real OTA."
+            gradle -p android assembleDebug
+            cp android/app/build/outputs/apk/debug/app-debug.apk "$OUT"
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
