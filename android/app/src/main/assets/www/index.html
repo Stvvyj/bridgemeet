@@ -112,8 +112,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app.bm-tab-transcript:not(.bm-home) #bm-composer { display: block; }
       html.bm-app.bm-tab-transcript:not(.bm-home) footer { padding-bottom: calc(var(--bm-bottom-h, 84px) + var(--bm-composer-h, 64px) + 12px) !important; }
       #bm-composer #manual-form { margin: 0; flex-wrap: nowrap; }
-      #bm-composer #manual-input { font-size: 16px; min-height: 44px; }
-      #bm-composer #btn-manual-submit { min-height: 44px; font-size: 15px; padding: 0 16px; }
+      #bm-composer #manual-input { font-size: 16px; min-height: 36px; }
+      #bm-composer #btn-manual-submit { min-height: 36px; font-size: 13px; padding: 0 12px; }
       #bm-composer #rescue-card { max-height: 42vh; overflow: auto; margin-bottom: 8px; }
       html.bm-app #btn-composer-mode, html.bm-app #manual-role-btn, html.bm-app [data-filter] { display: none !important; }
       html.bm-app .bm-beta { white-space: nowrap; display: inline-block; font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 6px; margin-left: 4px; border-radius: 999px; vertical-align: 2px; background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); }
@@ -191,7 +191,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app #transcript-list [data-edit-speaker] { min-height: 32px; padding: 0 12px !important; font-size: 13px !important; }
       html.bm-app #btn-composer-mode, html.bm-app #manual-role-btn, html.bm-app #btn-manual-submit, html.bm-app #btn-rescue-append { min-height: 48px; padding: 0 14px !important; font-size: 15px !important; border-radius: 12px !important; }
       html.bm-app #manual-input { min-height: 48px; font-size: 16px !important; border-radius: 12px !important; }
-      .bm-dock-btn span { font-size: 12px; white-space: nowrap; }
+      .bm-dock-btn span { font-size: 11px; white-space: nowrap; }
+      #bm-nav svg, #bm-dock .bm-dock-btn:not(.bm-stop) svg { width: 18px; height: 18px; }
       html.bm-app #interim-text { font-size: 15px !important; }
       html.bm-app #interim-trans { font-size: 19px !important; font-weight: 700; }
 
@@ -204,15 +205,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       #bm-nav, #bm-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--card); border-top: 1px solid var(--card-border); padding-bottom: env(safe-area-inset-bottom); }
       #bm-nav { display: grid; grid-template-columns: repeat(4, 1fr); }
       html.bm-rec #bm-nav { display: none; }
-      .bm-nav-btn { min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: var(--muted-foreground); font-size: 13px; font-weight: 600; cursor: pointer; }
-      .bm-nav-btn i { display: inline-flex; width: 64px; height: 32px; border-radius: 16px; align-items: center; justify-content: center; }
+      .bm-nav-btn { min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: transparent; border: 0; color: var(--muted-foreground); font-size: 11px; font-weight: 600; cursor: pointer; }
+      .bm-nav-btn i { display: inline-flex; width: 48px; height: 24px; border-radius: 12px; align-items: center; justify-content: center; }
       .bm-nav-btn.on { color: var(--link); }
       .bm-nav-btn.on i { background: var(--secondary); }
-      #bm-dock { display: none; grid-template-columns: 1fr 1fr 92px 1fr 1fr; align-items: center; padding-top: 8px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+      #bm-dock { display: none; grid-template-columns: 1fr 1fr 70px 1fr 1fr; align-items: center; padding-top: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
       html.bm-rec #bm-dock { display: grid; }
-      .bm-dock-btn { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: var(--foreground); font-size: 13px; font-weight: 600; cursor: pointer; }
-      .bm-dock-btn.bm-stop { justify-self: center; width: 76px; height: 76px; min-height: 0; border-radius: 50%; background: var(--error); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
-      .bm-dock-btn.bm-stop svg { width: 30px; height: 30px; }
+      .bm-dock-btn { min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: transparent; border: 0; color: var(--foreground); font-size: 11px; font-weight: 600; cursor: pointer; }
+      .bm-dock-btn.bm-stop { justify-self: center; width: 57px; height: 57px; min-height: 0; border-radius: 50%; background: var(--error); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+      .bm-dock-btn.bm-stop svg { width: 23px; height: 23px; }
       /* Pause/resume is the big centre button; stop sits to its left in red so it is not hit by accident. */
       .bm-dock-btn.bm-pause-main { background: var(--primary); color: var(--primary-foreground, #fff); }
       html.bm-paused .bm-dock-btn.bm-pause-main { background: var(--success, #22c55e); color: #fff; }
@@ -220,15 +221,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       .bm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
       /* Minutes export bar + history FAB */
-      #bm-minutes-bar { display: none; position: fixed; left: 0; right: 0; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 35; gap: 10px; padding: 10px 12px; background: var(--card); border-top: 1px solid var(--card-border); }
+      #bm-minutes-bar { display: none; position: fixed; left: 0; right: 0; bottom: var(--bm-bottom-h, 72px); z-index: 35; gap: 10px; padding: 10px 12px; background: var(--card); border-top: 1px solid var(--card-border); }
       html.bm-tab-insights:not(.bm-rec) #bm-minutes-bar { display: flex; }
-      #bm-minutes-bar button { flex: 1; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--secondary); color: var(--foreground); }
+      #bm-minutes-bar button { flex: 1; min-height: 40px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--secondary); color: var(--foreground); }
       #bm-minutes-bar button.bm-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
       #bm-resume { display: none; width: 100%; justify-content: center; align-items: center; gap: 10px; min-height: 56px; padding: 0 22px; border-radius: 16px; border: 0; background: var(--error); color: #fff; font-size: 16px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; white-space: nowrap; }
       #bm-resume svg { width: 22px; height: 22px; }
       #bm-resume small { font-weight: 500; opacity: .85; font-size: 13px; }
       html.bm-has-meeting.bm-tab-transcript:not(.bm-rec) #bm-resume { display: inline-flex; }
-      .bm-fab { display: none; position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 35; min-height: 56px; padding: 0 22px; border-radius: 18px; border: 0; background: var(--primary); color: #fff; font-size: 16px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
+      .bm-fab { display: none; position: fixed; right: 16px; bottom: calc(var(--bm-bottom-h, 72px) + 16px); z-index: 35; min-height: 44px; padding: 0 22px; border-radius: 18px; border: 0; background: var(--primary); color: #fff; font-size: 16px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
       html.bm-tab-history:not(.bm-rec) .bm-fab { display: inline-flex; align-items: center; gap: 6px; }
 
       /* "More" sheet */
@@ -5072,59 +5073,144 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return parseJsonSafe(raw).translation || '';
         }
 
+        // Rules every minutes template follows, built-in or custom
+        const MINUTES_COMMON_RULES = [
+          '【共同規則（所有範本都必須遵守）】',
+          '1. 忠於逐字稿：只寫逐字稿中確實出現的內容，不可推測、補充或捏造人名、數字、日期、金額或承諾。內容不確定時，在該句末加「（待確認）」。',
+          '2. 逐字稿由語音辨識產生，可能有同音錯字、斷句錯誤或講者標籤錯置。請依上下文與術語表判斷正確寫法，但不可更動數字的值。「譯文」行是機器翻譯，只供理解，以原文為準。',
+          '3. 講者標籤（如「發言者 1」）是自動分辨的，可能不準。能從對話中確定真實姓名或身分時才使用，否則沿用標籤，不要自行替人命名。',
+          '4. 某個欄位沒有對應內容時回傳空陣列，不要為了填滿而湊內容。',
+          '5. 期限：對話提到相對時間（如「下週五」「月底前」）時，依會議日期換算成具體日期並保留原說法，例如「12/12（下週五）」；無法確定時照原話寫。',
+          '6. 文字精簡具體、可直接閱讀；每點只講一件事，避免空泛形容詞與重複。',
+          '7. 略過寒暄、離題閒聊與設備測試（如「聽得到嗎」）。',
+        ].join('\n');
+
+        const MINUTES_DEFAULT_LABELS = {
+          zh: { exec: '核心重點摘要', topics: '分議題討論重點', decisions: '結論與決議事項', actions: '待辦事項（依部門歸類）', questions: '待釐清問題與風險' },
+          en: { exec: 'Executive Summary', topics: 'Discussion by Topic', decisions: 'Decisions', actions: 'Action Items (by Department)', questions: 'Open Questions & Risks' },
+        };
+
         const DEFAULT_MINUTES_TEMPLATES = [
           {
             id: 'enterprise',
             builtIn: true,
             outputType: 'structured',
-            nameZh: '🏢 企業標準會議紀錄（含部門歸類待辦）',
-            nameEn: '🏢 Standard Enterprise Minutes (Dept-Grouped Actions)',
+            groupByDept: true,
+            nameZh: '🏢 一般會議紀錄（通用）',
+            nameEn: '🏢 General Meeting Minutes',
+            labels: MINUTES_DEFAULT_LABELS,
             prompt:
-              '你是企業資深會議紀錄幕僚。請根據會議逐字稿與與會者資訊，整理成可直接寄給主管與跨部門同事的正式會議紀錄：\n' +
-              '1. 簡明提煉「核心重點摘要」（executiveSummary，3–5 點）。\n' +
-              '2. 依討論脈絡將內容整理為「分議題討論重點」（topicSections，每個議題含 topic 標題與 bullets 條列重點，保留關鍵數據、規格、型號與法規名稱）。\n' +
-              '3. 明確列出「結論與決議事項」（keyDecisions）。\n' +
-              '4. 列出所有「待辦事項」（actionItems），務必依「與會者部門對照」或對話脈絡填入 department（所屬部門，如無明確部門則填「一般／跨部門」）、owner（負責人）、task（具體行動項目）、due（預計期限，無則留空）。\n' +
-              '5. 列出「待釐清問題與風險」（openQuestions）。',
+              '你是資深會議紀錄幕僚，負責把逐字稿整理成可直接寄給主管與與會者的正式會議紀錄。適用於內部例會、跨部門協調、管理會議等一般商務會議。\n' +
+              '- executiveSummary：3–5 點，讓沒參加的人 30 秒內掌握「談了什麼、決定了什麼、接下來誰要做什麼」。\n' +
+              '- topicSections：依實際討論的議題分組，不要寫成時間流水帳。每個議題 2–6 點，保留關鍵數字、金額、日期、規格與名稱；有不同意見時寫出各方立場與理由。\n' +
+              '- keyDecisions：只列會中明確拍板或取得共識的事項。只是提議、仍在討論或「再研究」的不算，請放到 openQuestions。\n' +
+              '- actionItems：只列有人明確承諾或被指派的工作。department 依「與會者部門對照」或對話判斷，無法判斷填「一般／跨部門」；owner 填對話中提到的人名或講者標籤，無法確定留空；due 只在有提到期限時填。\n' +
+              '- openQuestions：尚未解決的問題、待確認的資訊、提到的風險與相依事項。',
+          },
+          {
+            id: 'client',
+            builtIn: true,
+            outputType: 'structured',
+            groupByDept: true,
+            nameZh: '🤝 客戶／商務洽談',
+            nameEn: '🤝 Client & Business Negotiation',
+            labels: {
+              zh: { exec: '洽談重點', topics: '討論內容（需求、方案與條件）', decisions: '雙方共識與已確認條件', actions: '後續行動（依我方／對方）', questions: '待確認事項、疑慮與風險' },
+              en: { exec: 'Key Takeaways', topics: 'Needs, Proposal & Terms', decisions: 'Agreed Points & Confirmed Terms', actions: 'Next Steps (by Party)', questions: 'Open Items, Concerns & Risks' },
+            },
+            prompt:
+              '你是資深業務顧問，負責整理與客戶、合作夥伴或供應商的洽談，例如銷售拜訪、需求訪談、報價議價、合作談判或採購會議。\n' +
+              '- executiveSummary：3–5 點，說明對方是誰與來意、我方提出了什麼、整體進展，以及是否出現購買或合作意願的訊號。\n' +
+              '- topicSections：依主題整理，有提到才寫，可涵蓋：對方現況與痛點、需求與決策條件、我方提案內容、價格／數量／交期／付款／合約等商務條件、競爭對手或替代方案、對方的疑慮與反對意見及我方的回應。數字與條件原樣保留。\n' +
+              '- keyDecisions：雙方明確同意的事項與已確認的條件。對方只說「考慮看看」「回去討論」的不算，請放到 openQuestions。\n' +
+              '- actionItems：department 填「我方」或對方的公司／單位名稱；owner 填負責人，無法確定留空；task 寫成具體交付物，例如寄報價單、安排試用、提供規格書。\n' +
+              '- openQuestions：尚待確認的條件、對方沒有回答的問題、成交或合作風險，以及決策者與時程不明之處。',
           },
           {
             id: 'tech',
             builtIn: true,
             outputType: 'structured',
-            nameZh: '🛠 技術與專案進度追蹤',
-            nameEn: '🛠 Technical & Project Tracking',
+            groupByDept: true,
+            nameZh: '🛠 專案／技術進度會議',
+            nameEn: '🛠 Project & Technical Status',
+            labels: {
+              zh: { exec: '專案現況', topics: '各項目進度與技術討論', decisions: '已確定的方案與變更', actions: '待辦與交付項目', questions: '風險、阻礙與相依事項' },
+              en: { exec: 'Project Status', topics: 'Workstream Updates & Technical Discussion', decisions: 'Agreed Solutions & Changes', actions: 'Tasks & Deliverables', questions: 'Risks, Blockers & Dependencies' },
+            },
             prompt:
-              '你是技術專案經理（TPM）。請針對技術架構、品質異常、排程與里程碑整理會議紀錄：\n' +
-              '1. executiveSummary：專案目前狀態與關鍵里程碑進度。\n' +
-              '2. topicSections：依模組／系統／議題分組記錄技術決策、根因分析、規格數值與驗證條件。\n' +
-              '3. keyDecisions：已拍板的技術方案、變更管制決議或驗收標準。\n' +
-              '4. actionItems：依部門（department，例如 RD、QA、IT、製造）與負責人（owner）詳列具體交付物（task）與截止日（due）。\n' +
-              '5. openQuestions：技術風險、阻塞點（Blockers）與外部相依事項。',
+              '你是專案經理，負責整理專案進度、技術討論、問題排除或里程碑檢討會議。\n' +
+              '- executiveSummary：3–5 點，說明整體進度（是否如期）、本次最重要的進展與最需要注意的問題。\n' +
+              '- topicSections：依工作項目、系統或議題分組。每組寫出目前狀態、遇到的問題與原因分析、提出的解法，並保留規格、數值、版本、日期與驗收條件。\n' +
+              '- keyDecisions：已確定採用的方案、範圍或時程變更、驗收標準。\n' +
+              '- actionItems：department 填負責的單位或工作小組；owner 填負責人；task 寫清楚交付物；due 填截止日。\n' +
+              '- openQuestions：風險、阻礙（Blockers）、等待外部回覆的相依事項，以及尚未決定的技術選項。',
           },
           {
             id: 'seminar',
             builtIn: true,
             outputType: 'structured',
-            nameZh: '🎓 講座／研討會學習筆記',
-            nameEn: '🎓 Seminar / Conference Study Notes',
+            groupByDept: false,
+            nameZh: '🎓 講座／研討會／簡報／教育訓練',
+            nameEn: '🎓 Talk, Seminar, Presentation or Training',
+            labels: {
+              zh: { exec: '講座摘要', topics: '內容重點（依講題章節）', decisions: '關鍵洞見與可借鏡做法', actions: '可以帶回去實踐的事', questions: '現場 Q&A 與延伸問題' },
+              en: { exec: 'Summary', topics: 'Key Content by Section', decisions: 'Key Insights & Practices Worth Adopting', actions: 'Things to Try', questions: 'Q&A & Follow-Up Questions' },
+            },
             prompt:
-              '你是專業研究分析師。請將這場講座或研討會逐字稿整理成結構化學習筆記：\n' +
-              '1. executiveSummary：講者核心觀點與最重要的 3–5 項洞察。\n' +
-              '2. topicSections：依講題章節整理重點論述、案例數據與實務做法。\n' +
-              '3. keyDecisions：值得導入團隊的關鍵結論或最佳實踐（Best Practices）。\n' +
-              '4. actionItems：建議團隊後續可驗證或落實的行動項目（department 可填相關單位或「自我進修」）。\n' +
-              '5. openQuestions：延伸思考題與待查證資料。',
+              '你是專業研究助理，負責把以單向講述為主的內容整理成學習筆記，例如演講、研討會、產品發表、線上課程、內部教育訓練或簡報。這類場合通常沒有「決議」也沒有「指派任務」，不要硬湊。\n' +
+              '- executiveSummary：第一點交代講者（可從內容確定姓名或身分時）與主題；其餘 3–5 點寫講者最核心的主張或結論，以講者的角度陳述，例如「講者認為…」。\n' +
+              '- topicSections：依講者的章節脈絡分段，topic 為章節標題。每段整理論點，以及支持論點的案例、數據或故事，並列出提到的工具、方法、框架、書籍或網站。要提煉重點，不要逐句改寫。\n' +
+              '- keyDecisions：3–6 則最值得記住的洞見、原則或可借鏡的做法；可附一句具代表性的原話（用「」標示）。\n' +
+              '- actionItems：只有在講者明確建議聽眾去做，或內容明顯可以落實時，才寫成聽眾可執行的具體行動。department、owner、due 一律留空字串。沒有就回傳空陣列。\n' +
+              '- openQuestions：有 Q&A 時整理成「Q：問題 → A：回答重點」；另可加 1–3 個值得延伸查證的問題，以「延伸：」開頭。\n' +
+              '- 主持人開場與介紹、中場休息、設備問題等與主題無關的內容請省略。',
+          },
+          {
+            id: 'interview',
+            builtIn: true,
+            outputType: 'structured',
+            groupByDept: false,
+            nameZh: '🎙 訪談／面談',
+            nameEn: '🎙 Interview',
+            labels: {
+              zh: { exec: '訪談摘要', topics: '問答重點（依主題）', decisions: '關鍵發現與洞察', actions: '後續安排', questions: '待追問與需查證事項' },
+              en: { exec: 'Interview Summary', topics: 'Answers by Topic', decisions: 'Key Findings & Insights', actions: 'Follow-Ups', questions: 'To Probe or Verify' },
+            },
+            prompt:
+              '你是專業訪談記錄員，適用於客戶／使用者訪談、專家訪談、媒體採訪、徵才面試或績效面談。\n' +
+              '- executiveSummary：第一點交代受訪者（可從內容確定時）與訪談目的；其餘 3–5 點寫最重要的發現。\n' +
+              '- topicSections：依主題整理受訪者的回答，topic 可寫成提問的主題。保留具體經歷、數字與例子；重要說法可用「」引用原話。請區分事實陳述與個人意見。\n' +
+              '- keyDecisions：從訪談得到的關鍵洞察，例如需求、動機、痛點、能力亮點或疑慮。面試請中立描述，除非與會者明確說出，否則不要下錄用與否的結論。\n' +
+              '- actionItems：會中提到的後續安排，例如再約時間、寄送資料。department 留空字串。\n' +
+              '- openQuestions：回答不清楚、前後矛盾或值得下次追問的地方。',
           },
           {
             id: 'followup-email',
             builtIn: true,
             outputType: 'markdown',
-            nameZh: '✉️ 商務 Follow-up Email 草稿',
-            nameEn: '✉️ Business Follow-Up Email Draft',
+            groupByDept: true,
+            nameZh: '✉️ 會後 Follow-up Email 草稿',
+            nameEn: '✉️ Follow-Up Email Draft',
+            labels: {
+              zh: { exec: '信件要點', topics: '討論重點', decisions: '共識', actions: '雙方後續行動', questions: '待確認事項' },
+              en: { exec: 'Email Highlights', topics: 'Discussion', decisions: 'Agreements', actions: 'Next Steps for Both Sides', questions: 'Open Items' },
+            },
             prompt:
-              '你是跨國商務顧問。請根據會議逐字稿撰寫一封專業、禮貌、可直接寄出的會後 Follow-up Email（包含「主旨 Subject」、開場致謝、本次討論重點與共識、雙方後續行動項目與預計時程、結尾禮貌致意）。請將完整信件內容放在 markdownBody 欄位，同時仍可在 actionItems 摘要關鍵待辦以便系統追蹤。',
+              '你是跨國商務顧問，請根據逐字稿撰寫一封可以直接寄出的會後 Follow-up Email，放在 markdownBody 欄位（純文字，用空行分段）。\n' +
+              '- 信件結構：主旨（Subject）、稱呼與感謝、本次討論重點與雙方共識（條列）、雙方後續行動與時程（條列，寫明由誰負責）、結尾致意與署名預留處（如「[您的姓名]」）。\n' +
+              '- 信件語言：使用會議中對方主要使用的語言（例如對方說英文就寫英文信，說日文就寫日文信）；無法判斷時使用輸出語言。語氣專業、禮貌、簡潔。\n' +
+              '- 只寫會議中確實談到的內容；需要對方確認的部分以禮貌的問句提出。\n' +
+              '- executiveSummary 用輸出語言寫 2–4 點信件要點；actionItems 同步列出雙方待辦，department 填「我方」或對方的公司／單位名稱。',
           },
         ];
+
+        // Section headings for a template or a saved summary (custom templates fall back to the defaults)
+        function minutesLabels(src) {
+          const lang = isEn() ? 'en' : 'zh';
+          const tplLabels = src?.labels && typeof src.labels === 'object' ? src.labels : null;
+          const fromTpl = tplLabels ? (tplLabels[lang] || (tplLabels.exec ? tplLabels : null)) : null;
+          return { ...MINUTES_DEFAULT_LABELS[lang], ...(fromTpl || {}) };
+        }
 
         function getAllMinutesTemplates() {
           const overrides = state.cfg.minutesTemplateOverrides || {};
@@ -5269,7 +5355,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   const sid = s.speakerId || (s.role === 'me' ? 'spk-me' : 'spk-1');
                   const dept = String(state.meeting.attendeeDepts?.[sid] || '').trim();
                   const spk = getSpeakerDisplayName(sid, s.label) + (dept ? ` (${dept})` : '');
-                  return `${i + 1}. [${fmtTime(s.timestampMs)}] [${spk}] ${s.original}${s.translation ? `\n   譯文：${s.translation}` : ''}`;
+                  const showTrans = s.translation && s.translation !== '翻譯中...' && s.translation.trim() !== String(s.original || '').trim();
+                  return `${i + 1}. [${fmtTime(s.timestampMs)}] [${spk}] ${s.original}${showTrans ? `\n   譯文：${s.translation}` : ''}`;
                 })
                 .join('\n');
 
@@ -5279,11 +5366,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   : '{"executiveSummary":["核心重點"],"topicSections":[{"topic":"議題名稱","bullets":["討論重點 1","討論重點 2"]}],"keyDecisions":["決議事項"],"actionItems":[{"department":"所屬部門","owner":"負責人","task":"具體待辦事項","due":"期限"}],"openQuestions":["待釐清問題與風險"]}';
 
               const langRule = isEn()
-                ? 'Write all summary fields in clear, professional English (keep original proper nouns/terms accurate).'
-                : '嚴格全程使用「台灣繁體中文」（保留專有名詞與英文型號縮寫，嚴禁簡體字）。';
+                ? 'Output language: write all fields in clear, professional English unless the template sets a different language for a field (keep proper nouns and terms accurate).'
+                : '輸出語言：除非範本對某個欄位另有規定，所有欄位一律使用「台灣繁體中文」（保留專有名詞與英文型號縮寫，嚴禁簡體字）。';
 
               const systemPrompt = [
                 tpl.prompt,
+                MINUTES_COMMON_RULES,
                 langRule,
                 '請只回傳純 JSON（不要包 Markdown code fence），格式如下：',
                 schemaHint,
@@ -5301,11 +5389,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
               const raw = await callGeminiApi({ systemPrompt, userParts: [{ text: userPrompt }], jsonMode: true });
               const parsed = parseJsonSafe(raw);
-              const defaultDept = t('summaryDeptUnassigned');
+              const groupByDept = tpl.groupByDept !== false;
+              const defaultDept = groupByDept ? t('summaryDeptUnassigned') : '';
               state.meeting.summary = {
                 templateId: tpl.id,
                 templateName: tpl.name,
                 outputType: tpl.outputType || 'structured',
+                labels: minutesLabels(tpl),
+                groupByDept,
                 meta,
                 executiveSummary: Array.isArray(parsed.executiveSummary) ? parsed.executiveSummary : [],
                 topicSections: Array.isArray(parsed.topicSections)
@@ -5320,7 +5411,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 actionItems: (Array.isArray(parsed.actionItems) ? parsed.actionItems : []).map((a, idx) => ({
                   id: 'ai-' + Date.now() + '-' + idx,
                   department: String(a.department || '').trim() || defaultDept,
-                  owner: String(a.owner || '').trim() || (isEn() ? 'TBD' : '待指派'),
+                  owner: String(a.owner || '').trim() || (groupByDept ? (isEn() ? 'TBD' : '待指派') : ''),
                   task: String(a.task || '').trim(),
                   due: String(a.due || '').trim(),
                   completed: false,
@@ -5333,7 +5424,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
             saveState();
             renderSummary();
-            showNotice(isEn() ? 'AI meeting minutes updated!' : '正式 AI 會議紀錄與部門待辦清單已更新！');
+            showNotice(isEn() ? 'AI meeting minutes updated!' : 'AI 會議紀錄已更新！');
           } catch (err) {
             showNotice((isEn() ? 'Minutes generation failed: ' : '會議紀錄生成失敗：') + (err.message || err), true);
           } finally {
@@ -8422,8 +8513,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             '',
           ].filter((l, idx) => idx < 4 ? l !== '' : true);
 
+          const L = minutesLabels(sum);
           if ((sum.executiveSummary || []).length) {
-            lines.push('【核心重點摘要】');
+            lines.push(`【${L.exec}】`);
             sum.executiveSummary.forEach((p) => lines.push(`- ${p}`));
             lines.push('');
           }
@@ -8433,7 +8525,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             lines.push('');
           }
           if ((sum.topicSections || []).length) {
-            lines.push('【分議題討論重點】');
+            lines.push(`【${L.topics}】`);
             sum.topicSections.forEach((ts, idx) => {
               lines.push(`${idx + 1}. ${ts.topic || '討論議題'}`);
               (ts.bullets || []).forEach((b) => lines.push(`   - ${b}`));
@@ -8441,22 +8533,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             lines.push('');
           }
           if ((sum.keyDecisions || []).length) {
-            lines.push('【結論與決議事項】');
+            lines.push(`【${L.decisions}】`);
             sum.keyDecisions.forEach((d) => lines.push(`- ${d}`));
             lines.push('');
           }
           if ((sum.actionItems || []).length) {
-            lines.push('【依部門歸類之待辦事項】');
-            groupActionItemsByDepartment(sum.actionItems).forEach(([dept, items]) => {
-              lines.push(`▸ ${dept}`);
-              items.forEach((a) =>
-                lines.push(`  - [${a.completed ? '已完成' : '待辦'}] ${a.owner}：${a.task}${a.due ? `（期限：${a.due}）` : ''}`)
-              );
-            });
+            lines.push(`【${L.actions}】`);
+            if (sum.groupByDept === false) {
+              sum.actionItems.forEach((a) => lines.push(`- ${a.owner ? `${a.owner}：` : ''}${a.task}${a.due ? `（期限：${a.due}）` : ''}`));
+            } else {
+              groupActionItemsByDepartment(sum.actionItems).forEach(([dept, items]) => {
+                lines.push(`▸ ${dept}`);
+                items.forEach((a) =>
+                  lines.push(`  - [${a.completed ? '已完成' : '待辦'}] ${a.owner ? `${a.owner}：` : ''}${a.task}${a.due ? `（期限：${a.due}）` : ''}`)
+                );
+              });
+            }
             lines.push('');
           }
           if ((sum.openQuestions || []).length) {
-            lines.push('【待釐清問題與風險】');
+            lines.push(`【${L.questions}】`);
             sum.openQuestions.forEach((q) => lines.push(`- ${q}`));
             lines.push('');
           }
@@ -8644,18 +8740,22 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           body.push(wTable(metaRows));
 
           if (sum) {
+            const L = minutesLabels(sum);
+            const CN_NUM = ['一', '二', '三', '四', '五', '六', '七', '八'];
+            let secNo = 0;
+            const secTitle = (txt) => `${CN_NUM[secNo++] || secNo}、${txt}`;
             if ((sum.executiveSummary || []).length) {
-              body.push(wHeading('一、核心重點摘要'));
+              body.push(wHeading(secTitle(L.exec)));
               sum.executiveSummary.forEach((p) => body.push(wBullet(p)));
             }
             if (sum.markdownBody) {
-              body.push(wHeading('二、正式會議紀錄／信件正文'));
+              body.push(wHeading(secTitle(sum.templateId === 'followup-email' ? '信件草稿' : '正文')));
               sum.markdownBody.split(/\r?\n\r?\n/).forEach((blk) => {
                 if (blk.trim()) body.push(wPara(wRun(blk.trim(), { size: 21, color: '1F2937' }), { before: 40, after: 100 }));
               });
             }
             if ((sum.topicSections || []).length) {
-              body.push(wHeading('二、分議題討論重點'));
+              body.push(wHeading(secTitle(L.topics)));
               sum.topicSections.forEach((ts, idx) => {
                 body.push(
                   wPara(wRun(`${idx + 1}. ${ts.topic || '討論議題'}`, { bold: true, color: '0F172A', size: 23 }), {
@@ -8667,11 +8767,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               });
             }
             if ((sum.keyDecisions || []).length) {
-              body.push(wHeading('三、結論與決議事項'));
+              body.push(wHeading(secTitle(L.decisions)));
               sum.keyDecisions.forEach((d) => body.push(wBullet(d)));
             }
-            if ((sum.actionItems || []).length) {
-              body.push(wHeading('四、待辦事項（依部門歸類）'));
+            if ((sum.actionItems || []).length && sum.groupByDept === false) {
+              body.push(wHeading(secTitle(L.actions)));
+              sum.actionItems.forEach((a) => body.push(wBullet(`${a.owner ? `${a.owner}：` : ''}${a.task}${a.due ? `（期限：${a.due}）` : ''}`)));
+            } else if ((sum.actionItems || []).length) {
+              body.push(wHeading(secTitle(L.actions)));
               const headerRow = `<w:tr>${wCell('部門', { width: 1500, bold: true, fill: '1F4E79', color: 'FFFFFF' })}${wCell('負責人', { width: 1500, bold: true, fill: '1F4E79', color: 'FFFFFF' })}${wCell('待辦事項', { width: 4360, bold: true, fill: '1F4E79', color: 'FFFFFF' })}${wCell('期限', { width: 1100, bold: true, fill: '1F4E79', color: 'FFFFFF' })}${wCell('狀態', { width: 900, bold: true, fill: '1F4E79', color: 'FFFFFF' })}</w:tr>`;
               const actionRows = [];
               groupActionItemsByDepartment(sum.actionItems).forEach(([dept, items]) => {
@@ -8685,7 +8788,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               body.push(wTable(headerRow + actionRows.join('')));
             }
             if ((sum.openQuestions || []).length) {
-              body.push(wHeading('五、待釐清問題與風險'));
+              body.push(wHeading(secTitle(L.questions)));
               sum.openQuestions.forEach((q) => body.push(wBullet(q)));
             }
           }
@@ -9874,7 +9977,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
 
           const meta = sum.meta || buildMeetingMetaInfo(state.meeting);
-          const deptGroups = groupActionItemsByDepartment(sum.actionItems || []);
+          const L = minutesLabels(sum);
+          const flatActions = sum.groupByDept === false;
+          const deptGroups = flatActions
+            ? ((sum.actionItems || []).length ? [['', sum.actionItems]] : [])
+            : groupActionItemsByDepartment(sum.actionItems || []);
           const topics = Array.isArray(sum.topicSections) ? sum.topicSections : [];
 
           box.innerHTML = `
@@ -9891,7 +9998,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               (sum.executiveSummary || []).length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryExec'))}</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(L.exec)}</div>
                     <ul class="m-0 pl-4 space-y-1.5 text-xs sm:text-sm leading-relaxed">
                       ${sum.executiveSummary.map((p) => `<li>${escHtml(p)}</li>`).join('')}
                     </ul>
@@ -9909,7 +10016,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               topics.length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryTopicsHeading'))}</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">🗂 ${escHtml(L.topics)}</div>
                     ${topics
                       .map(
                         (ts, idx) => `
@@ -9927,7 +10034,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               (sum.keyDecisions || []).length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryDecisions'))}</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(L.decisions)}</div>
                     <ul class="m-0 pl-4 space-y-1.5 text-xs sm:text-sm leading-relaxed">
                       ${sum.keyDecisions.map((d) => `<li>${escHtml(d)}</li>`).join('')}
                     </ul>
@@ -9937,12 +10044,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               deptGroups.length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryActions'))}</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(L.actions)}</div>
                     ${deptGroups
                       .map(
                         ([dept, items]) => `
                       <div class="space-y-1.5">
-                        <div class="text-xs font-bold text-[var(--link)] flex items-center gap-1.5">
+                        <div class="text-xs font-bold text-[var(--link)] flex items-center gap-1.5 ${dept ? '' : 'hidden'}">
                           <span>▸</span>
                           <span>${escHtml(dept)}</span>
                           <span class="font-mono text-[var(--muted-foreground)]">(${items.length})</span>
@@ -9956,7 +10063,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                               <div class="flex-1 min-w-0">
                                 <div class="${a.completed ? 'line-through text-[var(--muted-foreground)]' : ''}">${escHtml(a.task)}</div>
                                 <div class="text-[var(--muted-foreground)] mt-1 flex flex-wrap gap-2">
-                                  <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">${escHtml(a.owner)}</span>
+                                  ${a.owner ? `<span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">${escHtml(a.owner)}</span>` : ''}
                                   ${a.due ? `<span>${escHtml(t('summaryDue', { due: a.due }))}</span>` : ''}
                                 </div>
                               </div>
@@ -9973,7 +10080,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ${
               (sum.openQuestions || []).length
                 ? `<div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(t('summaryRisks'))}</div>
+                    <div class="text-xs font-bold text-[var(--muted-foreground)]">${escHtml(L.questions)}</div>
                     <ul class="m-0 pl-4 space-y-1.5 text-xs leading-relaxed">
                       ${sum.openQuestions.map((q) => `<li>${escHtml(q)}</li>`).join('')}
                     </ul>
@@ -13793,7 +13900,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.5.3';
+        const APP_CLIENT_VERSION = '3.6.0';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
