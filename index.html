@@ -298,6 +298,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app .bm-toolbar > #processing-indicator { grid-column: 1 / -1; min-height: 32px; padding: 0 4px; white-space: nowrap; overflow: hidden; }
       html.bm-app:not(.bm-rec) .bm-toolbar > #processing-indicator.hidden { display: none !important; }
       html.bm-app.bm-rec .bm-toolbar > #processing-indicator { flex: 1 1 auto; min-width: 0; margin-left: 6px; }
+      /* App：介面文字與按鈕不可選取（輸入框、逐字稿卡片內容、AI摘要內容仍可選取複製） */
+      html.bm-app body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      html.bm-app :is(input, textarea, [contenteditable="true"], #transcript-list article p, #summary-container) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+      html.bm-app #summary-container :is(button, select) { -webkit-user-select: none; user-select: none; }
+      /* 按鈕按壓回饋：按下時微縮、變暗，放開時彈回 */
+      html.bm-app :is(button, [role="button"], select, .bm-nav-btn, .bm-sheet-item) { transition: scale .18s cubic-bezier(.3,1.6,.5,1), filter .18s ease, background-color .2s ease; }
+      html.bm-app :is(button, [role="button"], .bm-nav-btn, .bm-sheet-item):not(:disabled):active { scale: .95; filter: brightness(.88); transition: scale .06s ease-out, filter .06s ease-out; }
+      html.bm-app .bm-sheet-item:active { scale: .98; }
+      html.bm-app :is(#bm-record, .bm-pause-main, #bm-dock-stop):not(:disabled):active { scale: .9; }
       /* 錄音中不需要搜尋列 */
       html.bm-app.bm-rec #transcript-search-row { display: none !important; }
       html.bm-app.bm-rec #transcript-search-row + div { border-top: 0 !important; padding-top: 0 !important; }
@@ -14257,7 +14266,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.8.1';
+        const APP_CLIENT_VERSION = '3.8.2';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
