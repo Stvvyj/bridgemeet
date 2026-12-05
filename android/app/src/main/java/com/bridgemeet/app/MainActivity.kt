@@ -15,6 +15,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -42,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingWebPermissionRequest: PermissionRequest? = null
     private var pendingFileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var batteryPromptShownThisSession: Boolean = false
+    private var webViewDestroyed: Boolean = false
 
     private val audioPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -134,6 +136,10 @@ class MainActivity : AppCompatActivity() {
 
         webView.addJavascriptInterface(BridgeJsInterface(this, otaManager), "AndroidBridge")
 
+        // Keep the page's renderer process at "important" priority even while another app (IG, FB…)
+        // is in front, so Android does not reclaim it first under memory pressure mid-meeting.
+        webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
+
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
                 view: WebView?,
@@ -156,6 +162,21 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 return null
+            }
+
+            // If Android still kills the renderer, do not let the whole app crash: rebuild the page.
+            // The transcript checkpoint and the IndexedDB audio backup are restored on reload.
+            override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                if (isRecordingActive) onRecordingStateChanged(false, "")
+                try {
+                    rootContainer.removeView(webView)
+                    webView.destroy()
+                } catch (_: Throwable) {
+                }
+                webViewDestroyed = true
+                Toast.makeText(this@MainActivity, "系統回收了頁面記憶體，正在重新載入並還原會議…", Toast.LENGTH_LONG).show()
+                recreate()
+                return true
             }
 
             override fun shouldOverrideUrlLoading(
@@ -336,7 +357,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         // CRITICAL: Never pause WebView timers or audio pipelines while recording so screen-off recording never drops!
-        if (isRecordingActive) {
+        if (isRecordingActive && !webViewDestroyed) {
             webView.onResume()
             webView.resumeTimers()
         }
@@ -344,13 +365,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (isRecordingActive) {
+        if (isRecordingActive && !webViewDestroyed) {
             webView.resumeTimers()
         }
     }
 
     override fun onResume() {
         super.onResume()
+        if (webViewDestroyed) return
         webView.onResume()
         webView.resumeTimers()
     }
@@ -365,7 +387,7 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Throwable) {
             }
         }
-        webView.destroy()
+        if (!webViewDestroyed) webView.destroy()
         super.onDestroy()
     }
 }
