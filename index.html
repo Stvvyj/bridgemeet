@@ -266,15 +266,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app.bm-rec .bm-toolbar { display: flex !important; justify-content: flex-start; }
       html.bm-app.bm-rec .bm-toolbar > #btn-quick-trans-mode { width: auto !important; min-height: 32px !important; padding: 0 14px !important; font-size: 13px !important; border-radius: 999px !important; }
       /* iPhone 式浮動通知：上方滑入、約 7 秒後自動收起，點一下或往上滑可關閉 */
-      html.bm-app #notice-banner { position: fixed !important; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 80; margin: 0 !important;
+      html.bm-app #notice-banner { position: fixed !important; left: 10px; right: 10px; top: calc(var(--bm-topbar-h, 64px) + 8px); z-index: 29; margin: 0 !important;
         padding: 12px 14px !important; border-radius: 18px; border: 1px solid var(--border) !important; font-size: 14px !important; line-height: 1.45;
-        background: color-mix(in srgb, var(--card) 86%, transparent) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+        background: color-mix(in srgb, var(--card) 20%, transparent) !important; -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+        color: var(--foreground) !important; text-shadow: 0 1px 2px color-mix(in srgb, var(--background) 70%, transparent);
         box-shadow: 0 12px 32px rgba(0,0,0,.35); max-height: 40vh; overflow: auto; animation: bmToastIn .38s cubic-bezier(.2,.9,.3,1.15);
         transition: transform .3s ease, opacity .3s ease; touch-action: pan-x; cursor: pointer; }
-      html.bm-app #notice-banner.bm-toast-err { border-color: color-mix(in srgb, var(--error) 70%, var(--border)) !important; background: color-mix(in srgb, var(--error) 16%, color-mix(in srgb, var(--card) 90%, transparent)) !important; }
-      html.bm-app #notice-banner.bm-toast-out { transform: translateY(calc(-100% - 24px)); opacity: 0; }
+      html.bm-app #notice-banner.bm-toast-err { border-color: color-mix(in srgb, var(--error) 70%, var(--border)) !important; background: color-mix(in srgb, color-mix(in srgb, var(--error) 45%, var(--card)) 20%, transparent) !important; }
+      html.bm-app #notice-banner.bm-toast-out { transform: translateY(-14px); opacity: 0; }
       html.bm-app #notice-banner > div { max-width: none !important; }
-      @keyframes bmToastIn { from { transform: translateY(calc(-100% - 24px)); opacity: 0; } to { transform: none; opacity: 1; } }
+      @keyframes bmToastIn { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
       .bm-fs-row { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 12px; color: var(--foreground); font-size: 16px; font-weight: 600; }
       .bm-fs-row svg { width: 24px; height: 24px; flex: none; }
       .bm-fs-seg { margin-left: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: var(--secondary); }
@@ -4164,7 +4165,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (!speakerTracker || !state.cfg.geminiApiKey.trim()) return;
           if (Date.now() < geminiCooldownUntil) return;
           const now = Date.now();
-          if (now - lastLiveDiarizeAt < 12000) return;
+          // 與即時翻譯共用每分鐘額度：放慢到 30 秒一次，翻譯還在跑時先讓路
+          if (now - lastLiveDiarizeAt < 30000 || state.pendingJobs > 0) return;
 
           // Collect remote/mic segments within the rolling 58s audio window
           const cutoff = now - 58000;
@@ -4925,6 +4927,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         // ---------- Direct Browser AI Calls (Gemini with 503 Failover & Zero-Loss Retry Metadata) ----------
         let geminiCooldownUntil = 0;
+        const geminiModelCooldown = new Map(); // model -> 被限流（429）到何時，換其他模型繼續用
 
         function isTransientGeminiError(status, msg) {
           const m = String(msg || '').toLowerCase();
@@ -4947,7 +4950,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           );
         }
 
-        async function callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, useGoogleSearch = false, key, mdl }) {
+        async function callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, useGoogleSearch = false, key, mdl, timeoutMs = 0 }) {
           // NOTE: Gemini API prohibits combining tools:[{google_search:{}}] with responseMimeType:'application/json'
           const genCfg = {
             ...(jsonMode && !useGoogleSearch ? { responseMimeType: 'application/json' } : {}),
@@ -4970,6 +4973,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`;
           let res;
+          const ctrl = timeoutMs > 0 && typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const abortTimer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
           try {
             res = await fetch(url, {
               method: 'POST',
@@ -4978,17 +4983,22 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 'x-goog-api-key': key,
               },
               body: JSON.stringify(payload),
+              ...(ctrl ? { signal: ctrl.signal } : {}),
             });
           } catch (netErr) {
-            const e = new Error('網路暫時不穩，等待自動重試...');
+            clearTimeout(abortTimer);
+            const timedOut = ctrl?.signal?.aborted;
+            const e = new Error(timedOut ? '翻譯請求逾時，已自動重送...' : '網路暫時不穩，等待自動重試...');
             e.status = 0;
             e.transient = true;
+            e.timedOut = Boolean(timedOut);
             e.cause = netErr;
             throw e;
           }
 
           let data = {};
           try { data = await res.json(); } catch {}
+          clearTimeout(abortTimer);
           if (!res.ok) {
             const errMsg = data?.error?.message || `Gemini API 錯誤 (${res.status})`;
             const e = new Error(errMsg);
@@ -4997,7 +5007,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (res.status === 429 || errMsg.toLowerCase().includes('quota')) {
               const retryM = errMsg.match(/retry in\s+([\d.]+)s/i);
               const waitSec = retryM ? Math.ceil(Number(retryM[1])) : 25;
-              geminiCooldownUntil = Math.max(geminiCooldownUntil, Date.now() + waitSec * 1000);
+              // 只把「這個模型」冷卻；callGeminiApi 會先換其他模型，全部都被限流才整體冷卻
+              geminiModelCooldown.set(mdl, Date.now() + waitSec * 1000);
+              e.cooldownUntil = Date.now() + waitSec * 1000;
               e.message = `已達每分鐘額度上限（${mdl}），系統將自動冷卻 ${waitSec} 秒後繼續，語音片段已排隊不會遺漏。`;
               e.isRateLimit = true;
             }
@@ -5013,37 +5025,40 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return text;
         }
 
-        async function callGeminiApi({ systemPrompt, userParts, jsonMode = true, fastThinking = false, useGoogleSearch = false, apiKey, model, allowFailover = true }) {
+        async function callGeminiApi({ systemPrompt, userParts, jsonMode = true, fastThinking = false, useGoogleSearch = false, apiKey, model, allowFailover = true, timeoutMs = 0 }) {
           const key = String(apiKey ?? state.cfg.geminiApiKey).replace(/\s+/g, '');
           const primaryMdl = model || state.cfg.geminiModel || 'gemini-3.5-flash-lite';
           if (!key) throw new Error('請先於設定填入 Gemini API Key。');
 
-          try {
-            return await callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, useGoogleSearch, key, mdl: primaryMdl });
-          } catch (firstErr) {
-            // If primary model hits 503 / high demand / 5xx overload, immediately try a sibling Flash model before giving up!
-            const isOverload =
-              firstErr?.status === 503 ||
-              firstErr?.status === 500 ||
-              firstErr?.status === 502 ||
-              firstErr?.status === 504 ||
-              /high demand|overloaded|unavailable/i.test(String(firstErr?.message || ''));
-            if (allowFailover && isOverload) {
-              const fallbacks = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash']
-                .filter((m) => m !== primaryMdl);
-              for (const fb of fallbacks) {
-                try {
-                  return await callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, useGoogleSearch, key, mdl: fb });
-                } catch {
-                  // Continue to next fallback or let caller re-queue cleanly
-                }
-              }
+          const order = allowFailover
+            ? [primaryMdl, ...['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'].filter((m) => m !== primaryMdl)]
+            : [primaryMdl];
+          const now = Date.now();
+          // 先用沒被限流的模型；全部都在冷卻中就照原順序試
+          let candidates = order.filter((m) => (geminiModelCooldown.get(m) || 0) <= now);
+          if (!candidates.length) candidates = order.slice(0, 1);
+          let firstErr = null;
+          let allRateLimited = true;
+          for (const mdl of candidates) {
+            try {
+              return await callGeminiSingleModel({ systemPrompt, userParts, jsonMode, fastThinking, useGoogleSearch, key, mdl, timeoutMs });
+            } catch (err) {
+              if (!firstErr) firstErr = err;
+              const isOverload =
+                err?.isRateLimit || err?.timedOut ||
+                [500, 502, 503, 504].includes(err?.status) ||
+                /high demand|overloaded|unavailable/i.test(String(err?.message || ''));
+              if (!err?.isRateLimit) allRateLimited = false;
+              if (!isOverload) break; // 金鑰錯誤、內容錯誤等：換模型也沒用
             }
-            if (firstErr?.transient && !firstErr?.isRateLimit) {
-              geminiCooldownUntil = Math.max(geminiCooldownUntil, Date.now() + 3500);
-            }
-            throw firstErr;
           }
+          if (allRateLimited && firstErr?.isRateLimit) {
+            const soonest = Math.min(...order.map((m) => geminiModelCooldown.get(m) || 0).filter((t) => t > Date.now()), Date.now() + 25000);
+            geminiCooldownUntil = Math.max(geminiCooldownUntil, soonest);
+          } else if (firstErr?.transient && !firstErr?.isRateLimit) {
+            geminiCooldownUntil = Math.max(geminiCooldownUntil, Date.now() + 2500);
+          }
+          throw firstErr;
         }
 
         function blobToBase64(blob) {
@@ -5130,6 +5145,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             userParts: [{ text: `請翻譯以下發言：\n${text}` }],
             jsonMode: true,
             fastThinking: true,
+            timeoutMs: 15000,
           });
           return parseJsonSafe(raw).translation || '';
         }
@@ -6168,7 +6184,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let pendingSegIds = [];
           const transRetryCounts = new Map();
           let lastTransAt = 0;
-          let transInFlight = false;
+          let transInFlight = 0;
           let pendingSince = 0;
           let transTimerDue = 0;
 
@@ -6216,7 +6232,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const clean = String(combined || '').trim();
             if (!clean || clean.length < 22) return;
             if (shouldSkipTranslation(clean)) return;
-            if (Date.now() < geminiCooldownUntil || previewInFlight || transInFlight) return;
+            if (Date.now() < geminiCooldownUntil || previewInFlight || transInFlight || pendingSegIds.length) return;
             if (clean === lastPreviewSrc) return;
             const wait = Math.max(1200, lastPreviewAt + 3500 - Date.now());
             previewTimer = setTimeout(async () => {
@@ -6268,7 +6284,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           // Fast 900ms batch pacing (with automatic 429 cooldown backoff) for near-instant simultaneous translation
           const scheduleTranslationFlush = () => {
-            if (!pendingSegIds.length || transInFlight) return;
+            if (!pendingSegIds.length || transInFlight >= TRANS_MAX_INFLIGHT) return;
             const now = Date.now();
             if (!pendingSince) pendingSince = now;
             const delay = translationFlushDelay(pendingSegIds.length, pendingSince, lastTransAt, !running || paused);
@@ -6279,10 +6295,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             transTimerDue = now + delay;
             transBatchTimer = setTimeout(async () => {
               transBatchTimer = null;
-              if (!pendingSegIds.length || transInFlight) return;
-              const batchIds = pendingSegIds.splice(0, 6);
+              if (!pendingSegIds.length || transInFlight >= TRANS_MAX_INFLIGHT) return;
+              const batchIds = pendingSegIds.splice(0, TRANS_MAX_BATCH);
               pendingSince = pendingSegIds.length ? 1 : 0;
-              transInFlight = true;
+              transInFlight += 1;
               const targets = batchIds
                 .map((id) => state.meeting.segments.find((s) => s.id === id))
                 .filter(Boolean);
@@ -6325,7 +6341,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   true
                 );
               } finally {
-                transInFlight = false;
+                transInFlight = Math.max(0, transInFlight - 1);
                 if (pendingSegIds.length && !pendingSince) pendingSince = 1;
                 state.pendingJobs = Math.max(0, state.pendingJobs - 1);
                 updateProcessingUI();
@@ -7014,6 +7030,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         const TRANS_GROUP_LINES = 3;
         const TRANS_GROUP_MAX_WAIT_MS = 4000;
         const TRANS_MIN_GAP_MS = 2500;
+        const TRANS_MAX_INFLIGHT = 2; // 同時最多兩個翻譯請求：一個卡住時另一個還能繼續
+        const TRANS_MAX_BATCH = 8;
         function translationFlushDelay(pendingCount, pendingSince, lastTransAt, urgent = false) {
           const now = Date.now();
           const cooldownWait = Math.max(0, geminiCooldownUntil - now);
@@ -7038,10 +7056,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               userParts: [{ text: joined }],
               jsonMode: true,
               fastThinking: true,
+              timeoutMs: 20000,
             });
             let arr = null;
             try { arr = parseJsonSafe(raw)?.translations; } catch {}
             if (Array.isArray(arr) && arr.length === targets.length) outs = arr.map((x) => String(x || '').trim());
+            else if (targets.length > 2) {
+              // 對不上時拆成兩半各送一次，不要一句一句打（一句一請求會把額度用光而塞車）
+              const mid = Math.ceil(targets.length / 2);
+              const r1 = await translateSegmentBatch(targets.slice(0, mid));
+              const r2 = await translateSegmentBatch(targets.slice(mid));
+              return [...r1, ...r2];
+            }
           }
           if (!outs) {
             // Single line, or the batch answer did not line up 1:1 -> translate each line on its own
@@ -7071,13 +7097,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const transRetryCounts = new Map();
           let transBatchTimer = null;
           let lastTransAt = 0;
-          let transInFlight = false;
+          let transInFlight = 0;
           let pendingSince = 0;
           let transTimerDue = 0;
           let forceNext = false;
 
           const schedule = () => {
-            if (!pendingSegIds.length || transInFlight) return;
+            if (!pendingSegIds.length || transInFlight >= TRANS_MAX_INFLIGHT) return;
             if (!String(state.cfg.geminiApiKey || '').trim()) {
               pendingSegIds = [];
               transRetryCounts.clear();
@@ -7093,10 +7119,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             transTimerDue = now + delay;
             transBatchTimer = setTimeout(async () => {
               transBatchTimer = null;
-              if (!pendingSegIds.length || transInFlight || !String(state.cfg.geminiApiKey || '').trim()) return;
-              const batchIds = pendingSegIds.splice(0, 6);
+              if (!pendingSegIds.length || transInFlight >= TRANS_MAX_INFLIGHT || !String(state.cfg.geminiApiKey || '').trim()) return;
+              const batchIds = pendingSegIds.splice(0, TRANS_MAX_BATCH);
               pendingSince = pendingSegIds.length ? 1 : 0;
-              transInFlight = true;
+              transInFlight += 1;
               const targets = batchIds
                 .map((id) => state.meeting.segments.find((s) => s.id === id))
                 .filter(Boolean);
@@ -7138,7 +7164,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   true
                 );
               } finally {
-                transInFlight = false;
+                transInFlight = Math.max(0, transInFlight - 1);
                 if (pendingSegIds.length && !pendingSince) pendingSince = 1;
                 state.pendingJobs = Math.max(0, state.pendingJobs - 1);
                 updateProcessingUI();
@@ -9702,43 +9728,37 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         async function batchTranslateSegmentsWithGemini(segments, startPct = 74, endPct = 98) {
           const geminiKey = String(state.cfg.geminiApiKey || '').replace(/\s+/g, '');
           if (!geminiKey || !segments.length) return;
-          const needTrans = segments.filter((s) => !shouldSkipTranslation(s.original));
+          // 只補翻還沒有譯文的句子（Gemini 精轉有時會漏掉譯文）
+          const needTrans = segments.filter((s) => !String(s.translation || '').trim() && !shouldSkipTranslation(s.original));
           if (!needTrans.length) return;
 
-          const batchSize = 12;
+          const batchSize = 10;
           const totalBatches = Math.ceil(needTrans.length / batchSize);
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
           for (let b = 0; b < totalBatches; b++) {
             if (uploadAborted) throw new Error('USER_ABORTED');
-            const chunk = needTrans.slice(b * batchSize, (b + 1) * batchSize);
+            let chunk = needTrans.slice(b * batchSize, (b + 1) * batchSize);
             const pct = Math.round(startPct + ((b + 1) / totalBatches) * (endPct - startPct));
             setLongProgress(
               true,
               isEn()
-                ? `Step 3/3: Translating formal transcript (${b + 1}/${totalBatches})...`
-                : `步驟 3/3：正在將正式逐字稿翻譯為台灣繁體中文（第 ${b + 1}/${totalBatches} 批）...`,
+                ? `Translating formal transcript (${b + 1}/${totalBatches})...`
+                : `正在翻譯精轉後的逐字稿（第 ${b + 1}/${totalBatches} 批）...`,
               pct
             );
-            try {
-              const joined = chunk.map((s, idx) => `${idx + 1}. ${s.original}`).join('\n');
-              const raw = await callGeminiApi({
-                systemPrompt: [
-                  '你是跨國商務與專業會議口譯員。請逐條將以下編號發言直接翻譯為「台灣繁體中文」（嚴禁簡體字），嚴格回傳純 JSON：{"translations":["第1條繁中譯文","第2條繁中譯文",...]}，陣列長度必須與輸入條數完全一致。',
-                  directionRule(),
-                  glossaryPromptBlock(),
-                ].filter(Boolean).join('\n\n'),
-                userParts: [{ text: joined }],
-                jsonMode: true,
-                fastThinking: true,
-              });
-              const parsed = parseJsonSafe(raw);
-              const arr = Array.isArray(parsed?.translations) ? parsed.translations : [];
-              chunk.forEach((seg, idx) => {
-                const out = String(arr[idx] || '').trim();
-                if (out) seg.translation = out;
-              });
-            } catch {
-              // Keep verbatim original even if one translation batch fails
+            // 失敗（限流、逾時、回傳對不上）最多重試 4 次，等冷卻結束再送
+            for (let attempt = 0; attempt < 4 && chunk.length; attempt++) {
+              if (uploadAborted) throw new Error('USER_ABORTED');
+              const wait = Math.max(0, geminiCooldownUntil - Date.now());
+              if (wait) await sleep(Math.min(wait, 30000));
+              try {
+                const retryIds = await translateSegmentBatch(chunk);
+                chunk = chunk.filter((sg) => retryIds.includes(sg.id));
+              } catch {
+                await sleep(2500 * (attempt + 1));
+              }
             }
+            chunk.forEach((sg) => { if (sg.translation === '翻譯中...') sg.translation = ''; });
           }
         }
 
@@ -9747,7 +9767,24 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         function normalizeRetranscribedTimes(segs, durationSec) {
           if (!Array.isArray(segs) || !segs.length) return segs;
           const durMs = durationSec > 0 ? durationSec * 1000 : 0;
-          const ok = (v) => Number.isFinite(v) && v >= 0 && (!durMs || v <= durMs + 5000);
+          const inRange = (v) => Number.isFinite(v) && v >= 0 && (!durMs || v <= durMs + 5000);
+          // 模型的時間有時會往回跳：只留下「最長的嚴格遞增序列」當錨點，其餘句子依前後錨點內插（避免一長串同一個時間）
+          {
+            const idx = segs.map((sg, i) => i).filter((i) => inRange(segs[i].timestampMs));
+            const tails = []; const prev = new Array(segs.length).fill(-1); const tailIdx = [];
+            for (const i of idx) {
+              const v = segs[i].timestampMs;
+              let lo = 0, hi = tails.length;
+              while (lo < hi) { const m = (lo + hi) >> 1; if (tails[m] < v) lo = m + 1; else hi = m; }
+              prev[i] = lo > 0 ? tailIdx[lo - 1] : -1;
+              tails[lo] = v; tailIdx[lo] = i;
+            }
+            const keep = new Set();
+            let k = tailIdx.length ? tailIdx[tailIdx.length - 1] : -1;
+            while (k >= 0) { keep.add(k); k = prev[k]; }
+            segs.forEach((sg, i) => { if (inRange(sg.timestampMs) && !keep.has(i)) sg.timestampMs = NaN; });
+          }
+          const ok = inRange;
           const valid = segs.filter((sg) => ok(sg.timestampMs));
           const distinct = new Set(valid.map((sg) => sg.timestampMs)).size;
           const usable = valid.length >= Math.ceil(segs.length * 0.5) && (segs.length < 3 || distinct >= Math.min(3, Math.ceil(segs.length * 0.3)));
@@ -9934,6 +9971,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             } else {
               result = await retranscribeFullAudioWithGeminiFallback(audioBlob, geminiKey);
             }
+            // Gemini 精轉有時沒附譯文：一律補翻缺少的句子
+            if (result?.segments?.length && geminiKey) {
+              await batchTranslateSegmentsWithGemini(result.segments, 80, 99);
+            }
 
             if (!result || !result.segments.length) {
               showNotice(isEn() ? 'No clear speech detected in the recording.' : '整場音檔中未偵測到清晰語音，已保留您原本的逐字稿。', true);
@@ -10059,6 +10100,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             })
             .join('');
           // 捲動錨定：記住畫面上第一張看得到的卡片位置，重畫後把它放回原處，新卡片就不會把正在看的內容擠走
+          // 滑順動畫（FLIP）：記住重畫前每張卡片在頁面上的位置
+          const flipBefore = new Map();
+          const flipOn = !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+          if (flipOn) {
+            const vh = window.innerHeight;
+            list.querySelectorAll('article[data-seg-id]').forEach((a) => {
+              const r = a.getBoundingClientRect();
+              if (r.bottom > -vh && r.top < vh * 2) flipBefore.set(a.dataset.segId, r.top + window.scrollY);
+            });
+          }
           let scrollAnchor = null;
           if (userScrolledAway) {
             for (const a of list.querySelectorAll('article[data-seg-id]')) {
@@ -10073,6 +10124,22 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const delta = el.getBoundingClientRect().top - scrollAnchor.top;
               if (Math.abs(delta) > 0.5) window.scrollTo({ top: window.scrollY + delta, behavior: 'instant' });
             }
+          }
+          if (flipOn && flipBefore.size) {
+            const vh = window.innerHeight;
+            const ease = 'cubic-bezier(.22,.8,.24,1)';
+            list.querySelectorAll('article[data-seg-id]').forEach((a) => {
+              const r = a.getBoundingClientRect();
+              if (r.bottom < -80 || r.top > vh + 80) return;
+              const prev = flipBefore.get(a.dataset.segId);
+              if (prev === undefined) {
+                // 新卡片：淡入並從上方輕輕滑入
+                a.animate([{ opacity: 0, transform: 'translateY(-12px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: ease });
+              } else {
+                const d = prev - (r.top + window.scrollY);
+                if (Math.abs(d) > 1) a.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 380, easing: ease });
+              }
+            });
           }
 
           list.querySelectorAll('[data-edit-speaker]').forEach((btn) => {
@@ -14084,7 +14151,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.7';
+        const APP_CLIENT_VERSION = '3.7.8';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
