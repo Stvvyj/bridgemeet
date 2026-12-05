@@ -194,15 +194,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app .bm-toolbar > #btn-quick-download-transcript::after { content: '下載逐字稿'; font-size: 12.5px; }
       html.bm-rec #btn-flip-order, html.bm-rec #btn-sort-order, html.bm-rec #btn-quick-download-transcript, html.bm-rec #btn-retranscribe-final { display: none !important; }
       html.bm-app #transcript-list article { border-radius: 16px; padding: 16px; }
-      html.bm-app #transcript-list article p { font-size: 15px !important; line-height: 1.55 !important; }
-      html.bm-app #transcript-list article p.font-medium { font-size: 19px !important; font-weight: 700 !important; line-height: 1.5 !important; }
+      html.bm-app #transcript-list article p { font-size: var(--bm-src-fs, 15px) !important; line-height: 1.55 !important; }
+      html.bm-app #transcript-list article p.font-medium { font-size: var(--bm-tr-fs, 17px) !important; font-weight: 700 !important; line-height: 1.5 !important; }
       html.bm-app #transcript-list [data-edit-speaker] { min-height: 32px; padding: 0 12px !important; font-size: 13px !important; }
       html.bm-app #btn-composer-mode, html.bm-app #manual-role-btn, html.bm-app #btn-manual-submit, html.bm-app #btn-rescue-append { min-height: 48px; padding: 0 14px !important; font-size: 15px !important; border-radius: 12px !important; }
       html.bm-app #manual-input { min-height: 48px; font-size: 16px !important; border-radius: 12px !important; }
       .bm-dock-btn span { font-size: 11px; white-space: nowrap; }
       #bm-nav svg, #bm-dock .bm-dock-btn:not(.bm-stop) svg { width: 18px; height: 18px; }
-      html.bm-app #interim-text { font-size: 15px !important; }
-      html.bm-app #interim-trans { font-size: 19px !important; font-weight: 700; }
+      html.bm-app #interim-text { font-size: var(--bm-src-fs, 15px) !important; }
+      html.bm-app #interim-trans { font-size: var(--bm-tr-fs, 17px) !important; font-weight: 700; }
 
       /* Side panes (app sizes) */
       html.bm-app #pane-sidebar button:not(.bm-fab) { min-height: 44px; font-size: 14px !important; }
@@ -257,6 +257,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       #bm-sheet .bm-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 4px auto 12px; }
       .bm-sheet-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0 12px; border-radius: 14px; background: transparent; border: 0; color: var(--foreground); font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
       .bm-sheet-item:active { background: var(--secondary); }
+      .bm-fs-row { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 12px; color: var(--foreground); font-size: 16px; font-weight: 600; }
+      .bm-fs-row svg { width: 24px; height: 24px; flex: none; }
+      .bm-fs-seg { margin-left: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: var(--secondary); }
+      .bm-fs-seg button { min-width: 44px; min-height: 36px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; color: var(--muted-foreground); font-size: 14px; font-weight: 600; cursor: pointer; }
+      .bm-fs-seg button.on { background: var(--primary); color: var(--primary-foreground); }
       .bm-sheet-item .bm-sub { margin-left: auto; color: var(--muted-foreground); font-weight: 500; font-size: 14px; }
     </style>
   </head>
@@ -13957,7 +13962,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.2';
+        const APP_CLIENT_VERSION = '3.7.3';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14171,6 +14176,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 exportWord: '匯出 Word', share: '分享', newMeeting: '新會議',
                 glossary: '術語表', exportAll: '匯出與錄音檔', uiLang: '介面語言', guide: '使用教學',
                 resume: '繼續錄音', resumeSub: '(同一場會議)',
+                trSize: '翻譯字級', fsXL: '特大', fsL: '大', fsM: '中', fsS: '小',
                 titleSmall: '本場會議 · 點標題可修改 ✎', titlePending: 'AI 命名中…', renameTitle: '修改會議名稱',
                 renameHint: '留空則由 AI 依會議內容自動命名', cancel: '取消', save: '儲存',
               },
@@ -14184,6 +14190,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 exportWord: 'Export Word', share: 'Share', newMeeting: 'New meeting',
                 glossary: 'Glossary', exportAll: 'Export & audio', uiLang: 'Language', guide: 'Guide',
                 resume: 'Continue recording', resumeSub: '(same meeting)',
+                trSize: 'Text size', fsXL: 'XL', fsL: 'L', fsM: 'M', fsS: 'S',
                 titleSmall: 'This meeting · tap title to rename ✎', titlePending: 'AI is naming…', renameTitle: 'Rename meeting',
                 renameHint: 'Leave empty to let AI name it from the conversation', cancel: 'Cancel', save: 'Save',
               },
@@ -14329,9 +14336,28 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ];
             const sheet = el('div', { id: 'bm-sheet' }, `<div class="bm-scrim"></div><div class="bm-panel"><div class="bm-grip"></div>${
               sheetItems.map(([k, ic, lbl]) => `<button type="button" class="bm-sheet-item" data-bm-act="${k}">${ic}<span data-bm="${lbl}"></span>${k === 'lang' ? '<span class="bm-sub" id="bm-uilang-sub"></span>' : ''}</button>`).join('')
-            }<div class="bm-credit" style="padding-top:12px">LingoSpan - 內測版 v${APP_CLIENT_VERSION} · Created by <b>FC Kuo</b></div></div>`);
+            }<div class="bm-fs-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h10v2M9 5v14M7 19h4M14 12v-1h6v1M17 11v8M15.5 19h3"/></svg><span data-bm="trSize"></span><div class="bm-fs-seg" id="bm-fs-seg">${
+              ['xl', 'l', 'm', 's'].map((k) => `<button type="button" data-fs="${k}" data-bm="fs${k.toUpperCase()}"></button>`).join('')
+            }</div></div><div class="bm-credit" style="padding-top:12px">LingoSpan - 內測版 v${APP_CLIENT_VERSION} · Created by <b>FC Kuo</b></div></div>`);
             document.body.appendChild(sheet);
             const closeSheet = () => sheet.classList.remove('open');
+            // 翻譯字級：特大／大／中／小（立即生效、記在本機）
+            const FS_KEY = 'lingospan.trFontSize.v1';
+            const FS = { xl: [17, 22], l: [16, 19], m: [15, 17], s: [14, 15] };
+            const applyFs = (k) => {
+              if (!FS[k]) k = 'm';
+              root.style.setProperty('--bm-src-fs', FS[k][0] + 'px');
+              root.style.setProperty('--bm-tr-fs', FS[k][1] + 'px');
+              sheet.querySelectorAll('[data-fs]').forEach((b) => b.classList.toggle('on', b.dataset.fs === k));
+            };
+            let curFs = 'm';
+            try { curFs = localStorage.getItem(FS_KEY) || 'm'; } catch (_) {}
+            applyFs(curFs);
+            sheet.querySelectorAll('[data-fs]').forEach((b) => b.addEventListener('click', (e) => {
+              e.stopPropagation();
+              applyFs(b.dataset.fs);
+              try { localStorage.setItem(FS_KEY, b.dataset.fs); } catch (_) {}
+            }));
 
             // Rename dialog (title is AI-generated; the user can change it any time)
             const renameDlg = el('div', { id: 'bm-rename', role: 'dialog', 'aria-modal': 'true' }, `<div class="bm-panel">
