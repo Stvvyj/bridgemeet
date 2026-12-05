@@ -266,6 +266,34 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app.bm-rec #interim-text { line-height: 1.55 !important; height: calc(var(--bm-src-fs, 15px) * 1.55 * 2); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
       html.bm-app.bm-rec #interim-trans { display: flex !important; line-height: 1.5 !important; height: calc(var(--bm-tr-fs, 17px) * 1.5 * 2); flex-direction: column; justify-content: flex-end; overflow: hidden; }
       html.bm-app.bm-rec #interim-trans.hidden { visibility: hidden; }
+      html.bm-app, html.bm-app body { overflow-anchor: none; }
+      /* ===== App：所有彈出視窗、選單、通知都滑順進出（不再瞬間出現／消失） ===== */
+      html.bm-app :is(#settings-modal, #speaker-modal, #confirm-new-meeting-modal, #new-meeting-modal, #delete-history-modal, #catchup-modal, #guide-modal, #lang-picker-modal) { display: flex !important; opacity: 1; visibility: visible; transition: opacity .28s ease, visibility 0s linear 0s; }
+      html.bm-app :is(#settings-modal, #speaker-modal, #confirm-new-meeting-modal, #new-meeting-modal, #delete-history-modal, #catchup-modal, #guide-modal, #lang-picker-modal).hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .26s ease, visibility 0s linear .26s; }
+      html.bm-app :is(#settings-modal, #speaker-modal, #confirm-new-meeting-modal, #new-meeting-modal, #delete-history-modal, #catchup-modal, #guide-modal, #lang-picker-modal) > * { transform: none; opacity: 1; transition: transform .34s cubic-bezier(.2,.85,.25,1.05), opacity .28s ease; }
+      html.bm-app :is(#settings-modal, #speaker-modal, #confirm-new-meeting-modal, #new-meeting-modal, #delete-history-modal, #catchup-modal, #guide-modal, #lang-picker-modal).hidden > * { transform: translateY(28px) scale(.97); opacity: 0; }
+      html.bm-app #presentation-overlay { display: flex !important; opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s linear 0s; }
+      html.bm-app #presentation-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility 0s linear .28s; }
+      html.bm-app #bm-rename { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .26s ease, visibility 0s linear .26s; }
+      html.bm-app #bm-rename.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .28s ease, visibility 0s linear 0s; }
+      html.bm-app #bm-rename .bm-panel { transform: translateY(28px) scale(.97); transition: transform .34s cubic-bezier(.2,.85,.25,1.05); }
+      html.bm-app #bm-rename.open .bm-panel { transform: none; }
+      html.bm-app #bm-sheet { display: block !important; visibility: hidden; pointer-events: none; transition: visibility 0s linear .32s; }
+      html.bm-app #bm-sheet.open { visibility: visible; pointer-events: auto; transition: visibility 0s linear 0s; }
+      html.bm-app #bm-sheet .bm-scrim { opacity: 0; transition: opacity .3s ease; }
+      html.bm-app #bm-sheet.open .bm-scrim { opacity: 1; }
+      html.bm-app #bm-sheet .bm-panel { transform: translateY(105%); transition: transform .34s cubic-bezier(.2,.85,.25,1); }
+      html.bm-app #bm-sheet.open .bm-panel { transform: none; }
+      /* 浮動按鈕：淡入淡出 */
+      html.bm-app #btn-scroll-latest { display: block !important; opacity: 1; visibility: visible; transition: opacity .25s ease, transform .3s ease, visibility 0s linear 0s; }
+      html.bm-app #btn-scroll-latest.hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(50%) translateY(12px); transition: opacity .25s ease, transform .3s ease, visibility 0s linear .25s; }
+      /* 處理中提示：保留位置、只淡入淡出，不讓下面的內容跳動 */
+      html.bm-app #processing-indicator { display: flex !important; opacity: 1; transition: opacity .3s ease; min-height: 18px; }
+      html.bm-app #processing-indicator.hidden { opacity: 0; }
+      /* 版面中的區塊：出現時從下方淡入 */
+      @keyframes bmAppear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      html.bm-app :is(#rescue-card, #bm-resume-row, #long-audio-progress, #bm-composer, .bm-toolbar) { animation: bmAppear .38s cubic-bezier(.2,.8,.25,1); }
+      @media (prefers-reduced-motion: reduce) { html.bm-app * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
       /* 錄音中不需要搜尋列 */
       html.bm-app.bm-rec #transcript-search-row { display: none !important; }
       html.bm-app.bm-rec #transcript-search-row + div { border-top: 0 !important; padding-top: 0 !important; }
@@ -10132,14 +10160,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const vh = window.innerHeight;
             list.querySelectorAll('article[data-seg-id]').forEach((a) => {
               const r = a.getBoundingClientRect();
-              if (r.bottom > -vh && r.top < vh * 2) flipBefore.set(a.dataset.segId, r.top + window.scrollY);
+              if (r.bottom > -vh && r.top < vh * 2) flipBefore.set(a.dataset.segId, r.top);
             });
           }
           let scrollAnchor = null;
           if (userScrolledAway) {
             for (const a of list.querySelectorAll('article[data-seg-id]')) {
               const r = a.getBoundingClientRect();
-              if (r.bottom > 90) { scrollAnchor = { id: a.dataset.segId, top: r.top }; break; }
+              if (r.bottom > 90) { scrollAnchor = { id: a.dataset.segId, top: layoutTop(a) }; break; }
             }
           }
           list.innerHTML = isOldestFirst ? loadMoreHtml + cardsHtml : cardsHtml + loadMoreHtml;
@@ -10156,9 +10184,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (scrollAnchor) {
             const el = list.querySelector(`article[data-seg-id="${CSS.escape(scrollAnchor.id)}"]`);
             if (el) {
-              const delta = el.getBoundingClientRect().top - scrollAnchor.top;
+              const delta = layoutTop(el) - scrollAnchor.top;
               if (Math.abs(delta) > 0.5) window.scrollTo({ top: window.scrollY + delta, behavior: 'instant' });
             }
+            readingAnchor = { id: scrollAnchor.id, top: scrollAnchor.top };
           }
           if (flipOn && flipBefore.size) {
             const vh = window.innerHeight;
@@ -10171,7 +10200,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 // 新卡片：淡入並從上方輕輕滑入
                 a.animate([{ opacity: 0, transform: 'translateY(-14px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: ease });
               } else {
-                const d = prev - (r.top + window.scrollY);
+                const d = prev - r.top; // 用畫面座標：錨定時看得到的卡片不會再「滑下來」
                 if (Math.abs(d) > 1) a.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 750, easing: ease });
               }
             });
@@ -13846,6 +13875,40 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
+        // 往回看舊對話時的錨點：任何版面變化（新卡片、譯文填入、聽寫格子變化）後都把這張卡片放回原位
+        let readingAnchor = null;
+        // 卡片在畫面上的「版面位置」：扣掉動畫中的 transform 位移
+        function layoutTop(el) {
+          const top = el.getBoundingClientRect().top;
+          const tf = getComputedStyle(el).transform;
+          if (!tf || tf === 'none') return top;
+          const m = tf.match(/matrix(3d)?\((.+)\)/);
+          if (!m) return top;
+          const v = m[2].split(',').map(Number);
+          return top - (m[1] ? (v[13] || 0) : (v[5] || 0));
+        }
+        let anchorRestoring = false;
+        function captureReadingAnchor() {
+          if (!userScrolledAway || anchorRestoring) return;
+          const list = $('transcript-list');
+          if (!list) return;
+          for (const a of list.querySelectorAll('article[data-seg-id]')) {
+            const r = a.getBoundingClientRect();
+            if (r.bottom > 90) { readingAnchor = { id: a.dataset.segId, top: layoutTop(a) }; return; }
+          }
+        }
+        function restoreReadingAnchor() {
+          if (!userScrolledAway || !readingAnchor) return;
+          const el = $('transcript-list')?.querySelector(`article[data-seg-id="${CSS.escape(readingAnchor.id)}"]`);
+          if (!el) return;
+          const delta = layoutTop(el) - readingAnchor.top;
+          if (Math.abs(delta) > 0.5) {
+            anchorRestoring = true;
+            window.scrollTo({ top: window.scrollY + delta, behavior: 'instant' });
+            requestAnimationFrame(() => { anchorRestoring = false; });
+          }
+        }
+
         function updateScrollLatestButton() {
           const btn = $('btn-scroll-latest');
           if (!btn) return;
@@ -14090,7 +14153,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           scrollToLatestDialogue();
         });
         $('btn-scroll-latest')?.addEventListener('click', scrollToLatestDialogue);
-        window.addEventListener('scroll', updateScrollLatestButton, { passive: true });
+        window.addEventListener('scroll', () => { updateScrollLatestButton(); captureReadingAnchor(); }, { passive: true });
+        if (typeof ResizeObserver !== 'undefined') {
+          const anchorRo = new ResizeObserver(() => restoreReadingAnchor());
+          ['transcript-list', 'interim-card', 'pane-transcript'].forEach((id) => { if ($(id)) anchorRo.observe($(id)); });
+        }
         $('btn-presentation-mode')?.addEventListener('click', openPresentationMode);
         $('btn-present-exit')?.addEventListener('click', closePresentationMode);
         $('present-font-slider')?.addEventListener('input', (e) => {
@@ -14186,7 +14253,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.11';
+        const APP_CLIENT_VERSION = '3.8.0';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
