@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.graphics.Color
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -85,6 +86,8 @@ class MainActivity : AppCompatActivity() {
         )
 
         webView = WebView(this)
+        // No overscroll stretch/glow: the pinned top bar must never be dragged with the page
+        webView.overScrollMode = View.OVER_SCROLL_NEVER
         // Android 15 (targetSdk 35) forces edge-to-edge: keep the page clear of the
         // status bar, navigation bar, display cutout and on-screen keyboard.
         rootContainer = FrameLayout(this).apply {
