@@ -260,6 +260,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       /* 錄音中不需要搜尋列 */
       html.bm-app.bm-rec #transcript-search-row { display: none !important; }
       html.bm-app.bm-rec #transcript-search-row + div { border-top: 0 !important; padding-top: 0 !important; }
+      /* 錄音中只留一顆小小的翻譯語言按鈕 */
+      html.bm-app.bm-rec #transcript-tools-card { padding: 0 !important; background: transparent !important; border: 0 !important; }
+      html.bm-app.bm-rec .bm-toolbar { display: flex !important; justify-content: flex-start; }
+      html.bm-app.bm-rec .bm-toolbar > #btn-quick-trans-mode { width: auto !important; min-height: 32px !important; padding: 0 14px !important; font-size: 13px !important; border-radius: 999px !important; }
       /* iPhone 式浮動通知：上方滑入、約 7 秒後自動收起，點一下或往上滑可關閉 */
       html.bm-app #notice-banner { position: fixed !important; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 80; margin: 0 !important;
         padding: 12px 14px !important; border-radius: 18px; border: 1px solid var(--border) !important; font-size: 14px !important; line-height: 1.45;
@@ -441,7 +445,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         <!-- Left / Primary Column: Live Bilingual Transcript -->
         <section id="pane-transcript" class="flex flex-col gap-3 min-w-0 hidden">
           <!-- Filter, Transcript Search & Action Bar (Clean 2-row responsive layout; zero mobile clipping) -->
-          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-2">
+          <div id="transcript-tools-card" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-2">
             <div id="transcript-search-row" class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
                 <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent"><span data-i18n="filterAll">全部</span> (<span id="count-all">0</span>)</button>
@@ -14055,7 +14059,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.5';
+        const APP_CLIENT_VERSION = '3.7.6';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
