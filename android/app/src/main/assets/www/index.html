@@ -257,6 +257,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       #bm-sheet .bm-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 4px auto 12px; }
       .bm-sheet-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0 12px; border-radius: 14px; background: transparent; border: 0; color: var(--foreground); font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
       .bm-sheet-item:active { background: var(--secondary); }
+      html.bm-app #btn-scroll-latest { bottom: calc(var(--bm-bottom-h, 72px) + var(--bm-composer-h, 64px) + 12px) !important; right: 50% !important; transform: translateX(50%); z-index: 41; font-size: 13px; white-space: nowrap; }
       /* 錄音中不需要搜尋列 */
       html.bm-app.bm-rec #transcript-search-row { display: none !important; }
       html.bm-app.bm-rec #transcript-search-row + div { border-top: 0 !important; padding-top: 0 !important; }
@@ -1436,6 +1437,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         let pipFontPx = 18;
         let userScrolledAway = false;
         let lastRenderedSegCount = 0;
+        let newSinceScrolledAway = 0;
 
         // ---------- Default Data ----------
         const BUSINESS_GLOSSARY = [
@@ -10011,6 +10013,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           list.classList.remove('hidden');
           list.classList.add('flex');
           const isOldestFirst = state.cfg.sortOrder === 'oldest-first';
+          // 使用者正在往回看舊對話：新卡片進來時不要把舊卡片擠出清單
+          const segTotal = state.meeting.segments.length;
+          if (userScrolledAway && lastRenderedSegCount > 0 && segTotal > lastRenderedSegCount) {
+            state.transcriptRenderLimit = (Number(state.transcriptRenderLimit) || 80) + (segTotal - lastRenderedSegCount);
+          }
           const renderLimit = Math.max(40, Number(state.transcriptRenderLimit) || 80);
           const displayOrder = isOldestFirst ? filtered : [...filtered].reverse();
           const visibleItems = isOldestFirst ? displayOrder.slice(-renderLimit) : displayOrder.slice(0, renderLimit);
@@ -10036,7 +10043,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   : '';
 
               return `
-                <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
+                <article data-seg-id="${escHtml(seg.id)}" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
                   <span style="background:${accent}" class="absolute left-0 top-3 bottom-3 w-1 rounded-r"></span>
                   <div class="flex items-center justify-between gap-2 mb-1.5 pl-1.5">
                     <button type="button" data-edit-speaker="${escHtml(seg.id)}" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90" title="${escHtml(t('spkEditTip'))}">
@@ -10051,7 +10058,22 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               `;
             })
             .join('');
+          // 捲動錨定：記住畫面上第一張看得到的卡片位置，重畫後把它放回原處，新卡片就不會把正在看的內容擠走
+          let scrollAnchor = null;
+          if (userScrolledAway) {
+            for (const a of list.querySelectorAll('article[data-seg-id]')) {
+              const r = a.getBoundingClientRect();
+              if (r.bottom > 90) { scrollAnchor = { id: a.dataset.segId, top: r.top }; break; }
+            }
+          }
           list.innerHTML = isOldestFirst ? loadMoreHtml + cardsHtml : cardsHtml + loadMoreHtml;
+          if (scrollAnchor) {
+            const el = list.querySelector(`article[data-seg-id="${CSS.escape(scrollAnchor.id)}"]`);
+            if (el) {
+              const delta = el.getBoundingClientRect().top - scrollAnchor.top;
+              if (Math.abs(delta) > 0.5) window.scrollTo({ top: window.scrollY + delta, behavior: 'instant' });
+            }
+          }
 
           list.querySelectorAll('[data-edit-speaker]').forEach((btn) => {
             btn.addEventListener('click', () => openSpeakerModal(btn.dataset.editSpeaker));
@@ -13737,7 +13759,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           } else {
             userScrolledAway = window.scrollY > 220;
           }
-          btn.textContent = isOldest ? t('scrollBackBottom') : t('scrollBackTop');
+          if (!userScrolledAway) newSinceScrolledAway = 0;
+          const label = isOldest ? t('scrollBackBottom') : t('scrollBackTop');
+          btn.textContent = newSinceScrolledAway > 0 ? `${label}（${isEn() ? '+' + newSinceScrolledAway + ' new' : '新增 ' + newSinceScrolledAway + ' 則'}）` : label;
           btn.classList.toggle('hidden', !userScrolledAway);
         }
 
@@ -13901,6 +13925,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'auto' });
             });
           }
+          if (userScrolledAway && newCount > lastRenderedSegCount && lastRenderedSegCount > 0) newSinceScrolledAway += newCount - lastRenderedSegCount;
           lastRenderedSegCount = newCount;
           updateScrollLatestButton();
         }
@@ -14059,7 +14084,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.6';
+        const APP_CLIENT_VERSION = '3.7.7';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
