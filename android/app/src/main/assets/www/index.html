@@ -13909,6 +13909,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         });
 
+        // The Android shell asks this before applying a background update (reload / silent APK install).
+        window.lingoSpanIsBusy = () => Boolean(state.isRecording || state.pendingJobs > 0 || $('btn-generate-summary')?.disabled);
+
         window.addEventListener('beforeunload', (e) => {
           if (state.isRecording || state.pendingJobs > 0) {
             saveCheckpointNow();
@@ -14355,7 +14358,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.8.4';
+        const APP_CLIENT_VERSION = '3.8.5';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');

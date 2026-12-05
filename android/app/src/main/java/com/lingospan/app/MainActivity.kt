@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rootContainer: FrameLayout
     private lateinit var otaManager: OtaUpdateManager
     private var lastOtaCheckAt = System.currentTimeMillis()
+    private var stoppedAt = 0L
     @Volatile
     private var isRecordingActive: Boolean = false
     private var pendingWebPermissionRequest: PermissionRequest? = null
@@ -373,10 +374,37 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (stoppedAt > 0L && !webViewDestroyed) {
+            val away = System.currentTimeMillis() - stoppedAt
+            stoppedAt = 0L
+            queryPageBusy { busy -> otaManager.onAppForegrounded(away, busy) }
+        }
+    }
+
     override fun onStop() {
         super.onStop()
-        if (isRecordingActive && !webViewDestroyed) {
+        if (webViewDestroyed) return
+        if (isRecordingActive) {
             webView.resumeTimers()
+        }
+        stoppedAt = System.currentTimeMillis()
+        queryPageBusy { busy -> otaManager.onAppBackgrounded(busy) }
+    }
+
+    /** Asks the page whether it is recording or processing, so an update never cuts a job short. */
+    private fun queryPageBusy(callback: (Boolean) -> Unit) {
+        if (isRecordingActive) {
+            callback(true)
+            return
+        }
+        try {
+            webView.evaluateJavascript(
+                "(function(){try{return !!(window.lingoSpanIsBusy&&window.lingoSpanIsBusy());}catch(e){return false;}})()"
+            ) { result -> callback(result == "true") }
+        } catch (_: Throwable) {
+            callback(true)
         }
     }
 
