@@ -1,4 +1,4 @@
-package com.bridgemeet.app
+package com.lingospan.app
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -261,7 +261,7 @@ class MainActivity : AppCompatActivity() {
         if (!uri.scheme.equals("https", ignoreCase = true)) return false
         if (!uri.host.equals("stvvyj.github.io", ignoreCase = true)) return false
         val path = uri.path.orEmpty()
-        return path == "/bridgemeet" || path == "/bridgemeet/" || path == "/bridgemeet/index.html"
+        return path == "/lingospan" || path == "/lingospan/" || path == "/lingospan/index.html"
     }
 
     private fun requestStartupPermissions() {
@@ -327,7 +327,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun maybePromptBatteryWhitelistOnce() {
         if (batteryPromptShownThisSession || isBatteryOptimizationIgnored()) return
-        val prefs = getSharedPreferences("bridgemeet_app_prefs", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences("lingospan_app_prefs", Context.MODE_PRIVATE)
         if (prefs.getBoolean("battery_prompt_shown", false)) return
         batteryPromptShownThisSession = true
         prefs.edit().putBoolean("battery_prompt_shown", true).apply()

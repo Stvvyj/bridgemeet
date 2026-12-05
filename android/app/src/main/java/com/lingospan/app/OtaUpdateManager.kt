@@ -1,4 +1,4 @@
-package com.bridgemeet.app
+package com.lingospan.app
 
 import android.app.Activity
 import android.content.Context
@@ -170,7 +170,7 @@ class OtaUpdateManager(
         }
 
         val textSample = String(bytes, Charsets.UTF_8)
-        if (!textSample.contains("bridgemeet-app-script") || !textSample.contains("</html>")) {
+        if (!textSample.contains("lingospan-app-script") || !textSample.contains("</html>")) {
             return false
         }
 
@@ -254,7 +254,7 @@ class OtaUpdateManager(
         executor.execute {
             try {
                 val apkDir = File(activity.cacheDir, "ota").apply { mkdirs() }
-                val apkFile = File(apkDir, "bridgemeet-update.apk")
+                val apkFile = File(apkDir, "lingospan-update.apk")
                 val conn = openConnectionWithRedirects(apkUrl)
                 val totalLen = conn.contentLengthLong
                 val digest = MessageDigest.getInstance("SHA-256")
@@ -356,7 +356,7 @@ class OtaUpdateManager(
     }
 
     companion object {
-        private const val PREFS_NAME = "bridgemeet_ota_prefs"
+        private const val PREFS_NAME = "lingospan_ota_prefs"
         private const val KEY_WEB_SHA256 = "ota_web_sha256"
         private const val KEY_WEB_VERSION = "ota_web_version"
         private const val KEY_WEB_APK_CODE = "ota_web_apk_code"

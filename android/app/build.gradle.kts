@@ -10,25 +10,25 @@ val hasReleaseSigning = releaseKeystoreFile.exists() &&
     !System.getenv("ANDROID_KEY_PASS").isNullOrBlank()
 
 android {
-    namespace = "com.bridgemeet.app"
+    namespace = "com.lingospan.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.bridgemeet.app"
+        applicationId = "com.lingospan.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("BRIDGEMEET_APK_VERSION_CODE")?.toIntOrNull()) ?: 1
-        versionName = System.getenv("BRIDGEMEET_APK_VERSION_NAME") ?: "3.1.0"
+        versionCode = (System.getenv("LINGOSPAN_APK_VERSION_CODE")?.toIntOrNull()) ?: 1
+        versionName = System.getenv("LINGOSPAN_APK_VERSION_NAME") ?: "3.1.0"
 
         buildConfigField(
             "String",
             "OTA_MANIFEST_URL",
-            "\"https://stvvyj.github.io/bridgemeet/ota-manifest.json\""
+            "\"https://stvvyj.github.io/lingospan/ota-manifest.json\""
         )
         buildConfigField(
             "String",
             "BASE_WEB_ORIGIN",
-            "\"https://stvvyj.github.io/bridgemeet/\""
+            "\"https://stvvyj.github.io/lingospan/\""
         )
     }
 

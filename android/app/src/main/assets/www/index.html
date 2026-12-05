@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LingoSpan — AI 即時口譯與會議聽寫</title>
+    <title>LingoSpan - 內測版｜AI 即時口譯與會議聽寫</title>
     <meta name="theme-color" content="#101318" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="LingoSpan" />
+    <meta name="apple-mobile-web-app-title" content="LingoSpan 內測版" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23101318%27/%3E%3Cpath d=%27M14 36h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V32a18 18 0 0 1 36 0v14a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4h6%27 fill=%27none%27 stroke=%27%232b8be6%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
     <style id="standalone-css">
 html{color-scheme:dark;line-height:1.5;-webkit-text-size-adjust:100%}
@@ -107,6 +107,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app, html.bm-app body { overscroll-behavior: none; overflow-x: clip; }
       html.bm-app #app { padding-top: var(--bm-topbar-h, 64px); }
       html.bm-app footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+      html.bm-app .bm-beta { white-space: nowrap; display: inline-block; font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 6px; margin-left: 4px; border-radius: 999px; vertical-align: 2px; background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); }
       .bm-credit { text-align: center; font-size: 12px; color: var(--muted-foreground); padding: 4px 0 8px; }
       .bm-credit b { color: var(--foreground); font-weight: 600; }
       #bm-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; touch-action: pan-y; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 12px 8px 16px; background: var(--card); border-bottom: 1px solid var(--card-border); }
@@ -242,7 +243,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-xs font-bold tracking-tight text-[var(--foreground)] shrink-0">LingoSpan</span>
+                  <span class="text-xs font-bold tracking-tight text-[var(--foreground)] shrink-0">LingoSpan - 內測版</span>
                   <span class="text-xs text-[var(--muted-foreground)] opacity-70 truncate">· by FC Kuo</span>
                 </div>
                 <div id="brand-subtitle" data-i18n="brandSubtitle" class="text-xs text-[var(--link)] font-medium truncate">AI 即時口譯與會議聽寫</div>
@@ -452,7 +453,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--link)] border border-[var(--border)]" style="background: rgba(43,139,230,0.12);">
                   <span>✦</span>
-                  <span id="hero-subtitle-pill" data-i18n="heroSubtitlePill">LingoSpan · AI 即時口譯與會議聽寫</span>
+                  <span id="hero-subtitle-pill" data-i18n="heroSubtitlePill">LingoSpan - 內測版 · AI 即時口譯與會議聽寫</span>
                 </span>
                 <span id="empty-ready-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--success)] border border-[var(--border)]" style="background: rgba(46,194,126,0.12);">
                   <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
@@ -824,7 +825,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       </main>
       <footer class="border-t border-[var(--card-border)] px-3 sm:px-5 py-2.5 text-xs text-[var(--muted-foreground)]">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <span id="footer-brand-subtitle" data-i18n="footerSubtitle">LingoSpan · AI 即時口譯與會議聽寫</span>
+          <span id="footer-brand-subtitle" data-i18n="footerSubtitle">LingoSpan - 內測版 · AI 即時口譯與會議聽寫</span>
           <span>Created by <strong class="font-semibold text-[var(--foreground)]">FC Kuo</strong></span>
         </div>
       </footer>
@@ -1373,7 +1374,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       <div id="present-stage" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col justify-end gap-4 max-w-7xl w-full mx-auto"></div>
     </div>
 
-    <script id="bridgemeet-app-script">
+    <script id="lingospan-app-script">
 
       (() => {
         // Phase 4 shared state (declared early: applyUiLanguage() runs during init and reads these)
@@ -1649,18 +1650,162 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         const DEFAULT_GLOSSARY = [...PHARMA_FACTORY_GLOSSARY, ...BUSINESS_GLOSSARY];
 
+        // ---------- One-time move of data saved under the product's former internal name ----------
+        // Older builds stored settings, meetings, recordings and the key vault under a different prefix.
+        // Copy them to the LingoSpan names once, then delete the old copies. Same origin, so nothing leaves the device.
+        const LEGACY_STORAGE_PREFIX = 'bridgemeet';
+        const STORAGE_PREFIX = 'lingospan';
+        const LEGACY_MIGRATION_FLAG = 'lingospan.legacyMigrated.v1';
+        (function migrateLegacyWebStorage() {
+          for (const store of [window.localStorage, window.sessionStorage]) {
+            try {
+              const keys = [];
+              for (let i = 0; i < store.length; i++) {
+                const k = store.key(i);
+                if (k && k.startsWith(LEGACY_STORAGE_PREFIX + '.')) keys.push(k);
+              }
+              for (const k of keys) {
+                try {
+                  const nk = STORAGE_PREFIX + k.slice(LEGACY_STORAGE_PREFIX.length);
+                  if (store.getItem(nk) === null) store.setItem(nk, store.getItem(k));
+                  store.removeItem(k);
+                } catch {}
+              }
+            } catch {}
+          }
+        })();
+        function idbRequest(req) {
+          return new Promise((resolve, reject) => {
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        }
+        function idbDeleteDatabase(name) {
+          return new Promise((resolve) => {
+            try {
+              const req = indexedDB.deleteDatabase(name);
+              req.onsuccess = req.onerror = () => resolve();
+              req.onblocked = () => setTimeout(resolve, 1500);
+            } catch { resolve(); }
+          });
+        }
+        async function copyLegacyIdb(oldName, newName) {
+          const oldDb = await new Promise((resolve, reject) => {
+            const req = indexedDB.open(oldName);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          const storeNames = Array.from(oldDb.objectStoreNames);
+          if (!storeNames.length) {
+            oldDb.close();
+            await idbDeleteDatabase(oldName);
+            return;
+          }
+          const schema = [];
+          const data = {};
+          {
+            const tx = oldDb.transaction(storeNames, 'readonly');
+            for (const name of storeNames) {
+              const os = tx.objectStore(name);
+              schema.push({
+                name,
+                keyPath: os.keyPath,
+                autoIncrement: os.autoIncrement,
+                indexes: Array.from(os.indexNames).map((n) => {
+                  const ix = os.index(n);
+                  return { name: n, keyPath: ix.keyPath, unique: ix.unique, multiEntry: ix.multiEntry };
+                })
+              });
+              const [keys, values] = await Promise.all([idbRequest(os.getAllKeys()), idbRequest(os.getAll())]);
+              data[name] = { keys, values };
+            }
+          }
+          const version = oldDb.version;
+          oldDb.close();
+          const newDb = await new Promise((resolve, reject) => {
+            const req = indexedDB.open(newName, version);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              for (const st of schema) {
+                if (db.objectStoreNames.contains(st.name)) continue;
+                const opts = { autoIncrement: st.autoIncrement };
+                if (st.keyPath !== null) opts.keyPath = st.keyPath;
+                const os = db.createObjectStore(st.name, opts);
+                for (const ix of st.indexes) os.createIndex(ix.name, ix.keyPath, { unique: ix.unique, multiEntry: ix.multiEntry });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          try {
+            const names = schema.map((st) => st.name).filter((n) => newDb.objectStoreNames.contains(n));
+            await new Promise((resolve, reject) => {
+              const tx = newDb.transaction(names, 'readwrite');
+              for (const st of schema) {
+                if (!names.includes(st.name)) continue;
+                const os = tx.objectStore(st.name);
+                const { keys, values } = data[st.name];
+                for (let i = 0; i < values.length; i++) {
+                  let value = values[i];
+                  if (st.keyPath === 'k' && value && typeof value.k === 'string' && value.k.startsWith(LEGACY_STORAGE_PREFIX + '.')) {
+                    value = { ...value, k: STORAGE_PREFIX + value.k.slice(LEGACY_STORAGE_PREFIX.length) };
+                  }
+                  // Never overwrite something already saved under the new name.
+                  const inlineKey = st.keyPath !== null;
+                  const key = inlineKey ? (st.keyPath === 'k' ? value.k : keys[i]) : keys[i];
+                  const getReq = os.get(key);
+                  getReq.onsuccess = () => {
+                    if (getReq.result !== undefined) return;
+                    if (inlineKey) os.put(value); else os.put(value, key);
+                  };
+                }
+              }
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+              tx.onabort = () => reject(tx.error);
+            });
+          } finally {
+            newDb.close();
+          }
+          await idbDeleteDatabase(oldName);
+        }
+        const legacyIdbMigration = (async () => {
+          try {
+            if (typeof indexedDB === 'undefined') return;
+            if (localStorage.getItem(LEGACY_MIGRATION_FLAG) === '1') return;
+            let existing = null;
+            try {
+              if (typeof indexedDB.databases === 'function') existing = new Set((await indexedDB.databases()).map((d) => d.name));
+            } catch {}
+            let ok = true;
+            for (const suffix of ['-kv-v1', '-audio-v1', '-recordings-v1']) {
+              const oldName = LEGACY_STORAGE_PREFIX + suffix;
+              if (existing && !existing.has(oldName)) continue;
+              try {
+                await copyLegacyIdb(oldName, STORAGE_PREFIX + suffix);
+              } catch (err) {
+                ok = false;
+                console.warn('[LingoSpan] could not move saved data from the old storage', oldName, err);
+              }
+            }
+            if (ok) localStorage.setItem(LEGACY_MIGRATION_FLAG, '1');
+          } catch (err) {
+            console.warn('[LingoSpan] storage migration skipped', err);
+          }
+        })();
+
         // ---------- State & Encrypted API Key Vault (Web Crypto AES-256-GCM) ----------
-        const STORAGE_CFG = 'bridgemeet.standalone.cfg.v1';
-        const STORAGE_GLOSSARY = 'bridgemeet.standalone.glossary.v1';
-        const STORAGE_HISTORY = 'bridgemeet.standalone.history.v1';
+        const STORAGE_CFG = 'lingospan.standalone.cfg.v1';
+        const STORAGE_GLOSSARY = 'lingospan.standalone.glossary.v1';
+        const STORAGE_HISTORY = 'lingospan.standalone.history.v1';
         const HISTORY_LIMIT = 50; // meetings kept in History (full copy lives in IndexedDB)
-        const STORAGE_KEY_VAULT = 'bridgemeet.keyvault.v1';
-        const SESSION_KEY_SLOT = 'bridgemeet.session.apikey.v1';
-        const IDB_DEVICE_CRYPTO_KEY = 'bridgemeet.devicekey.v1';
+        const STORAGE_KEY_VAULT = 'lingospan.keyvault.v1';
+        const SESSION_KEY_SLOT = 'lingospan.session.apikey.v1';
+        const IDB_DEVICE_CRYPTO_KEY = 'lingospan.devicekey.v1';
 
         // Security hygiene: immediately wipe any legacy window.name payload so secrets can never leak across navigations
         try {
-          if (typeof window.name === 'string' && window.name.startsWith('BRIDGEMEET_STATE_V1::')) {
+          if (typeof window.name === 'string' && window.name.startsWith('LINGOSPAN_STATE_V1::')) {
             window.name = '';
           }
         } catch {}
@@ -1926,10 +2071,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // ---------- Bilingual UI Dictionary (Traditional Chinese / English) ----------
         const UI_I18N = {
           zh: {
-            pageTitle: 'LingoSpan — AI 即時口譯與會議聽寫',
+            pageTitle: 'LingoSpan - 內測版｜AI 即時口譯與會議聽寫',
             brandSubtitle: 'AI 即時口譯與會議聽寫',
-            heroSubtitlePill: 'LingoSpan · AI 即時口譯與會議聽寫',
-            footerSubtitle: 'LingoSpan · AI 即時口譯與會議聽寫',
+            heroSubtitlePill: 'LingoSpan - 內測版 · AI 即時口譯與會議聽寫',
+            footerSubtitle: 'LingoSpan - 內測版 · AI 即時口譯與會議聽寫',
             meetingTitlePlaceholder: '未命名會議（開會後自動命名，或點此輸入）',
             btnStart: '開始錄音',
             btnPause: '暫停',
@@ -2329,10 +2474,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             scrollBackBottom: '↓ 回到最新對話',
           },
           en: {
-            pageTitle: 'LingoSpan: Live AI Interpreter & Transcription',
-            brandSubtitle: 'LingoSpan: Live AI Interpreter & Transcription',
-            heroSubtitlePill: 'LingoSpan: Live AI Interpreter & Transcription',
-            footerSubtitle: 'LingoSpan: Live AI Interpreter & Transcription',
+            pageTitle: 'LingoSpan (Beta): Live AI Interpreter & Transcription',
+            brandSubtitle: 'LingoSpan (Beta): Live AI Interpreter & Transcription',
+            heroSubtitlePill: 'LingoSpan (Beta): Live AI Interpreter & Transcription',
+            footerSubtitle: 'LingoSpan (Beta): Live AI Interpreter & Transcription',
             meetingTitlePlaceholder: 'Untitled meeting (auto-named after start, or click to type)',
             btnStart: 'Start',
             btnPause: 'Pause',
@@ -2933,9 +3078,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         let editingSpeakerSegId = null;
 
         function openKvDb() {
-          return new Promise((resolve, reject) => {
+          return legacyIdbMigration.then(() => new Promise((resolve, reject) => {
             if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
-            const req = indexedDB.open('bridgemeet-kv-v1', 1);
+            const req = indexedDB.open('lingospan-kv-v1', 1);
             req.onupgradeneeded = () => {
               if (!req.result.objectStoreNames.contains('kv')) {
                 req.result.createObjectStore('kv', { keyPath: 'k' });
@@ -2943,7 +3088,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error);
-          });
+          }));
         }
 
         // ---------- Crash-Safe Zero-RAM-Leak IndexedDB Full-Audio Backup (Flushes every 15s & releases RAM) ----------
@@ -2957,9 +3102,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 
         function openAudioBackupDb() {
-          return new Promise((resolve, reject) => {
+          return legacyIdbMigration.then(() => new Promise((resolve, reject) => {
             if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
-            const req = indexedDB.open('bridgemeet-audio-v1', 1);
+            const req = indexedDB.open('lingospan-audio-v1', 1);
             req.onupgradeneeded = () => {
               const db = req.result;
               if (!db.objectStoreNames.contains('meta')) {
@@ -2971,7 +3116,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error);
-          });
+          }));
         }
 
         function clearAudioBackupDb() {
@@ -3091,15 +3236,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // ---------- Per-meeting Recording Archive (IndexedDB) ----------
         // Every meeting keeps its own recording until the user deletes that meeting from History.
         function openRecordingArchiveDb() {
-          return new Promise((resolve, reject) => {
+          return legacyIdbMigration.then(() => new Promise((resolve, reject) => {
             if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
-            const req = indexedDB.open('bridgemeet-recordings-v1', 1);
+            const req = indexedDB.open('lingospan-recordings-v1', 1);
             req.onupgradeneeded = () => {
               if (!req.result.objectStoreNames.contains('rec')) req.result.createObjectStore('rec', { keyPath: 'id' });
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error);
-          });
+          }));
         }
         const archivedRecordingSizes = new Map(); // meetingId -> bytes (for the History list)
         async function recordingArchiveTx(mode, fn) {
@@ -3482,7 +3627,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           try { sessionStorage.removeItem(SESSION_KEY_SLOT); } catch {}
           try { localStorage.removeItem(STORAGE_KEY_VAULT); } catch {}
           try {
-            if (typeof window.name === 'string' && window.name.startsWith('BRIDGEMEET_STATE_V1::')) {
+            if (typeof window.name === 'string' && window.name.startsWith('LINGOSPAN_STATE_V1::')) {
               window.name = '';
             }
           } catch {}
@@ -12802,8 +12947,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           // Keep this meeting's recording (downloadable from History) instead of throwing it away.
           // The live backup is only cleared once the archive copy is safely written.
           const archivedOk = state.meeting.segments.length > 0 ? await archiveCurrentMeetingAudio() : true;
-          try { localStorage.removeItem('bridgemeet.autosave.v1'); } catch {}
-          void saveIdbKey('bridgemeet.autosave.v1', null);
+          try { localStorage.removeItem('lingospan.autosave.v1'); } catch {}
+          void saveIdbKey('lingospan.autosave.v1', null);
           if (archivedOk) void clearAudioBackupDb();
           setTimeout(() => { void pruneRecordingArchive().then(() => { try { renderExportPanel(); } catch {} }); }, 1500);
           geminiCooldownUntil = 0;
@@ -13349,7 +13494,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         // ---------- 2+ Hour Reliability: Screen Wake Lock & 20s Auto-Checkpoint Crash Recovery ----------
-        const STORAGE_AUTOSAVE = 'bridgemeet.autosave.v1';
+        const STORAGE_AUTOSAVE = 'lingospan.autosave.v1';
         let wakeLockSentinel = null;
 
         async function requestWakeLock() {
@@ -13752,7 +13897,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         applyThemeMode(state.cfg.themeMode);
         updatePhase4ToolbarLabels();
 
-        window.__bridgemeetIsRecording = () => Boolean(state.isRecording);
+        window.__lingospanIsRecording = () => Boolean(state.isRecording);
         if (window.AndroidBridge) {
           try {
             $('android-ota-card')?.classList.remove('hidden');
@@ -13769,7 +13914,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.3.0';
+        const APP_CLIENT_VERSION = '3.4.0';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14011,7 +14156,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             // Top bar
             const topbar = el('div', { id: 'bm-topbar' }, `
-              <div class="bm-brand"><b>LingoSpan</b><small data-bm="tagline"></small></div>
+              <div class="bm-brand"><b>LingoSpan <i class="bm-beta">內測版</i></b><small data-bm="tagline"></small></div>
               <button type="button" id="bm-title-btn"><small data-bm="titleSmall"></small><b id="bm-title-text"></b></button>
               <div class="bm-rec-info">
                 <span class="bm-rec-dot"></span>
@@ -14053,7 +14198,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <b data-bm="startTitle"></b><small data-bm="startSub"></small>
               </div>
               <button type="button" class="bm-row-btn" id="bm-upload" style="justify-content:center">${ICON.upload}<span data-bm="upload"></span></button>
-              <div class="bm-credit">LingoSpan · Created by <b>FC Kuo</b></div>`);
+              <div class="bm-credit">LingoSpan - 內測版 · Created by <b>FC Kuo</b></div>`);
             const paneT = $('pane-transcript');
             paneT.insertBefore(home, paneT.firstChild);
             // First run: the web onboarding (how to get a Gemini API key) lives in the hidden empty state; show it on the app home.
@@ -14094,7 +14239,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ];
             const sheet = el('div', { id: 'bm-sheet' }, `<div class="bm-scrim"></div><div class="bm-panel"><div class="bm-grip"></div>${
               sheetItems.map(([k, ic, lbl]) => `<button type="button" class="bm-sheet-item" data-bm-act="${k}">${ic}<span data-bm="${lbl}"></span>${k === 'lang' ? '<span class="bm-sub" id="bm-uilang-sub"></span>' : ''}</button>`).join('')
-            }<div class="bm-credit" style="padding-top:12px">LingoSpan v${APP_CLIENT_VERSION} · Created by <b>FC Kuo</b></div></div>`);
+            }<div class="bm-credit" style="padding-top:12px">LingoSpan - 內測版 v${APP_CLIENT_VERSION} · Created by <b>FC Kuo</b></div></div>`);
             document.body.appendChild(sheet);
             const closeSheet = () => sheet.classList.remove('open');
 

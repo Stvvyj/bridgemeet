@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "BridgeMeetAndroid"
+rootProject.name = "LingoSpanAndroid"
 include(":app")

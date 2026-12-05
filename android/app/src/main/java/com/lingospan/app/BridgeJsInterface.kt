@@ -1,4 +1,4 @@
-package com.bridgemeet.app
+package com.lingospan.app
 
 import android.content.ContentValues
 import android.content.Intent
@@ -60,7 +60,7 @@ class BridgeJsInterface(
     fun saveBase64File(filename: String, mimeType: String, base64Data: String, shareAfter: Boolean) {
         ioExecutor.execute {
             try {
-                val safeName = filename.replace(Regex("[\\\\/:*?\"<>|]+"), "_").ifBlank { "bridgemeet-export" }
+                val safeName = filename.replace(Regex("[\\\\/:*?\"<>|]+"), "_").ifBlank { "lingospan-export" }
                 val cleanMime = mimeType.ifBlank { "application/octet-stream" }
                 val bytes = Base64.decode(base64Data, Base64.DEFAULT)
 

@@ -1,4 +1,4 @@
-package com.bridgemeet.app
+package com.lingospan.app
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -157,10 +157,10 @@ class RecordingKeepAliveService : Service() {
     }
 
     companion object {
-        const val CHANNEL_ID = "bridgemeet_recording_keepalive"
+        const val CHANNEL_ID = "lingospan_recording_keepalive"
         const val NOTIFICATION_ID = 7001
-        const val ACTION_START = "com.bridgemeet.app.action.START_KEEPALIVE"
-        const val ACTION_STOP = "com.bridgemeet.app.action.STOP_KEEPALIVE"
+        const val ACTION_START = "com.lingospan.app.action.START_KEEPALIVE"
+        const val ACTION_STOP = "com.lingospan.app.action.STOP_KEEPALIVE"
         const val EXTRA_TITLE = "extra_title"
     }
 }

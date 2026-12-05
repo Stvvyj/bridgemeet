@@ -80,8 +80,8 @@ jobs:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
-          BRIDGEMEET_APK_VERSION_NAME: ${{ steps.ver.outputs.name }}
-          BRIDGEMEET_APK_VERSION_CODE: ${{ steps.ver.outputs.code }}
+          LINGOSPAN_APK_VERSION_NAME: ${{ steps.ver.outputs.name }}
+          LINGOSPAN_APK_VERSION_CODE: ${{ steps.ver.outputs.code }}
         run: |
           OUT="LingoSpan-v${{ steps.ver.outputs.name }}.apk"
           if [ "$HAS_KEYSTORE" = "true" ]; then

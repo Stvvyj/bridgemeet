@@ -1,11 +1,11 @@
 {
-  "webVersion": "3.3.0",
-  "webUrl": "https://stvvyj.github.io/bridgemeet/index.html",
-  "webSha256": "13060820384e49f0f89359073eb62ae28adbe59cb05f0ad0d400a60ac2576add",
+  "webVersion": "3.4.0",
+  "webUrl": "https://stvvyj.github.io/lingospan/index.html",
+  "webSha256": "b4d951616299e51492520bfea6aaa81670228a3bd851a029e5396df3e9a509e3",
   "apkVersionCode": 2994085,
   "apkVersionName": "3.1.4",
-  "apkUrl": "https://github.com/Stvvyj/bridgemeet/releases/download/v3.1.4/BridgeMeet-v3.1.4.apk",
+  "apkUrl": "https://github.com/Stvvyj/lingospan/releases/download/v3.1.4/BridgeMeet-v3.1.4.apk",
   "apkSha256": "a081bb962e0d5dcfea875f0aa6ab71f50e4f5b29f09b662aea144a537c5dd494",
   "releaseNotes": "• 企業會議紀錄範本（含部門歸類待辦＋純前端 Word .docx 匯出＋本機同步資料夾／原生分享）\n• 深淺／跟隨系統主題、對話排序與防捲動干擾、會議室投影大字模式、桌面浮動字幕 (PiP)\n• Android 防睡眠＋關閉螢幕背景持續錄音轉錄＋雙層 OTA 自動更新",
-  "updatedAt": "2026-12-05T08:13:53.954Z"
+  "updatedAt": "2026-12-05T08:27:49.546Z"
 }

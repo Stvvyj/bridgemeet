@@ -1,8 +1,8 @@
 /**
- * BridgeMeet 訪客 IP 與使用時間紀錄後端（Google Apps Script + Google Sheet）
+ * LingoSpan 訪客 IP 與使用時間紀錄後端（Google Apps Script + Google Sheet）
  *
  * 部署步驟（約 2 分鐘，完全免費）：
- * 1. 新建一個 Google 試算表（Google Sheets），例如命名為「BridgeMeet 存取紀錄」。
+ * 1. 新建一個 Google 試算表（Google Sheets），例如命名為「LingoSpan 存取紀錄」。
  * 2. 點擊上方選單：「擴充功能」→「Apps Script」。
  * 3. 清空預設程式碼，將本檔案完整內容貼上。
  * 4. 修改下方 ADMIN_TOKEN 為您自己的後台管理密碼（請勿使用預設值）。
@@ -10,8 +10,8 @@
  *    - 執行身分：「我」
  *    - 誰可以存取：「所有人」
  *    - 點擊「部署」並授權，複製產生的「網頁應用程式網址」（https://script.google.com/macros/s/.../exec）。
- * 6. 將該網址填入 BridgeMeet 專案 index.html 的 ACCESS_LOG_ENDPOINT（或把網址貼給 AI 幫您寫入並推送），
- *    之後即可在 https://stvvyj.github.io/bridgemeet/admin.html 輸入該網址與 ADMIN_TOKEN 查看視覺化後台，
+ * 6. 將該網址填入 LingoSpan 專案 index.html 的 ACCESS_LOG_ENDPOINT（或把網址貼給 AI 幫您寫入並推送），
+ *    之後即可在 https://stvvyj.github.io/lingospan/admin.html 輸入該網址與 ADMIN_TOKEN 查看視覺化後台，
  *    也能隨時直接打開這份 Google 試算表查看所有紀錄！
  */
 
