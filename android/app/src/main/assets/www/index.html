@@ -204,6 +204,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       .bm-dock-btn { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: var(--foreground); font-size: 13px; font-weight: 600; cursor: pointer; }
       .bm-dock-btn.bm-stop { justify-self: center; width: 76px; height: 76px; min-height: 0; border-radius: 50%; background: var(--error); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
       .bm-dock-btn.bm-stop svg { width: 30px; height: 30px; }
+      /* Pause/resume is the big centre button; stop sits to its left in red so it is not hit by accident. */
+      .bm-dock-btn.bm-pause-main { background: var(--primary); color: var(--primary-foreground, #fff); }
+      html.bm-paused .bm-dock-btn.bm-pause-main { background: var(--success, #22c55e); color: #fff; }
+      .bm-dock-btn.bm-dock-stop-small { color: var(--error); }
+      .bm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
       /* Minutes export bar + history FAB */
       #bm-minutes-bar { display: none; position: fixed; left: 0; right: 0; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 35; gap: 10px; padding: 10px 12px; background: var(--card); border-top: 1px solid var(--card-border); }
@@ -13661,7 +13666,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.5.0';
+        const APP_CLIENT_VERSION = '3.5.1';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -13961,8 +13966,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             // Recording dock
             const dock = el('div', { id: 'bm-dock' }, `
               <button type="button" class="bm-dock-btn" id="bm-dock-present">${ICON.screen}<span data-bm="present"></span></button>
-              <button type="button" class="bm-dock-btn" id="bm-dock-pause"><span id="bm-pause-icon">${ICON.pause}</span><span id="bm-pause-label"></span></button>
-              <button type="button" class="bm-dock-btn bm-stop" id="bm-dock-stop" data-bm-aria="stop">${ICON.stop}</button>
+              <button type="button" class="bm-dock-btn bm-dock-stop-small" id="bm-dock-stop">${ICON.stop}<span data-bm="stop"></span></button>
+              <button type="button" class="bm-dock-btn bm-stop bm-pause-main" id="bm-dock-pause"><span id="bm-pause-icon">${ICON.pause}</span><span id="bm-pause-label" class="bm-sr"></span></button>
               <button type="button" class="bm-dock-btn" id="bm-dock-catchup">${ICON.bolt}<span data-bm="catchup"></span></button>
               <button type="button" class="bm-dock-btn" id="bm-dock-lang">${ICON.globe}<span data-bm="langShort"></span></button>`);
             document.body.appendChild(dock);
