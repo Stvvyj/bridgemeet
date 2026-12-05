@@ -4274,11 +4274,148 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return needSpace ? `${a} ${b}` : `${a}${b}`;
         }
 
+        // Streaming engines send consecutive, NON-overlapping pieces: join them as-is. (joinTranscriptChunks
+        // strips suffix/prefix overlaps, which is right for the overlapping WAV chunks but deletes real words
+        // here, e.g. "這個問題" + "問題是…" lost "問題".) Only a clear re-send of earlier text is collapsed.
+        function joinStreamText(prev, next) {
+          const a = String(prev || '').trim();
+          const b = String(next || '').trim();
+          if (!a) return b;
+          if (!b) return a;
+          const an = normalizeForDedup(a);
+          const bn = normalizeForDedup(b);
+          if (!bn) return a;
+          if (an.length >= 6 && bn.startsWith(an)) return b;
+          if (bn.length >= 10 && an.endsWith(bn)) return a;
+          const needSpace =
+            (/[A-Za-z0-9,;:]$/.test(a) && /^[A-Za-z0-9]/.test(b)) ||
+            (/[.!?]$/.test(a) && /^[A-Za-z0-9]/.test(b));
+          return needSpace ? `${a} ${b}` : `${a}${b}`;
+        }
+
+        // Card length in "reading units": one CJK/kana/hangul character = 1, one Latin word = 2.
+        const CARD_TARGET_UNITS = 40; // ~40 Chinese characters or ~20 English words
+        const CARD_MAX_UNITS = 56;
+        function textUnits(text) {
+          const s = String(text || '');
+          const cjk = (s.match(/[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/g) || []).length;
+          const words = (s.match(/[A-Za-z0-9][A-Za-z0-9'’\-]*/g) || []).length;
+          return cjk + words * 2;
+        }
+
+        // Split an over-long utterance into card-sized pieces at sentence, then clause, then word boundaries.
+        function splitLongUtterance(text, maxUnits = CARD_MAX_UNITS, targetUnits = CARD_TARGET_UNITS) {
+          const clean = String(text || '').trim();
+          if (textUnits(clean) <= maxUnits) return [clean];
+          const splitBy = (str, re) => str.split(re).map((x) => x.trim()).filter(Boolean);
+          // No punctuation to use: cut before a connective ("然後/所以/因為…", "and/so/because…") near the target size
+          const hardSplit = (str) => {
+            const out = [];
+            let rest = str;
+            const isLatin = /[A-Za-z]/.test(str) && !/[\u3400-\u9FFF]/.test(str);
+            const connRe = isLatin
+              ? /\s(?=(?:and|so|but|because|which|then|if|when|also|however|actually|or|while|after|before)\b)/gi
+              : /(?=然後|所以|因為|但是|可是|不過|另外|而且|還有|如果|就是說|接下來|再來|其實|也就是|那我們|那這個|那就)/g;
+            while (textUnits(rest) > maxUnits) {
+              let best = -1;
+              let bestDist = Infinity;
+              connRe.lastIndex = 0;
+              let m;
+              while ((m = connRe.exec(rest))) {
+                if (m.index === 0) { connRe.lastIndex += 1; continue; }
+                const u = textUnits(rest.slice(0, m.index));
+                if (u >= targetUnits * 0.5 && u <= maxUnits && Math.abs(u - targetUnits) < bestDist) {
+                  best = m.index;
+                  bestDist = Math.abs(u - targetUnits);
+                }
+                if (m[0] === '') connRe.lastIndex += 1;
+              }
+              if (best < 0) {
+                if (isLatin) {
+                  const words = rest.split(/\s+/);
+                  const per = Math.max(6, Math.round(targetUnits / 2));
+                  best = words.slice(0, per).join(' ').length;
+                } else {
+                  let cur = '';
+                  for (const ch of Array.from(rest)) {
+                    cur += ch;
+                    if (textUnits(cur) >= targetUnits) break;
+                  }
+                  best = cur.length;
+                }
+              }
+              out.push(rest.slice(0, best).trim());
+              rest = rest.slice(best).trim();
+            }
+            if (rest) out.push(rest);
+            return out;
+          };
+          const atoms = [];
+          for (const sentence of splitBy(clean, /(?<=[。！？!?；;…])|(?<=[.])(?=\s)/)) {
+            if (textUnits(sentence) <= maxUnits) { atoms.push(sentence); continue; }
+            for (const clause of splitBy(sentence, /(?<=[，,、：:])/)) {
+              if (textUnits(clause) <= maxUnits) atoms.push(clause);
+              else atoms.push(...hardSplit(clause));
+            }
+          }
+          const pieces = [];
+          let acc = '';
+          for (const atom of atoms) {
+            const joined = joinStreamText(acc, atom);
+            if (acc && (textUnits(joined) > maxUnits || textUnits(acc) >= targetUnits)) {
+              pieces.push(acc);
+              acc = atom;
+            } else {
+              acc = joined;
+            }
+          }
+          if (acc) pieces.push(acc);
+          // Do not leave a tiny tail card behind
+          if (pieces.length > 1 && textUnits(pieces[pieces.length - 1]) < 8) {
+            const tail = pieces.pop();
+            pieces[pieces.length - 1] = joinStreamText(pieces[pieces.length - 1], tail);
+          }
+          return pieces;
+        }
+
         // Smart same-speaker card stitcher: prevents rapid 1-3 word micro-cards ("有" / "單位" / "不一樣") and echo duplicates
-        function appendOrMergeSegment({ idPrefix = 'seg', role = 'client', speakerId, label, original, translation = '', timestampMs, startEpoch, endEpoch, changedLikely = false, forceNew = false }) {
+        function appendOrMergeSegment(args) {
+          const { idPrefix = 'seg', role = 'client', speakerId, label, original, translation = '', timestampMs, startEpoch, endEpoch, changedLikely = false, forceNew = false, overlapDedup = false, noSplit = false } = args;
           const orig = String(original || '').trim();
           const trans = String(translation || '').trim();
-          if (!orig) return { seg: null, merged: false, skipped: true };
+          if (!orig) return { seg: null, segs: [], merged: false, skipped: true };
+          const join = overlapDedup ? joinTranscriptChunks : joinStreamText;
+
+          // Long utterance: one card per sentence-sized piece (only when no ready-made translation must stay attached)
+          if (!noSplit && (!trans || trans === '翻譯中...')) {
+            const pieces = splitLongUtterance(orig);
+            if (pieces.length > 1) {
+              const total = pieces.reduce((acc, x) => acc + Math.max(1, textUnits(x)), 0);
+              const s0 = startEpoch || (Date.now() - 2500);
+              const e0 = Math.max(s0 + 250, endEpoch || Date.now());
+              const t0 = timestampMs ?? getCurrentElapsed();
+              let done = 0;
+              const segs = [];
+              let lastRes = null;
+              pieces.forEach((piece, i) => {
+                const a = s0 + ((e0 - s0) * done) / total;
+                done += Math.max(1, textUnits(piece));
+                const b = s0 + ((e0 - s0) * done) / total;
+                lastRes = appendOrMergeSegment({
+                  ...args,
+                  original: piece,
+                  timestampMs: Math.round(t0 + (a - s0)),
+                  startEpoch: Math.round(a),
+                  endEpoch: Math.round(b),
+                  forceNew: i > 0 ? true : forceNew,
+                  changedLikely: i > 0 ? false : changedLikely,
+                  noSplit: true,
+                });
+                if (lastRes.seg && !lastRes.skipped && !segs.includes(lastRes.seg)) segs.push(lastRes.seg);
+              });
+              return { seg: segs[segs.length - 1] || lastRes?.seg || null, segs, merged: false, skipped: segs.length === 0 };
+            }
+          }
 
           const nowMs = Date.now();
           const sEpoch = startEpoch || (nowMs - 2500);
@@ -4295,8 +4432,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const origNorm = normalizeForDedup(orig);
 
             // Drop pure echo / duplicate from overlap window
-            if (sameSpeaker && gapMs <= 20000 && origNorm && lastNorm.endsWith(origNorm)) {
-              return { seg: last, merged: true, skipped: true };
+            if (sameSpeaker && gapMs <= 20000 && origNorm && (overlapDedup || origNorm.length >= 10) && lastNorm.endsWith(origNorm)) {
+              return { seg: last, segs: [], merged: true, skipped: true };
             }
 
             const lastEndsCleanly = /[.!?。！？]$/.test(last.original.trim());
@@ -4306,23 +4443,24 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               sameSpeaker &&
               !changedLikely &&
               gapMs <= 5000 &&
-              last.original.length < 150 &&
+              textUnits(last.original) + textUnits(orig) <= CARD_MAX_UNITS &&
               (!lastEndsCleanly || (lastIsShort && gapMs <= 3500) || (incomingIsShort && last.original.length < 30 && gapMs <= 2500));
 
             if (shouldMerge) {
               const prevOrig = last.original;
-              last.original = joinTranscriptChunks(last.original, orig);
+              last.original = join(last.original, orig);
               last.updatedAtMs = nowMs;
               last.endEpoch = Math.max(last.endEpoch || eEpoch, eEpoch);
               if (trans && trans !== '翻譯中...') {
                 last.translation =
                   last.translation && last.translation !== '翻譯中...'
-                    ? joinTranscriptChunks(last.translation, trans)
+                    ? join(last.translation, trans)
                     : trans;
               } else if (trans === '翻譯中...' && prevOrig !== last.original) {
                 last.translation = '翻譯中...';
               }
-              return { seg: last, merged: true, skipped: prevOrig === last.original };
+              const unchanged = prevOrig === last.original;
+              return { seg: last, segs: unchanged ? [] : [last], merged: true, skipped: unchanged };
             }
           }
 
@@ -4340,7 +4478,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             aiCalibrated: false,
           };
           state.meeting.segments.push(seg);
-          return { seg, merged: false, skipped: false };
+          return { seg, segs: [seg], merged: false, skipped: false };
         }
 
         function isPureChineseText(text) {
@@ -5256,6 +5394,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                       startEpoch: job.startEpoch,
                       endEpoch: job.endEpoch,
                       changedLikely: Boolean(idx === 0 ? job.changedLikely : true),
+                      overlapDedup: true,
                     });
                   }
                   renderTranscript();
@@ -5662,7 +5801,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (clean === lastPreviewSrc) return;
             const wait = Math.max(900, lastPreviewAt + 2200 - Date.now());
             previewTimer = setTimeout(async () => {
-              const latest = joinTranscriptChunks(bufferedFinal, currentInterim).trim();
+              const latest = joinStreamText(bufferedFinal, currentInterim).trim();
               if (!latest || latest.length < 22 || latest === lastPreviewSrc || previewInFlight) return;
               if (shouldSkipTranslation(latest)) return;
               if (Date.now() < geminiCooldownUntil) return;
@@ -5672,7 +5811,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               try {
                 const draft = await translateLine(latest);
                 // Only display if the user is still on the same active utterance
-                if (draft && joinTranscriptChunks(bufferedFinal, currentInterim).trim()) {
+                if (draft && joinStreamText(bufferedFinal, currentInterim).trim()) {
                   livePreviewTrans = draft;
                   $('interim-trans').textContent = '即時譯文：' + draft;
                   $('interim-trans').classList.remove('hidden');
@@ -5686,7 +5825,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           };
 
           const updateLiveInterimUI = () => {
-            const combined = joinTranscriptChunks(bufferedFinal, currentInterim);
+            const combined = joinStreamText(bufferedFinal, currentInterim);
             if (!combined) {
               $('interim-card').classList.add('hidden');
               $('interim-trans').classList.add('hidden');
@@ -5773,7 +5912,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearTimeout(previewTimer);
             commitTimer = null;
             const text = includeInterim
-              ? joinTranscriptChunks(bufferedFinal, currentInterim)
+              ? joinStreamText(bufferedFinal, currentInterim)
               : bufferedFinal.trim();
             const ts = utteranceStartMs || getCurrentElapsed();
             const nowEp = Date.now();
@@ -5798,7 +5937,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               ? speakerTracker.identifyRecentSpeaker(Math.max(2000, endEp - startEp + 450), { startEpoch: startEp, endEpoch: endEp })
               : { speakerId: 'spk-1', label: getSpeakerDisplayName('spk-1', '發言者 1'), role: 'client', changedLikely: false };
             const prelimSkip = shouldSkipTranslation(clean);
-            const { seg, skipped } = appendOrMergeSegment({
+            const { seg, segs, skipped } = appendOrMergeSegment({
               idPrefix: 'tr',
               role: spk.role || 'client',
               speakerId: spk.speakerId,
@@ -5811,15 +5950,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               changedLikely: Boolean(spk.changedLikely),
             });
             if (!seg || skipped) return;
-            const skipTranslation = shouldSkipTranslation(seg.original);
-            if (skipTranslation) {
-              seg.translation = '';
+            let queued = false;
+            for (const sg of segs) {
+              if (shouldSkipTranslation(sg.original)) { sg.translation = ''; continue; }
+              if (segs.length > 1 && sg.translation !== '翻譯中...') sg.translation = '翻譯中...';
+              if (!pendingSegIds.includes(sg.id)) pendingSegIds.push(sg.id);
+              queued = true;
             }
             renderTranscript();
-            if (!skipTranslation) {
-              if (!pendingSegIds.includes(seg.id)) pendingSegIds.push(seg.id);
-              scheduleTranslationFlush();
-            }
+            if (queued) scheduleTranslationFlush();
             // Trigger live background AI voiceprint calibration as soon as 2+ utterances exist (12s cooldown)
             void runLiveAiSpeakerCalibration();
           };
@@ -5837,7 +5976,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             let waitMs = Math.min(950, pauseMs);
             if (endsCleanly && cur.length >= 12) {
               waitMs = 220;
-            } else if (cur.length >= 85 || (endsClause && cur.length >= 42) || (ageMs >= 4200 && cur.length >= 16)) {
+            } else if (textUnits(cur) >= CARD_TARGET_UNITS + 6 || (endsClause && textUnits(cur) >= 26) || (ageMs >= 4200 && cur.length >= 16)) {
               waitMs = 150;
             } else if (cur.length < 10 && !endsCleanly) {
               // Keep very short 1-3 word fragment briefly so it stitches naturally without chopping
@@ -5851,7 +5990,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const latestEndsCleanly = /[.!?。！？]$/.test(latest);
               const speakingNow = Boolean(currentInterim.trim()) || Date.now() - lastVoiceAt < 550;
               // Only defer briefly if it's still a short unfinished fragment AND younger than 3.8s
-              if (speakingNow && !latestEndsCleanly && latest.length < 48 && latestAge < 3800) {
+              if (speakingNow && !latestEndsCleanly && textUnits(latest) < 30 && latestAge < 3800) {
                 scheduleUtteranceCommit();
                 return;
               }
@@ -5925,9 +6064,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   setupDone = true;
                   flushPreConnectBuffer();
                   showNotice(`Gemini 3.5 Transcribe Live 已連線（低延遲逐句即時翻譯＋即時聲紋校對＋${Math.min(300, state.glossary.length)} 筆藥廠術語）！`);
-                  refreshTimer = setTimeout(() => {
-                    if (running && ws) ws.close(1000, 'refresh');
-                  }, 9 * 60 * 1000);
+                  // Planned session refresh: wait for a pause in speech so no word is cut off mid-utterance
+                  const refreshAt = Date.now() + 9 * 60 * 1000;
+                  const tryRefresh = () => {
+                    if (!running || !ws) return;
+                    const busy = currentInterim.trim() || bufferedFinal.trim() || Date.now() - lastVoiceAt < 1200;
+                    if (busy && Date.now() - refreshAt < 45000) { refreshTimer = setTimeout(tryRefresh, 400); return; }
+                    ws.close(1000, 'refresh');
+                  };
+                  refreshTimer = setTimeout(tryRefresh, 9 * 60 * 1000);
                   return;
                 }
                 if (msg.goAway && running) {
@@ -5944,7 +6089,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   if (
                     prevBuf &&
                     ((/[.!?。！？]$/.test(prevBuf) && prevBuf.length >= 12) ||
-                      prevBuf.length >= 70 ||
+                      textUnits(prevBuf) >= CARD_TARGET_UNITS + 6 ||
                       (prevAge >= 4200 && prevBuf.length >= 16) ||
                       (prevBuf.length >= 12 && speakerTracker?.hasAcousticSpeakerShift?.(utteranceStartEpoch)))
                   ) {
@@ -5968,7 +6113,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                     utteranceStartEpoch = Math.max(0, Date.now() - estDurMs);
                   }
                   utteranceEndEpoch = Date.now();
-                  bufferedFinal = joinTranscriptChunks(bufferedFinal, finalTxt.trim());
+                  bufferedFinal = joinStreamText(bufferedFinal, finalTxt.trim());
                   currentInterim = '';
                   updateLiveInterimUI();
                   scheduleUtteranceCommit();
@@ -5983,6 +6128,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ws.onclose = (ev) => {
               setupDone = false;
               if (!running) return;
+              // The closed session will never finalize its pending words: keep what was already heard
+              if (currentInterim.trim() || bufferedFinal.trim()) commitUtterance(true);
               if (ev.code === 1007 && useVadConfig) {
                 // Automatic safe fallback if endpoint rejects custom VAD fields
                 useVadConfig = false;
@@ -6313,13 +6460,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 if (sc.inputTranscription?.text) {
                   if (!turnStartMs) turnStartMs = getCurrentElapsed();
                   if (!turnStartEpoch) turnStartEpoch = Date.now() - 450;
-                  pendingOrig = joinTranscriptChunks(pendingOrig, sc.inputTranscription.text);
+                  pendingOrig = joinStreamText(pendingOrig, sc.inputTranscription.text);
                   dirty = true;
                 }
                 if (sc.outputTranscription?.text) {
                   if (!turnStartMs) turnStartMs = getCurrentElapsed();
                   if (!turnStartEpoch) turnStartEpoch = Date.now() - 450;
-                  pendingTrans = joinTranscriptChunks(pendingTrans, sc.outputTranscription.text);
+                  pendingTrans = joinStreamText(pendingTrans, sc.outputTranscription.text);
                   dirty = true;
                 }
                 if (sc.modelTurn?.parts) {
@@ -6645,7 +6792,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             const hasGemini = Boolean(String(state.cfg.geminiApiKey || '').trim());
             const skipTrans = !hasGemini || shouldSkipTranslation(clean);
-            const { seg, skipped } = appendOrMergeSegment({
+            const { seg, segs, skipped } = appendOrMergeSegment({
               idPrefix: 'sx',
               role: 'client',
               speakerId: spkId,
@@ -6658,11 +6805,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               changedLikely,
             });
             if (!seg || skipped) return;
-            seg.aiCalibrated = true; // Native neural diarization from Soniox v6
-            const finalSkip = !hasGemini || shouldSkipTranslation(seg.original);
-            if (finalSkip) seg.translation = '';
+            for (const sg of segs) {
+              sg.aiCalibrated = true; // Native neural diarization from Soniox v6
+              const finalSkip = !hasGemini || shouldSkipTranslation(sg.original);
+              if (finalSkip) sg.translation = '';
+              else translator.enqueue(sg);
+            }
             renderTranscript();
-            if (!finalSkip) translator.enqueue(seg);
           };
 
           const scheduleUtteranceCommit = () => {
@@ -6946,7 +7095,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           };
 
           const updateInterimUI = () => {
-            const combined = joinTranscriptChunks(bufferedFinal, currentInterim);
+            const combined = joinStreamText(bufferedFinal, currentInterim);
             if (!combined) {
               $('interim-card').classList.add('hidden');
               return;
@@ -6964,7 +7113,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearTimeout(commitTimer);
             commitTimer = null;
             const rawText = includeInterim
-              ? joinTranscriptChunks(bufferedFinal, currentInterim)
+              ? joinStreamText(bufferedFinal, currentInterim)
               : bufferedFinal.trim();
             const clean = String(rawText || '').trim();
             const ts = utteranceStartMs || getCurrentElapsed();
@@ -6985,7 +7134,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             const hasGemini = Boolean(String(state.cfg.geminiApiKey || '').trim());
             const skipTrans = !hasGemini || shouldSkipTranslation(clean);
-            const { seg, skipped } = appendOrMergeSegment({
+            const { seg, segs, skipped } = appendOrMergeSegment({
               idPrefix: 'dg',
               role: 'client',
               speakerId: spkId,
@@ -6998,11 +7147,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               changedLikely,
             });
             if (!seg || skipped) return;
-            seg.aiCalibrated = true; // Native neural diarization from Deepgram Nova-3
-            const finalSkip = !hasGemini || shouldSkipTranslation(seg.original);
-            if (finalSkip) seg.translation = '';
+            for (const sg of segs) {
+              sg.aiCalibrated = true; // Native neural diarization from Deepgram Nova-3
+              const finalSkip = !hasGemini || shouldSkipTranslation(sg.original);
+              if (finalSkip) sg.translation = '';
+              else translator.enqueue(sg);
+            }
             renderTranscript();
-            if (!finalSkip) translator.enqueue(seg);
           };
 
           const scheduleUtteranceCommit = (fast = false) => {
@@ -7169,7 +7320,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                     if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
                     if (!utteranceStartEpoch) utteranceStartEpoch = Date.now() - 300;
                     activeSpeakerId = g.speakerId;
-                    bufferedFinal = joinTranscriptChunks(bufferedFinal, chunkTxt);
+                    bufferedFinal = joinStreamText(bufferedFinal, chunkTxt);
                     if (i < groups.length - 1) {
                       commitUtterance(false);
                     }
@@ -7178,7 +7329,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
                   if (!utteranceStartEpoch) utteranceStartEpoch = Date.now() - 300;
                   if (!activeSpeakerId) activeSpeakerId = 'spk-1';
-                  bufferedFinal = joinTranscriptChunks(bufferedFinal, transcript);
+                  bufferedFinal = joinStreamText(bufferedFinal, transcript);
                 }
 
                 updateInterimUI();
@@ -7523,7 +7674,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           clearTimeout(wsCommitTimer);
           wsCommitTimer = null;
           const text = includeInterim
-            ? joinTranscriptChunks(wsBufferedFinal, wsLastInterim)
+            ? joinStreamText(wsBufferedFinal, wsLastInterim)
             : wsBufferedFinal.trim();
           const nowEp = Date.now();
           const startEp = wsStartEpoch || Math.max(0, (wsLastSpeechEpoch || nowEp) - 2800);
@@ -7554,7 +7705,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           clearTimeout(wsCommitTimer);
 
           const updateWsInterim = () => {
-            const combined = joinTranscriptChunks(wsBufferedFinal, wsLastInterim);
+            const combined = joinStreamText(wsBufferedFinal, wsLastInterim);
             if (!combined) {
               $('interim-card').classList.add('hidden');
               return;
@@ -7598,7 +7749,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             wsLastInterim = interim.trim();
             if (wsLastInterim) clearTimeout(wsCommitTimer);
             if (finalStr.trim()) {
-              wsBufferedFinal = joinTranscriptChunks(wsBufferedFinal, finalStr.trim());
+              wsBufferedFinal = joinStreamText(wsBufferedFinal, finalStr.trim());
               scheduleWsCommit();
             }
             updateWsInterim();
@@ -7606,7 +7757,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           speechRec.onend = () => {
             // Rescue unfinalized interim words if Chrome abruptly stops recognition mid-sentence
             if (wsLastInterim.trim()) {
-              wsBufferedFinal = joinTranscriptChunks(wsBufferedFinal, wsLastInterim.trim());
+              wsBufferedFinal = joinStreamText(wsBufferedFinal, wsLastInterim.trim());
               wsLastInterim = '';
               updateWsInterim();
               scheduleWsCommit();
@@ -7866,6 +8017,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             endEpoch: spkOverride?.endEpoch || Date.now(),
             changedLikely: Boolean(spkOverride?.changedLikely),
             forceNew: !spkOverride,
+            noSplit: true,
           });
           if (!seg || skipped) return;
           const skipTranslation = shouldSkipTranslation(seg.original);
@@ -11142,6 +11294,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             translation: lastRescuePayload.source,
             timestampMs: getCurrentElapsed(),
             forceNew: true,
+            noSplit: true,
           });
           renderTranscript();
           showNotice(t('rescueAppended'));
@@ -13330,7 +13483,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.2.3';
+        const APP_CLIENT_VERSION = '3.2.4';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
