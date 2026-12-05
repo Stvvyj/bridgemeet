@@ -4486,6 +4486,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           if (!s) return true;
           const hasCjk = /[\u4E00-\u9FFF]/.test(s);
           if (!hasCjk) return false;
+          // Japanese (kana) and Korean (hangul) also use CJK ideographs, but they are NOT Chinese
+          if (/[\u3040-\u30FF\u31F0-\u31FF\uFF66-\uFF9F\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/.test(s)) return false;
           // Ignore short English acronyms/numbers (e.g. GMP, CAPA, 2026) when checking if utterance needs translation
           const latinWords = s.match(/[A-Za-z]{2,}/g) || [];
           const nonAcronymWords = latinWords.filter((w) => !/^[A-Z0-9]{2,6}$/.test(w));
@@ -4498,7 +4500,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const s = String(text || '').trim();
           if (!s) return true;
           const tgt = state.cfg.targetLang || 'zh-TW';
-          if (tgt === 'zh-TW' || tgt === 'zh-CN') return isPureChineseText(s);
+          if (tgt === 'zh-TW' || tgt === 'zh-CN') {
+            if (!isPureChineseText(s)) return false;
+            // Chinese in the other script still needs converting (簡體 → 繁體 or 繁體 → 简体)
+            const SIMPLIFIED_ONLY = /[们这说时会来对为过还没发现问题际进动产实开关条线页让认识边该样经给员价报应单设计检验试质务区较组织资讯网络习惯电话间东车门长图书无从见爱买卖亲欢觉写记读听气准备环节项确认]/;
+            const TRADITIONAL_ONLY = /[們這說時會來對為過還沒發現問題際進動產實開關條線頁讓認識邊該樣經給員價報應單設計檢驗試質務區較組織資訊網絡習慣電話間東車門長圖書無從見愛買賣親歡覺寫記讀聽氣準備環節項確認]/;
+            return tgt === 'zh-TW' ? !SIMPLIFIED_ONLY.test(s) : !TRADITIONAL_ONLY.test(s);
+          }
           if (tgt === 'ja') {
             const hasKana = /[\u3040-\u30FF]/.test(s);
             const latinWords = (s.match(/[A-Za-z]{3,}/g) || []).filter((w) => !/^[A-Z0-9]{2,6}$/.test(w));
@@ -13483,7 +13491,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.2.4';
+        const APP_CLIENT_VERSION = '3.2.5';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
