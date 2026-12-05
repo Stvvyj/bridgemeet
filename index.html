@@ -72,7 +72,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       (function () {
         try {
           var q = new URLSearchParams(location.search);
-          if (window.AndroidBridge || q.has('app')) document.documentElement.classList.add('bm-app');
+          var ua = navigator.userAgent || '';
+          // Phones get the app UI in the browser too; PC / Mac / iPad / Android tablets keep the web UI.
+          var phone = /iPhone|iPod/i.test(ua) || (/Android/i.test(ua) && /Mobile/i.test(ua)) || /Windows Phone|webOS|BlackBerry/i.test(ua);
+          if (!phone && !/iPad|Macintosh|Windows NT|CrOS|X11/i.test(ua)) {
+            try { phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e2) {}
+          }
+          if (q.has('web')) phone = false;
+          var root = document.documentElement;
+          if (window.AndroidBridge || q.has('app') || phone) {
+            root.classList.add('bm-app');
+            if (!window.AndroidBridge) root.classList.add('bm-browser');
+          }
+          // Phones and the Android WebView cannot capture other apps' / tabs' audio: drop that option there.
+          if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) root.classList.add('bm-no-dual');
         } catch (e) {}
       })();
     </script>
@@ -86,6 +99,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app #pane-transcript.hidden, html.bm-app #pane-sidebar.hidden { display: none !important; }
       html.bm-app.bm-tab-insights main { padding-bottom: calc(168px + env(safe-area-inset-bottom)) !important; }
       html.bm-app body { -webkit-tap-highlight-color: transparent; }
+      html.bm-no-dual [data-source="dual"], html.bm-no-dual #bm-src-block { display: none !important; }
       html:not(.bm-app) .bm-only { display: none !important; }
 
       /* Top bar */
@@ -2796,7 +2810,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.cfg.keyStorageMode = initialVault?.mode || (hasSess ? 'session' : 'device');
           cfgNeedsSave = true;
         }
-        if (state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual') {
+        if ((state.cfg.captureSource !== 'mic' && state.cfg.captureSource !== 'dual')
+          || (state.cfg.captureSource === 'dual' && !navigator.mediaDevices?.getDisplayMedia)) {
           state.cfg.captureSource = 'mic';
           cfgNeedsSave = true;
         }
@@ -4805,6 +4820,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         }
 
+        // Times always follow the device's own time zone; label it so exports read correctly elsewhere.
+        function deviceTzLabel(d = new Date()) {
+          const off = -d.getTimezoneOffset();
+          const h = Math.floor(Math.abs(off) / 60), mm = Math.abs(off) % 60;
+          return `GMT${off < 0 ? '-' : '+'}${h}${mm ? ':' + String(mm).padStart(2, '0') : ''}`;
+        }
+
         function buildMeetingMetaInfo(m = state.meeting) {
           const startDate = m?.startedAt ? new Date(m.startedAt) : new Date();
           const durMs = m === state.meeting ? (state.isRecording ? getCurrentElapsed() : (m.durationMs || state.elapsedMs)) : (m?.durationMs || 0);
@@ -4812,7 +4834,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const pad = (n) => String(n).padStart(2, '0');
           const dateStr = `${startDate.getFullYear()}-${pad(startDate.getMonth() + 1)}-${pad(startDate.getDate())}`;
           const startStr = `${pad(startDate.getHours())}:${pad(startDate.getMinutes())}`;
-          const endStr = `${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`;
+          const endStr = `${pad(endDate.getHours())}:${pad(endDate.getMinutes())} ${deviceTzLabel(startDate)}`;
           const attendees = getMeetingAttendeesWithDepts(m);
           return {
             title: getEffectiveMeetingTitle(m),
@@ -7444,6 +7466,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             startLevelMeter(hasTab);
             state.isRecording = true;
             if (!state.meeting.recordedAt) state.meeting.recordedAt = new Date().toISOString();
+            if (document.documentElement.classList.contains('bm-browser') && !window.__bmBgTipShown) {
+              window.__bmBgTipShown = true;
+              showNotice(isEn()
+                ? 'Phone browser: keep this page open on screen. Switching to another app pauses the microphone; use the Android app for background recording.'
+                : '手機網頁版請保持此頁在前景：切到其他 App 時瀏覽器會暫停收音。需要背景持續錄音請使用 Android App。');
+            }
             state.isPaused = false;
             startTimer();
             updateHeaderState();
@@ -8124,7 +8152,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           body.push(wPara(wRun(meta.title, { bold: true, color: '0F2C59', size: 36 }), { before: 0, after: 60 }));
           body.push(
             wPara(
-              wRun(`LingoSpan 正式會議紀錄 ｜ 匯出時間：${new Date().toLocaleString(isEn() ? 'en-US' : 'zh-TW')}`, {
+              wRun(`LingoSpan 正式會議紀錄 ｜ 匯出時間：${new Date().toLocaleString(isEn() ? 'en-US' : 'zh-TW')} ${deviceTzLabel()}`, {
                 color: '64748B',
                 size: 18,
               }),
@@ -13292,7 +13320,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.2.0';
+        const APP_CLIENT_VERSION = '3.2.1';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -13541,7 +13569,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button type="button" class="bm-card bm-engine" id="bm-engine"><span class="bm-dot"></span><span id="bm-engine-text"></span><span>›</span></button>
               <div class="bm-card" style="display:flex;flex-direction:column;gap:16px">
                 <div><p class="bm-label" data-bm="titleLabel"></p><div id="bm-title-slot"></div></div>
-                <div><p class="bm-label" data-bm="source"></p>
+                <div id="bm-src-block"><p class="bm-label" data-bm="source"></p>
                   <div class="bm-seg" id="bm-seg-source">
                     <button type="button" data-v="mic" data-bm="srcMic"></button>
                     <button type="button" data-v="dual" data-bm="srcDual"></button>
