@@ -3489,277 +3489,146 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return { speakerId: id, label: state.meeting.speakerNames[id], role: role || 'client' };
         }
 
-        function createRealtimeSpeakerTracker(hasDualTrack = false) {
+        function createRealtimeSpeakerTracker(hasDualTrack = false, opts = {}) {
+          // Voiceprint v2: per-window MFCC (c1..c19) with session-level cepstral mean/variance
+          // normalisation, utterance embedding = mean+std of normalised cepstra, duration-weighted
+          // online clustering with conservative new-speaker creation and automatic merging of
+          // clusters that turn out to be the same voice (returned as `remap` so past lines get fixed).
           const MAX_SPEAKERS = 8;
-          const RING_MS = 18000;
+          const RING_MS = 20000;
           const AUDIO_RING_MS = 65000;
           const FFT_SIZE = 512;
-          const NUM_MEL = 12;
-          const NUM_MFCC = 10; // c1..c10 (omit c0 energy for volume invariance)
+          const HOP = 256;
+          const NUM_MEL = opts.mel ?? 24;
+          const NUM_CEP = opts.cep ?? 12; // c1..c12 (c0 dropped: volume invariant)
+          const T_NEW = opts.tNew ?? 0.9;       // distance above which a long utterance may open a new speaker
+          const T_MERGE = opts.tMerge ?? 0.45;   // centroid distance below which two speakers are merged
+          const MIN_NEW_WIN = opts.minNewWin ?? 40;  // >= ~1s of voiced windows to open a new speaker
+          const USE_STD = opts.useStd ?? true;
+          const STD_W = opts.stdW ?? 0.5;
 
-          const speakers = []; // { id, mfcc: number[], pitch: number, centroid: number, count: number }
-          const frames = [];   // { ts, channel, rms, pitch, centroid, mfcc }
-          const pcmRing = [];  // { tsStart, tsEnd, pcm: Int16Array } at 16kHz for live AI voiceprint calibration
+          const speakers = []; // { id, sum: Float64Array, w, n }
+          const frames = [];   // { ts, channel, rms, wins: [{ e, cep }] }
+          const pcmRing = [];
           let lastSpeakerId = null;
-          let lastUtteranceVec = null;
+          let nextNum = 1;
 
-          // Precompute Hann window, radix-2 FFT twiddles, Mel filterbank (100–5600 Hz @ 16kHz), and DCT-II matrix
+          // global (session) cepstral stats for CMVN (Welford with slow forgetting)
+          const gMean = new Float64Array(NUM_CEP);
+          const gVar = new Float64Array(NUM_CEP).fill(1);
+          let gN = 0;
+          let floorE = Infinity;
+
           const hann = new Float32Array(FFT_SIZE);
-          for (let i = 0; i < FFT_SIZE; i++) {
-            hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (FFT_SIZE - 1)));
-          }
-
+          for (let i = 0; i < FFT_SIZE; i++) hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (FFT_SIZE - 1)));
           const bitRev = new Uint16Array(FFT_SIZE);
           const logN = Math.round(Math.log2(FFT_SIZE));
           for (let i = 0; i < FFT_SIZE; i++) {
-            let x = i;
-            let r = 0;
+            let x = i; let r = 0;
             for (let b = 0; b < logN; b++) { r = (r << 1) | (x & 1); x >>= 1; }
             bitRev[i] = r;
           }
-
+          const twRe = new Float32Array(FFT_SIZE / 2);
+          const twIm = new Float32Array(FFT_SIZE / 2);
+          for (let k = 0; k < FFT_SIZE / 2; k++) { twRe[k] = Math.cos((-2 * Math.PI * k) / FFT_SIZE); twIm[k] = Math.sin((-2 * Math.PI * k) / FFT_SIZE); }
           const fftRe = new Float32Array(FFT_SIZE);
           const fftIm = new Float32Array(FFT_SIZE);
-          const computePowerSpectrum = (sig16k) => {
+          const pow = new Float32Array(FFT_SIZE / 2 + 1);
+          const powerSpectrum = (sig, off) => {
             const n = FFT_SIZE;
-            for (let i = 0; i < n; i++) {
-              const j = bitRev[i];
-              fftRe[j] = (sig16k[i] || 0) * hann[i];
-              fftIm[j] = 0;
-            }
+            for (let i = 0; i < n; i++) { const j = bitRev[i]; fftRe[j] = (sig[off + i] || 0) * hann[i]; fftIm[j] = 0; }
             for (let size = 2; size <= n; size <<= 1) {
-              const half = size >> 1;
-              const step = (-2 * Math.PI) / size;
+              const half = size >> 1; const tstep = n / size;
               for (let i = 0; i < n; i += size) {
                 for (let k = 0; k < half; k++) {
-                  const ang = step * k;
-                  const wr = Math.cos(ang);
-                  const wi = Math.sin(ang);
-                  const idx1 = i + k;
-                  const idx2 = idx1 + half;
-                  const tr = wr * fftRe[idx2] - wi * fftIm[idx2];
-                  const ti = wr * fftIm[idx2] + wi * fftRe[idx2];
-                  fftRe[idx2] = fftRe[idx1] - tr;
-                  fftIm[idx2] = fftIm[idx1] - ti;
-                  fftRe[idx1] += tr;
-                  fftIm[idx1] += ti;
+                  const wr = twRe[k * tstep]; const wi = twIm[k * tstep];
+                  const i1 = i + k; const i2 = i1 + half;
+                  const tr = wr * fftRe[i2] - wi * fftIm[i2];
+                  const ti = wr * fftIm[i2] + wi * fftRe[i2];
+                  fftRe[i2] = fftRe[i1] - tr; fftIm[i2] = fftIm[i1] - ti;
+                  fftRe[i1] += tr; fftIm[i1] += ti;
                 }
               }
             }
-            const halfBins = n >> 1;
-            const mag = new Float32Array(halfBins + 1);
-            for (let k = 0; k <= halfBins; k++) {
-              mag[k] = fftRe[k] * fftRe[k] + fftIm[k] * fftIm[k];
-            }
-            return mag;
+            for (let k = 0; k <= n / 2; k++) pow[k] = fftRe[k] * fftRe[k] + fftIm[k] * fftIm[k];
+            return pow;
           };
-
           const hzToMel = (hz) => 2595 * Math.log10(1 + hz / 700);
           const melToHz = (mel) => 700 * (Math.pow(10, mel / 2595) - 1);
-          const melMin = hzToMel(100);
-          const melMax = hzToMel(5600);
+          const melMin = hzToMel(80); const melMax = hzToMel(7000);
           const melBins = [];
           for (let m = 0; m < NUM_MEL + 2; m++) {
             const hz = melToHz(melMin + ((melMax - melMin) * m) / (NUM_MEL + 1));
-            melBins.push(Math.max(1, Math.min(FFT_SIZE >> 1, Math.round(((FFT_SIZE + 1) * hz) / 16000))));
+            melBins.push(Math.max(1, Math.min(FFT_SIZE >> 1, Math.round((FFT_SIZE * hz) / 16000))));
           }
-
-          const dctMat = [];
-          for (let c = 1; c <= NUM_MFCC; c++) {
+          const dct = [];
+          for (let c = 1; c <= NUM_CEP; c++) {
             const row = new Float32Array(NUM_MEL);
-            for (let m = 0; m < NUM_MEL; m++) {
-              row[m] = Math.cos((Math.PI * c * (m + 0.5)) / NUM_MEL);
-            }
-            dctMat.push(row);
+            for (let m = 0; m < NUM_MEL; m++) row[m] = Math.cos((Math.PI * c * (m + 0.5)) / NUM_MEL);
+            dct.push(row);
           }
-
-          // Autocorrelation pitch (F0) on 8kHz-strided 16kHz frame (75–360 Hz human voice)
-          const estimateVoicePitch16k = (sig16k) => {
-            const stride = 2; // 8kHz effective
-            const effRate = 8000;
-            const len = Math.floor(sig16k.length / stride);
-            if (len < 220) return null;
-            const minLag = Math.floor(effRate / 360);
-            const maxLag = Math.min(len - 20, Math.floor(effRate / 75));
-            const win = Math.min(240, len - maxLag);
-            if (win < 80) return null;
-
-            let energy0 = 0;
-            for (let i = 0; i < win; i++) {
-              const v = sig16k[i * stride];
-              energy0 += v * v;
+          const logMel = new Float32Array(NUM_MEL);
+          const windowFeature = (sig, off) => {
+            const p = powerSpectrum(sig, off);
+            let tot = 1e-10;
+            for (let m = 0; m < NUM_MEL; m++) {
+              const l = melBins[m], c = melBins[m + 1], r = melBins[m + 2];
+              let e = 1e-10;
+              for (let k = l; k < c; k++) e += p[k] * ((k - l) / Math.max(1, c - l));
+              for (let k = c; k <= r; k++) e += p[k] * ((r - k) / Math.max(1, r - c));
+              logMel[m] = Math.log(e); tot += e;
             }
-            if (energy0 < 1e-6) return null;
-
-            let bestLag = -1;
-            let bestCorr = 0;
-            for (let lag = minLag; lag <= maxLag; lag++) {
-              let num = 0;
-              let den = 0;
-              for (let i = 0; i < win; i++) {
-                const a = sig16k[i * stride];
-                const b = sig16k[(i + lag) * stride];
-                num += a * b;
-                den += b * b;
-              }
-              const corr = num / Math.sqrt(energy0 * den + 1e-12);
-              if (corr > bestCorr) {
-                bestCorr = corr;
-                bestLag = lag;
-              }
-            }
-            if (bestLag < 0 || bestCorr < 0.30) return null;
-            return effRate / bestLag;
+            const cep = new Float32Array(NUM_CEP);
+            for (let c = 0; c < NUM_CEP; c++) { const row = dct[c]; let s = 0; for (let m = 0; m < NUM_MEL; m++) s += logMel[m] * row[m]; cep[c] = s; }
+            return { e: Math.log(tot), cep };
           };
 
-          const downsampleFloat16k = (float32, rate) => {
+          let carry = new Float32Array(0); // leftover samples so windows straddle callback buffers
+          const downsample16k = (float32, rate) => {
             if (!rate || rate <= 16500) return float32;
             const ratio = rate / 16000;
             const outLen = Math.floor(float32.length / ratio);
             const out = new Float32Array(outLen);
             for (let i = 0; i < outLen; i++) {
-              const start = Math.floor(i * ratio);
-              const end = Math.min(float32.length, Math.floor((i + 1) * ratio));
-              let acc = 0;
-              const cnt = Math.max(1, end - start);
-              for (let j = start; j < end; j++) acc += float32[j];
-              out[i] = acc / cnt;
+              const s = Math.floor(i * ratio); const e = Math.min(float32.length, Math.floor((i + 1) * ratio));
+              let acc = 0; for (let j = s; j < e; j++) acc += float32[j];
+              out[i] = acc / Math.max(1, e - s);
             }
             return out;
           };
 
-          const extractFeatureVec = (sig16k) => {
-            let sumSq = 0;
-            for (let i = 0; i < sig16k.length; i++) sumSq += sig16k[i] * sig16k[i];
-            const rms = Math.sqrt(sumSq / Math.max(1, sig16k.length));
-            if (rms < 0.0045 || sig16k.length < FFT_SIZE) return { rms, feat: null };
-
-            const f0 = estimateVoicePitch16k(sig16k);
-
-            // Average power spectrum over up to 2 overlapping 512-sample (32ms) windows for smooth timbre
-            const halfBins = FFT_SIZE >> 1;
-            const avgPow = new Float32Array(halfBins + 1);
-            const offsets = sig16k.length >= FFT_SIZE + 256 ? [0, Math.min(sig16k.length - FFT_SIZE, 256)] : [0];
-            for (const off of offsets) {
-              const spec = computePowerSpectrum(sig16k.subarray(off, off + FFT_SIZE));
-              for (let k = 0; k <= halfBins; k++) avgPow[k] += spec[k] / offsets.length;
-            }
-
-            // Compute Spectral Centroid (log Hz)
-            let wSum = 0;
-            let pSum = 0;
-            for (let k = 2; k <= halfBins; k++) {
-              const p = Math.sqrt(avgPow[k]);
-              wSum += p * ((k * 16000) / FFT_SIZE);
-              pSum += p;
-            }
-            const centroidHz = pSum > 1e-9 ? wSum / pSum : 1000;
-            const centroidNorm = Math.log2(Math.max(200, Math.min(5000, centroidHz)) / 1100);
-
-            // Compute 12 triangular Mel-band log energies -> 10 MFCCs (c1..c10)
-            const logMel = new Float32Array(NUM_MEL);
-            for (let m = 0; m < NUM_MEL; m++) {
-              const left = melBins[m];
-              const center = melBins[m + 1];
-              const right = melBins[m + 2];
-              let energy = 1e-10;
-              for (let k = left; k < center; k++) {
-                energy += avgPow[k] * ((k - left) / Math.max(1, center - left));
-              }
-              for (let k = center; k <= right; k++) {
-                energy += avgPow[k] * ((right - k) / Math.max(1, right - center));
-              }
-              logMel[m] = Math.log(energy);
-            }
-
-            const mfcc = new Array(NUM_MFCC).fill(0);
-            for (let c = 0; c < NUM_MFCC; c++) {
-              const row = dctMat[c];
-              let s = 0;
-              for (let m = 0; m < NUM_MEL; m++) s += logMel[m] * row[m];
-              mfcc[c] = s;
-            }
-            // L2-normalize MFCC vector for cosine comparison (completely volume-invariant)
-            let norm = 0;
-            for (let c = 0; c < NUM_MFCC; c++) norm += mfcc[c] * mfcc[c];
-            norm = Math.sqrt(norm) || 1;
-            for (let c = 0; c < NUM_MFCC; c++) mfcc[c] /= norm;
-
-            // Keep MFCC timbre even if F0 pitch wasn't crisp on noisy laptop/Zoom audio
-            const pitchSemi = f0 ? 12 * Math.log2(f0 / 150) : null;
-            return { rms, feat: { pitch: pitchSemi, centroid: centroidNorm, mfcc } };
-          };
-
-          const aggregateFrames = (list) => {
-            if (!list || !list.length) return null;
-            const pitched = list.filter((f) => f.feat && f.feat.pitch !== null);
-            let avgPitch = null;
-            if (pitched.length >= 2) {
-              const sorted = [...pitched].sort((a, b) => a.feat.pitch - b.feat.pitch);
-              const trim = Math.floor(sorted.length * 0.15);
-              const core = sorted.slice(trim, sorted.length - trim || sorted.length);
-              let pAcc = 0;
-              for (const f of core) pAcc += f.feat.pitch;
-              avgPitch = pAcc / core.length;
-            } else if (pitched.length === 1) {
-              avgPitch = pitched[0].feat.pitch;
-            }
-
-            let avgCentroid = 0;
-            const avgMfcc = new Array(NUM_MFCC).fill(0);
-            for (const f of list) {
-              avgCentroid += f.feat.centroid;
-              for (let i = 0; i < NUM_MFCC; i++) avgMfcc[i] += f.feat.mfcc[i];
-            }
-            avgCentroid /= list.length;
-            let mNorm = 0;
-            for (let i = 0; i < NUM_MFCC; i++) {
-              avgMfcc[i] /= list.length;
-              mNorm += avgMfcc[i] * avgMfcc[i];
-            }
-            mNorm = Math.sqrt(mNorm) || 1;
-            for (let i = 0; i < NUM_MFCC; i++) avgMfcc[i] /= mNorm;
-            return { pitch: avgPitch, centroid: avgCentroid, mfcc: avgMfcc };
-          };
-
-          const speakerDistance = (a, b) => {
-            // Cosine distance on unit-norm MFCCs (0 = identical timbre, 1 = orthogonal)
-            let dot = 0;
-            for (let i = 0; i < NUM_MFCC; i++) dot += a.mfcc[i] * b.mfcc[i];
-            const cosDist = Math.max(0, 1 - Math.max(-1, Math.min(1, dot)));
-            const centDiff = Math.abs(a.centroid - b.centroid) * 1.1;
-            if (a.pitch !== null && b.pitch !== null) {
-              const pitchDiff = Math.abs(a.pitch - b.pitch) / 2.6;
-              return cosDist * 4.2 + pitchDiff * 0.9 + centDiff * 0.5;
-            }
-            return cosDist * 5.0 + centDiff * 0.7;
-          };
-
           const pushFrame = (float32, rate, channel = 'mic') => {
             const now = Date.now();
-            const sig16k = downsampleFloat16k(float32, rate);
-
-            // Store rolling 16kHz PCM for live AI voiceprint calibration
+            const sig16k = downsample16k(float32, rate);
             if (!hasDualTrack || channel === 'tab') {
               const durMs = (sig16k.length / 16000) * 1000;
               const pcm = new Int16Array(sig16k.length);
-              for (let i = 0; i < sig16k.length; i++) {
-                const s = Math.max(-1, Math.min(1, sig16k[i]));
-                pcm[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
-              }
+              for (let i = 0; i < sig16k.length; i++) { const s = Math.max(-1, Math.min(1, sig16k[i])); pcm[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767); }
               pcmRing.push({ tsStart: now - durMs, tsEnd: now, pcm });
-              while (pcmRing.length > 0 && now - pcmRing[0].tsEnd > AUDIO_RING_MS) {
-                pcmRing.shift();
-              }
+              while (pcmRing.length > 0 && now - pcmRing[0].tsEnd > AUDIO_RING_MS) pcmRing.shift();
             }
-
-            const { rms, feat } = extractFeatureVec(sig16k);
-            if (rms > 0.0035 || feat) {
-              frames.push({ ts: now, channel, rms, feat });
+            let sumSq = 0;
+            for (let i = 0; i < sig16k.length; i++) sumSq += sig16k[i] * sig16k[i];
+            const rms = Math.sqrt(sumSq / Math.max(1, sig16k.length));
+            // windows over (carry + new) per channel
+            const prev = channel === 'tab' ? (pushFrame.carryTab || new Float32Array(0)) : carry;
+            const buf = new Float32Array(prev.length + sig16k.length);
+            buf.set(prev, 0); buf.set(sig16k, prev.length);
+            const wins = [];
+            let off = 0;
+            if (rms > 0.002) {
+              for (; off + FFT_SIZE <= buf.length; off += HOP) wins.push(windowFeature(buf, off));
+            } else {
+              off = Math.max(0, buf.length - FFT_SIZE + HOP);
             }
-            while (frames.length > 0 && now - frames[0].ts > RING_MS) {
-              frames.shift();
+            for (const w of wins) {
+              floorE = w.e < floorE ? w.e : floorE + 0.004;
+              if (w.e > floorE + 3) updateGlobal([w]);
             }
+            const rest = buf.slice(Math.min(off, buf.length));
+            if (channel === 'tab') pushFrame.carryTab = rest; else carry = rest;
+            frames.push({ ts: now, channel, rms, wins });
+            while (frames.length > 0 && now - frames[0].ts > RING_MS) frames.shift();
           };
 
           const exportAudioSliceWav = (fromEpoch, toEpoch) => {
@@ -3768,148 +3637,167 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const end = (toEpoch || Date.now()) + 400;
             const picked = pcmRing.filter((c) => c.tsEnd >= start && c.tsStart <= end);
             if (!picked.length) return null;
-            let total = 0;
-            for (const c of picked) total += c.pcm.length;
-            if (total < 16000) return null; // at least 1s of audio
-            const merged = new Int16Array(total);
-            let off = 0;
-            for (const c of picked) {
-              merged.set(c.pcm, off);
-              off += c.pcm.length;
-            }
+            let total = 0; for (const c of picked) total += c.pcm.length;
+            if (total < 16000) return null;
+            const merged = new Int16Array(total); let o = 0;
+            for (const c of picked) { merged.set(c.pcm, o); o += c.pcm.length; }
             return encodeInt16Wav(merged, 16000);
           };
 
-          // Real-time mid-stream speaker-turn detector: detects when Speaker B jumps in without a silence pause
+          // Collect voiced windows (top 60% energy, above noise floor) from a frame list
+          const voicedWindows = (list) => {
+            const all = [];
+            for (const f of list) for (const w of f.wins) all.push(w);
+            if (all.length < 8) return [];
+            const es = all.map((w) => w.e).sort((a, b) => a - b);
+            const floor = es[Math.floor(es.length * 0.10)];
+            const cut = Math.max(es[Math.floor(es.length * 0.40)], floor + 2.0, es[es.length - 1] - 9);
+            return all.filter((w) => w.e >= cut);
+          };
+          const updateGlobal = (wins) => {
+            for (const w of wins) {
+              gN = Math.min(gN + 1, 6000);
+              const a = 1 / gN;
+              for (let c = 0; c < NUM_CEP; c++) {
+                const d = w.cep[c] - gMean[c];
+                gMean[c] += a * d;
+                gVar[c] = (1 - a) * gVar[c] + a * d * d * (1 - a);
+              }
+            }
+          };
+          const embed = (wins) => {
+            const D = USE_STD ? NUM_CEP * 2 : NUM_CEP;
+            const v = new Float64Array(D);
+            const n = wins.length;
+            for (const w of wins) for (let c = 0; c < NUM_CEP; c++) v[c] += (w.cep[c] - gMean[c]) / Math.sqrt(gVar[c] + 1e-6);
+            for (let c = 0; c < NUM_CEP; c++) v[c] /= n;
+            if (USE_STD) {
+              for (const w of wins) for (let c = 0; c < NUM_CEP; c++) { const z = (w.cep[c] - gMean[c]) / Math.sqrt(gVar[c] + 1e-6) - v[c]; v[NUM_CEP + c] += z * z; }
+              for (let c = 0; c < NUM_CEP; c++) v[NUM_CEP + c] = (Math.sqrt(v[NUM_CEP + c] / n) - 1) * STD_W; // centred around 1
+            }
+            return v;
+          };
+          const cosDist = (a, b) => {
+            let d = 0, na = 0, nb = 0;
+            for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+            return 1 - d / Math.sqrt(na * nb + 1e-12);
+          };
+          const centroid = (s) => { const c = new Float64Array(s.sum.length); for (let i = 0; i < c.length; i++) c[i] = s.sum[i] / s.w; return c; };
+          const unitAdd = (s, v, w) => { for (let i = 0; i < v.length; i++) s.sum[i] += v[i] * w; s.w += w; s.n += 1; };
+
+          const mergeClose = () => {
+            const remap = {};
+            let merged = true;
+            while (merged && speakers.length > 1) {
+              merged = false;
+              let best = null;
+              for (let i = 0; i < speakers.length; i++) {
+                for (let j = i + 1; j < speakers.length; j++) {
+                  const d = cosDist(centroid(speakers[i]), centroid(speakers[j]));
+                  if (d < T_MERGE && (!best || d < best.d)) best = { i, j, d };
+                }
+              }
+              if (best) {
+                const a = speakers[best.i], b = speakers[best.j];
+                const keep = a.w >= b.w ? a : b; const drop = keep === a ? b : a;
+                for (let k = 0; k < keep.sum.length; k++) keep.sum[k] += drop.sum[k];
+                keep.w += drop.w; keep.n += drop.n;
+                speakers.splice(speakers.indexOf(drop), 1);
+                remap[drop.id] = keep.id;
+                for (const k of Object.keys(remap)) if (remap[k] === drop.id) remap[k] = keep.id;
+                if (lastSpeakerId === drop.id) lastSpeakerId = keep.id;
+                merged = true;
+              }
+            }
+            return Object.keys(remap).length ? remap : null;
+          };
+
           const hasAcousticSpeakerShift = (sinceEpoch) => {
             if (!sinceEpoch) return false;
             const now = Date.now();
-            if (now - sinceEpoch < 1800) return false;
-            const targetChannel = hasDualTrack ? 'tab' : null;
-            const early = frames.filter(
-              (f) => f.feat && (!targetChannel || f.channel === targetChannel) && f.ts >= sinceEpoch && f.ts <= sinceEpoch + 1200
-            );
-            const late = frames.filter(
-              (f) => f.feat && (!targetChannel || f.channel === targetChannel) && f.ts >= now - 1100
-            );
-            if (early.length < 3 || late.length < 3) return false;
-            const vEarly = aggregateFrames(early);
-            const vLate = aggregateFrames(late);
-            if (!vEarly || !vLate) return false;
-            return speakerDistance(vEarly, vLate) > 0.72;
+            if (now - sinceEpoch < 2200) return false;
+            const ch = hasDualTrack ? 'tab' : null;
+            const early = voicedWindows(frames.filter((f) => (!ch || f.channel === ch) && f.ts >= sinceEpoch && f.ts <= sinceEpoch + 1500));
+            const late = voicedWindows(frames.filter((f) => (!ch || f.channel === ch) && f.ts >= now - 1400));
+            if (early.length < 20 || late.length < 20 || speakers.length < 1) return false;
+            const ea = embed(early), la = embed(late);
+            // only a shift if the two halves match DIFFERENT known speakers clearly
+            const nearest = (v) => { let b = null, bd = Infinity; for (const s of speakers) { const d = cosDist(v, centroid(s)); if (d < bd) { bd = d; b = s; } } return { b, bd }; };
+            const x = nearest(ea), y = nearest(la);
+            return Boolean(x.b && y.b && x.b !== y.b && x.bd < T_NEW && y.bd < T_NEW && cosDist(ea, la) > T_NEW);
           };
 
-          const identifyRecentSpeaker = (lookbackMs = 4500, opts = {}) => {
+          const identifyRecentSpeaker = (lookbackMs = 4500, o = {}) => {
             const now = Date.now();
             let recent;
-            if (opts && opts.startEpoch && opts.endEpoch && opts.endEpoch >= opts.startEpoch) {
-              const sWin = opts.startEpoch - 200;
-              const eWin = opts.endEpoch + 250;
-              recent = frames.filter((f) => f.ts >= sWin && f.ts <= eWin);
+            if (o && o.startEpoch && o.endEpoch && o.endEpoch >= o.startEpoch) {
+              recent = frames.filter((f) => f.ts >= o.startEpoch - 150 && f.ts <= o.endEpoch + 250);
             } else {
               const cutoff = now - Math.max(1000, Math.min(10000, lookbackMs));
               recent = frames.filter((f) => f.ts >= cutoff);
             }
-
-            // In dual-track mode, check whether mic (me) or tab (remote speakers) dominated this exact utterance
             if (hasDualTrack && recent.length > 0) {
-              let micEnergy = 0;
-              let tabEnergy = 0;
-              for (const f of recent) {
-                if (f.channel === 'tab') tabEnergy += f.rms * f.rms;
-                else micEnergy += f.rms * f.rms;
-              }
-              if (micEnergy > tabEnergy * 1.25 && micEnergy > 0.00025) {
+              let micE = 0, tabE = 0;
+              for (const f of recent) { if (f.channel === 'tab') tabE += f.rms * f.rms; else micE += f.rms * f.rms; }
+              if (micE > tabE * 1.25 && micE > 0.00025) {
                 const changed = lastSpeakerId && lastSpeakerId !== 'spk-me';
                 lastSpeakerId = 'spk-me';
-                return {
-                  speakerId: 'spk-me',
-                  label: getSpeakerDisplayName('spk-me', '我方'),
-                  role: 'me',
-                  changedLikely: Boolean(changed),
-                };
+                return { speakerId: 'spk-me', label: getSpeakerDisplayName('spk-me', '我方'), role: 'me', changedLikely: Boolean(changed) };
               }
             }
-
-            const targetChannel = hasDualTrack ? 'tab' : null;
-            const voiced = recent.filter((f) => f.feat && (!targetChannel || f.channel === targetChannel));
-            const usable = voiced.length >= 2 ? voiced : recent.filter((f) => f.feat);
-
-            if (usable.length < 2) {
-              const fallbackId = lastSpeakerId || 'spk-1';
-              if (!speakers.length) {
-                speakers.push({ id: 'spk-1', mfcc: null, pitch: null, centroid: 0, count: 0 });
-              }
-              return {
-                speakerId: fallbackId,
-                label: getSpeakerDisplayName(fallbackId),
-                role: 'client',
-                changedLikely: false,
-              };
+            const ch = hasDualTrack ? 'tab' : null;
+            const wins = voicedWindows(recent.filter((f) => !ch || f.channel === ch));
+            if (wins.length < 12) {
+              const fb = lastSpeakerId || (speakers[0] && speakers[0].id) || 'spk-1';
+              return { speakerId: fb, label: getSpeakerDisplayName(fb), role: 'client', changedLikely: false };
             }
-
-            const curFeat = aggregateFrames(usable);
-            const prevStepDist = lastUtteranceVec ? speakerDistance(curFeat, lastUtteranceVec) : 0;
-            lastUtteranceVec = curFeat;
-
-            // Match against existing speaker voiceprints
-            let bestSpk = null;
-            let bestDist = Infinity;
-            for (const spk of speakers) {
-              if (!spk.mfcc) continue;
-              const d = speakerDistance(curFeat, spk);
-              if (d < bestDist) {
-                bestDist = d;
-                bestSpk = spk;
-              }
+            if (gN < 200) updateGlobal(wins);
+            const v = embed(wins);
+            const w = Math.min(wins.length, 400);
+            let best = null, bestD = Infinity;
+            for (const s of speakers) { const d = cosDist(v, centroid(s)); if (d < bestD) { bestD = d; best = s; } }
+            const long = wins.length >= MIN_NEW_WIN;
+            if (!best || (bestD > T_NEW && long && speakers.length < MAX_SPEAKERS)) {
+              const id = `spk-${nextNum++}`;
+              best = { id, sum: new Float64Array(v.length), w: 0, n: 0 };
+              speakers.push(best);
+              unitAdd(best, v, w);
+            } else if (bestD < T_NEW || long) {
+              unitAdd(best, v, bestD < T_NEW * 0.8 ? w : w * 0.3);
             }
-
-            // Tuned for real Zoom/Teams/laptop band-limited audio: separates distinct voices reliably
-            const NEW_SPEAKER_THRESHOLD = 0.82;
-            if (!bestSpk || (bestDist > NEW_SPEAKER_THRESHOLD && speakers.length < MAX_SPEAKERS && usable.length >= 2)) {
-              const emptySlot = speakers.find((s) => !s.mfcc);
-              if (emptySlot) {
-                emptySlot.mfcc = curFeat.mfcc.slice();
-                emptySlot.pitch = curFeat.pitch;
-                emptySlot.centroid = curFeat.centroid;
-                emptySlot.count = 1;
-                bestSpk = emptySlot;
-              } else {
-                const newId = `spk-${speakers.length + 1}`;
-                bestSpk = { id: newId, mfcc: curFeat.mfcc.slice(), pitch: curFeat.pitch, centroid: curFeat.centroid, count: 1 };
-                speakers.push(bestSpk);
-              }
-            } else if (bestSpk && bestDist < 0.55) {
-              // Only adapt centroid on confident matches so Speaker 2 doesn't corrupt Speaker 1's voiceprint!
-              const alpha = Math.max(0.06, 1 / (bestSpk.count + 4));
-              if (curFeat.pitch !== null) {
-                bestSpk.pitch = bestSpk.pitch === null ? curFeat.pitch : bestSpk.pitch * (1 - alpha) + curFeat.pitch * alpha;
-              }
-              bestSpk.centroid = bestSpk.centroid * (1 - alpha) + curFeat.centroid * alpha;
-              let n2 = 0;
-              for (let i = 0; i < NUM_MFCC; i++) {
-                bestSpk.mfcc[i] = bestSpk.mfcc[i] * (1 - alpha) + curFeat.mfcc[i] * alpha;
-                n2 += bestSpk.mfcc[i] * bestSpk.mfcc[i];
-              }
-              n2 = Math.sqrt(n2) || 1;
-              for (let i = 0; i < NUM_MFCC; i++) bestSpk.mfcc[i] /= n2;
-              bestSpk.count += 1;
+            const prevId = lastSpeakerId;
+            const remap = mergeClose();
+            if (remap && typeof opts.onRemap === 'function') {
+              try { opts.onRemap(remap); } catch {}
             }
-
-            const changedLikely = Boolean(
-              (lastSpeakerId && lastSpeakerId !== bestSpk.id) ||
-              prevStepDist > 0.62
-            );
-            lastSpeakerId = bestSpk.id;
-            return {
-              speakerId: bestSpk.id,
-              label: getSpeakerDisplayName(bestSpk.id),
-              role: 'client',
-              changedLikely,
-            };
+            let id = best.id;
+            if (remap && remap[id]) id = remap[id];
+            lastSpeakerId = id;
+            return { speakerId: id, label: getSpeakerDisplayName(id), role: 'client', changedLikely: Boolean(prevId && prevId !== id), remap };
           };
 
           return { pushFrame, identifyRecentSpeaker, exportAudioSliceWav, hasAcousticSpeakerShift };
+        }
+
+        // Merge-back of voices the tracker discovers to be the same person: relabel earlier lines
+        // (lines the user assigned by hand are left alone) and carry any custom name over.
+        function applySpeakerRemap(remap) {
+          if (!remap) return;
+          const names = state.meeting.speakerNames || (state.meeting.speakerNames = {});
+          let changed = 0;
+          for (const [from, to] of Object.entries(remap)) {
+            if (!from || !to || from === to || from === 'spk-me' || to === 'spk-me') continue;
+            if (names[from] && !names[to]) names[to] = names[from];
+            if (knownVoiceProfiles[from] && !knownVoiceProfiles[to]) knownVoiceProfiles[to] = knownVoiceProfiles[from];
+            delete knownVoiceProfiles[from];
+            for (const seg of state.meeting.segments) {
+              if (seg.manualSpeaker || seg.speakerId !== from) continue;
+              seg.speakerId = to;
+              seg.label = getSpeakerDisplayName(to);
+              changed += 1;
+            }
+          }
+          if (changed > 0) renderTranscript();
         }
 
         // ---------- Live Rolling Background AI Speaker Calibration (Every ~12s) ----------
@@ -3945,7 +3833,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const b64 = await blobToBase64(wavBlob);
             const numbered = windowSegs
               .map((s, idx) => {
-                const curTag = s.aiCalibrated ? ` [已確認:${s.speakerId}]` : '';
+                const curTag = s.aiCalibrated || s.manualSpeaker ? ` [已確認:${s.speakerId}]` : ` [目前:${s.speakerId || 'spk-1'}]`;
                 return `${idx + 1}. [${fmtTime(s.timestampMs)}]${curTag} ${s.original}`;
               })
               .join('\n');
@@ -3958,9 +3846,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               '你是專業的多人會議語者分離（Speaker Diarization）專家。',
               '請仔細聆聽這段近 1 分鐘的會議音訊，分辨每位與會者的音色、共鳴、音高、語速、口音與對話輪替關係，為下方編號逐字稿指派一致的 speakerId（spk-1、spk-2、spk-3…，最多 8 位）。',
               '關鍵規則：',
-              '1. 即使是同性別講者，也請仔細比較聲音厚薄、共鳴位置、語氣節奏與問答互動，切勿全部歸為 spk-1。',
-              '2. 若下方已有已知聲紋描述或標記 [已確認:spk-X]，同一聲音必須延續該 speakerId，保持整場前後一致。',
-              '3. 所有描述一律使用台灣繁體中文，嚴格只回傳純 JSON：',
+              '1. 最常見的錯誤是把「同一個人」拆成多位發言者。同一人即使音量、語氣、語速、與麥克風距離改變，仍是同一人，必須維持同一 speakerId。',
+              '2. 優先沿用既有編號（[目前:spk-X]、[已確認:spk-X] 與已知聲紋）。只有在確定聽到一個先前從未出現的不同聲音時，才可新增編號；沒把握時一律歸給最接近的既有發言者。',
+              '3. 只有在清楚聽出兩個不同聲音時才區分（例如音高、音色明顯不同或明確的一問一答）。',
+              '4. 標記 [已確認:spk-X] 的句子編號不可更動。',
+              '5. 所有描述一律使用台灣繁體中文，嚴格只回傳純 JSON：',
               '{"speakers":[{"id":"spk-1","voiceNote":"男聲・偏低沉語速慢"},{"id":"spk-2","voiceNote":"女聲・清亮語速較快"}],"assignments":[{"index":1,"speakerId":"spk-1"}]}',
               profileLines ? `本場已知與會者聲紋檔案（務必沿用一致編號）：\n${profileLines}` : '',
             ].filter(Boolean).join('\n');
@@ -3985,11 +3875,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
 
             let changedCount = 0;
+            // Known ids in this meeting; allow at most ONE brand-new id per calibration pass
+            const knownIds = new Set(state.meeting.segments.map((s) => s.speakerId).filter(Boolean));
+            Object.keys(knownVoiceProfiles).forEach((id) => knownIds.add(id));
+            let newIdAllowed = null;
             for (const a of assigns) {
               const idx = Number(a.index) - 1;
-              const targetId = String(a.speakerId || '').trim();
-              if (idx < 0 || idx >= windowSegs.length || !targetId) continue;
+              let targetId = String(a.speakerId || '').trim();
+              if (idx < 0 || idx >= windowSegs.length || !/^spk-\d+$/.test(targetId)) continue;
               const seg = windowSegs[idx];
+              if (seg.aiCalibrated || seg.manualSpeaker) continue;
+              if (!knownIds.has(targetId)) {
+                if (newIdAllowed === null) newIdAllowed = targetId;
+                if (targetId !== newIdAllowed) targetId = seg.speakerId || 'spk-1';
+              }
               if (seg.speakerId !== targetId) {
                 seg.speakerId = targetId;
                 seg.label = getSpeakerDisplayName(targetId);
@@ -7254,7 +7153,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             mixedRecorder.start(1000);
 
             // Real-time local acoustic speaker tracker (0 latency, 0 extra API cost)
-            speakerTracker = createRealtimeSpeakerTracker(hasTab);
+            speakerTracker = createRealtimeSpeakerTracker(hasTab, { onRemap: applySpeakerRemap });
             speakerMicProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
             speakerMicMute = audioCtx.createGain();
             speakerMicMute.gain.value = 0;
@@ -8518,6 +8417,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const targetSeg = state.meeting.segments.find((s) => s.id === editingSpeakerSegId);
               if (!targetSeg) return;
               targetSeg.speakerId = targetId;
+              targetSeg.manualSpeaker = true;
               targetSeg.role = targetId === 'spk-me' ? 'me' : 'client';
               targetSeg.label = getSpeakerDisplayName(targetId);
               saveState();
@@ -8567,6 +8467,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const customId = 'spk-custom-' + Date.now();
             state.meeting.speakerNames[customId] = finalName;
             seg.speakerId = customId;
+            seg.manualSpeaker = true;
             seg.label = finalName;
             seg.role = isMe ? 'me' : 'client';
             showNotice(`已將該句發言者改為「${finalName}」。`);
@@ -13059,7 +12960,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.1.4';
+        const APP_CLIENT_VERSION = '3.1.5';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
