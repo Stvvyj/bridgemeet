@@ -4415,6 +4415,95 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Streaming engines send consecutive, NON-overlapping pieces: join them as-is. (joinTranscriptChunks
         // strips suffix/prefix overlaps, which is right for the overlapping WAV chunks but deletes real words
         // here, e.g. "這個問題" + "問題是…" lost "問題".) Only a clear re-send of earlier text is collapsed.
+        // ---------- Early commit of a long live hypothesis ----------
+        // Some live engines only finalize text when the speaker pauses. A speaker who never pauses would
+        // leave everything in the grey "live" box. These helpers let the client cut finished sentences
+        // off the live text, and later drop those words again when the engine's own final text arrives.
+        function liveTokens(text) {
+          const out = [];
+          const re = /[぀-ヿ㐀-鿿豈-﫿가-힯]|[\p{L}\p{N}']+/gu;
+          let m;
+          const src = String(text || '');
+          while ((m = re.exec(src))) out.push({ w: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length });
+          return out;
+        }
+        // Returns the part of `text` that is not already in `committedWords` (normalized tokens, oldest first).
+        function stripCommittedPrefix(text, committedWords) {
+          const raw = String(text || '');
+          if (!committedWords || !committedWords.length) return raw.trim();
+          const toks = liveTokens(raw);
+          if (!toks.length) return raw.trim();
+          const W = toks.map((t) => t.w);
+          const C = committedWords;
+          const findSeq = (hay, needle, fromEnd) => {
+            if (!needle.length || needle.length > hay.length) return -1;
+            const last = hay.length - needle.length;
+            for (let k = 0; k <= last; k++) {
+              const i = fromEnd ? last - k : k;
+              let ok = true;
+              for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) { ok = false; break; }
+              if (ok) return i;
+            }
+            return -1;
+          };
+          // Whole text already committed (e.g. the engine's final for words we cut early)
+          if (W.length >= 3 || W.length === C.length) {
+            if (findSeq(C, W, true) >= 0) return '';
+          } else if (W.length && C.length >= W.length && W.every((w, j) => C[C.length - W.length + j] === w)) {
+            return '';
+          }
+          // The committed tail appears inside the text: keep what follows it
+          for (let k = Math.min(C.length, 14); k >= Math.min(3, C.length); k--) {
+            const i = findSeq(W, C.slice(C.length - k), true);
+            if (i >= 0) {
+              const cut = i + k;
+              return cut >= toks.length ? '' : raw.slice(toks[cut].start).trim();
+            }
+          }
+          // The text starts with the end of what was committed
+          for (let k = Math.min(C.length, W.length, 14); k >= 2; k--) {
+            let ok = true;
+            for (let j = 0; j < k; j++) if (C[C.length - k + j] !== W[j]) { ok = false; break; }
+            if (ok) return k >= toks.length ? '' : raw.slice(toks[k].start).trim();
+          }
+          return raw.trim();
+        }
+        // Where to cut a long live text: after the last finished sentence (or clause when very long).
+        // Returns { head, rest } or null when nothing should be committed yet.
+        function pickLiveCommitCut(text, ageMs) {
+          const src = String(text || '').trim();
+          if (!src) return null;
+          const units = textUnits(src);
+          const ends = [];
+          const re = /[.!?。！？]+["'」』）)]*(?=\s|$)|[。！？]+/g;
+          let m;
+          while ((m = re.exec(src))) ends.push(m.index + m[0].length);
+          const doneEnds = ends.filter((e) => src.slice(e).trim().length > 0); // a sentence is finished once more words follow it
+          let cut = -1;
+          for (const e of doneEnds) {
+            if (textUnits(src.slice(0, e)) <= CARD_MAX_UNITS) cut = e;
+          }
+          if (cut < 0 && doneEnds.length) cut = doneEnds[0];
+          if (cut > 0) {
+            const headUnits = textUnits(src.slice(0, cut));
+            if (headUnits >= Math.round(CARD_TARGET_UNITS * 0.6) || (ageMs >= 3500 && headUnits >= 8) || units >= CARD_MAX_UNITS) {
+              return { head: src.slice(0, cut).trim(), rest: src.slice(cut).trim() };
+            }
+            return null;
+          }
+          if (units >= CARD_MAX_UNITS + 12) {
+            // No sentence end yet: cut at the last clause mark, keeping a few words live
+            const reC = /[,，、;；:：]+(?=\s|$)|[，、；：]/g;
+            let c = -1;
+            while ((m = reC.exec(src))) {
+              const e = m.index + m[0].length;
+              if (src.slice(e).trim() && textUnits(src.slice(0, e)) >= CARD_TARGET_UNITS * 0.6) c = e;
+            }
+            if (c > 0) return { head: src.slice(0, c).trim(), rest: src.slice(c).trim() };
+          }
+          return null;
+        }
+
         function joinStreamText(prev, next) {
           const a = String(prev || '').trim();
           const b = String(next || '').trim();
@@ -5906,6 +5995,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let refreshTimer = null;
           let transBatchTimer = null;
           let commitTimer = null;
+          let earlyCommittedWords = []; // tokens cut from the live text before the engine finalized them
+          let earlyCommitAt = 0;
           let pcmQueue = [];
           let pcmCount = 0;
           let preConnectBuffer = [];
@@ -6197,6 +6288,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ws = new WebSocket(wsUrl);
 
             ws.onopen = () => {
+              earlyCommittedWords = [];
+              earlyCommitAt = 0;
               vocabHasZh = conversationHasChinese();
               const vocab = buildSttVocabList(300, false);
               const transcriptionCfg = vocab.length ? { customVocabulary: vocab } : {};
@@ -6257,11 +6350,36 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   }
                   if (!utteranceStartMs) utteranceStartMs = getCurrentElapsed();
                   if (!utteranceStartEpoch) utteranceStartEpoch = Date.now() - 450;
-                  currentInterim = interim.trim();
+                  currentInterim = stripCommittedPrefix(interim, earlyCommittedWords);
                   lastVoiceAt = Date.now();
+                  // Continuous speech without a pause: cut finished sentences into cards now
+                  const liveAge = utteranceStartEpoch ? Date.now() - utteranceStartEpoch : 0;
+                  const cutAt = !bufferedFinal.trim() ? pickLiveCommitCut(currentInterim, liveAge) : null;
+                  if (cutAt) {
+                    bufferedFinal = cutAt.head;
+                    earlyCommittedWords = earlyCommittedWords.concat(liveTokens(cutAt.head).map((t) => t.w)).slice(-400);
+                    earlyCommitAt = Date.now();
+                    utteranceEndEpoch = Date.now();
+                    currentInterim = '';
+                    commitUtterance(false);
+                    currentInterim = cutAt.rest;
+                    utteranceStartMs = getCurrentElapsed();
+                    utteranceStartEpoch = Date.now() - 300;
+                  }
                   updateLiveInterimUI();
                 }
-                const finalTxt = sc.inputTranscription?.text;
+                let finalTxt = sc.inputTranscription?.text;
+                if (finalTxt && finalTxt.trim() && earlyCommittedWords.length) {
+                  // Drop the words that were already turned into cards from the live text
+                  finalTxt = stripCommittedPrefix(finalTxt, earlyCommittedWords);
+                  if (!finalTxt) {
+                    currentInterim = '';
+                    updateLiveInterimUI();
+                  }
+                }
+                if (sc.turnComplete || (earlyCommitAt && Date.now() - earlyCommitAt > 20000 && !currentInterim)) {
+                  if (!sc.interimInputTranscription?.text) { earlyCommittedWords = []; earlyCommitAt = 0; }
+                }
                 if (finalTxt && finalTxt.trim()) {
                   // Split mid-stream if live acoustic voiceprint detects a new speaker jumped in without silence
                   if (bufferedFinal.trim().length >= 12 && speakerTracker?.hasAcousticSpeakerShift?.(utteranceStartEpoch)) {
@@ -13666,7 +13784,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.5.1';
+        const APP_CLIENT_VERSION = '3.5.2';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
