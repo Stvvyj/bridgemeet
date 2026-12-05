@@ -83,7 +83,7 @@ jobs:
           BRIDGEMEET_APK_VERSION_NAME: ${{ steps.ver.outputs.name }}
           BRIDGEMEET_APK_VERSION_CODE: ${{ steps.ver.outputs.code }}
         run: |
-          OUT="BridgeMeet-v${{ steps.ver.outputs.name }}.apk"
+          OUT="LingoSpan-v${{ steps.ver.outputs.name }}.apk"
           if [ "$HAS_KEYSTORE" = "true" ]; then
             gradle -p android assembleRelease
             cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
@@ -96,23 +96,23 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BridgeMeet-v${{ steps.ver.outputs.name }}.apk
-          path: BridgeMeet-v${{ steps.ver.outputs.name }}.apk
+          name: LingoSpan-v${{ steps.ver.outputs.name }}.apk
+          path: LingoSpan-v${{ steps.ver.outputs.name }}.apk
 
       - name: Attach APK to GitHub Release
         if: steps.ver.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
-          name: BridgeMeet ${{ steps.ver.outputs.tag }} (Android APK + Dual-Layer OTA)
-          files: BridgeMeet-v${{ steps.ver.outputs.name }}.apk
+          name: LingoSpan ${{ steps.ver.outputs.tag }} (Android APK + Dual-Layer OTA)
+          files: LingoSpan-v${{ steps.ver.outputs.name }}.apk
 
       # Publish the new APK to installed apps via the OTA manifest served from GitHub Pages.
       # Only for properly signed builds: a debug-signed APK cannot upgrade an installed app.
       - name: Update OTA manifest on main with the released APK
         if: env.HAS_KEYSTORE == 'true' && steps.ver.outputs.tag != ''
         run: |
-          APK="$PWD/BridgeMeet-v${{ steps.ver.outputs.name }}.apk"
+          APK="$PWD/LingoSpan-v${{ steps.ver.outputs.name }}.apk"
           git reset --hard -q   # drop the asset/manifest copies made by the earlier sync step
           git fetch --depth=1 origin main
           git checkout -B main origin/main
@@ -120,7 +120,7 @@ jobs:
             --apk-version "${{ steps.ver.outputs.name }}" \
             --apk-code "${{ steps.ver.outputs.code }}" \
             --apk-file "$APK" \
-            --apk-url "https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/BridgeMeet-v${{ steps.ver.outputs.name }}.apk"
+            --apk-url "https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/LingoSpan-v${{ steps.ver.outputs.name }}.apk"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ota-manifest.json android/app/src/main/assets/www/index.html

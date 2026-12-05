@@ -334,7 +334,7 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle("🔋 開啟背景錄音防斷線保護")
-            .setMessage("為了避免手機關閉螢幕或切換 App 時，Android 省電機制中斷錄音與 AI 轉錄，建議允許 BridgeMeet「不受電池最佳化限制」。")
+            .setMessage("為了避免手機關閉螢幕或切換 App 時，Android 省電機制中斷錄音與 AI 轉錄，建議允許 LingoSpan「不受電池最佳化限制」。")
             .setPositiveButton("立即開啟（推薦）") { _, _ -> requestBatteryOptimizationExemption() }
             .setNegativeButton("稍後再說", null)
             .show()
@@ -346,7 +346,7 @@ class MainActivity : AppCompatActivity() {
                 if (isRecordingActive) {
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle("正在錄音與轉錄中")
-                        .setMessage("要將 BridgeMeet 切換到背景繼續錄音（不中斷轉錄），還是留在畫面？")
+                        .setMessage("要將 LingoSpan 切換到背景繼續錄音（不中斷轉錄），還是留在畫面？")
                         .setPositiveButton("縮到背景繼續錄") { _, _ -> moveTaskToBack(true) }
                         .setNegativeButton("留在畫面", null)
                         .show()

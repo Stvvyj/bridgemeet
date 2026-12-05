@@ -69,14 +69,14 @@ class BridgeJsInterface(
                 val shareFile = File(exportDir, safeName)
                 FileOutputStream(shareFile).use { it.write(bytes) }
 
-                // Also persist to public Downloads/BridgeMeet folder (best effort)
+                // Also persist to public Downloads/LingoSpan folder (best effort)
                 var savedToDownloads = false
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         val values = ContentValues().apply {
                             put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
                             put(MediaStore.MediaColumns.MIME_TYPE, cleanMime)
-                            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/BridgeMeet")
+                            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/LingoSpan")
                         }
                         val uri = activity.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                         if (uri != null) {
@@ -85,7 +85,7 @@ class BridgeJsInterface(
                         }
                     } else {
                         @Suppress("DEPRECATION")
-                        val dlDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "BridgeMeet").apply { mkdirs() }
+                        val dlDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "LingoSpan").apply { mkdirs() }
                         FileOutputStream(File(dlDir, safeName)).use { it.write(bytes) }
                         savedToDownloads = true
                     }
@@ -108,7 +108,7 @@ class BridgeJsInterface(
                         }
                         activity.startActivity(Intent.createChooser(shareIntent, "分享或存入個人雲端"))
                     } else if (savedToDownloads) {
-                        Toast.makeText(activity, "已存至「下載/BridgeMeet/$safeName」", Toast.LENGTH_LONG).show()
+                        Toast.makeText(activity, "已存至「下載/LingoSpan/$safeName」", Toast.LENGTH_LONG).show()
                     } else {
                         // Could not write to public storage: fall back to the share sheet so the file is not lost
                         val contentUri = FileProvider.getUriForFile(

@@ -118,7 +118,7 @@ class OtaUpdateManager(
                                 ).show()
                             } else {
                                 AlertDialog.Builder(activity)
-                                    .setTitle("✨ 已就緒：BridgeMeet v$webVersion")
+                                    .setTitle("✨ 已就緒：LingoSpan v$webVersion")
                                     .setMessage(
                                         buildString {
                                             append("已完成網頁核心 OTA 熱更新（免重新安裝 APK，您的 API Key 與歷史紀錄皆完整保留）。")
@@ -216,7 +216,7 @@ class OtaUpdateManager(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
             AlertDialog.Builder(activity)
                 .setTitle("需要開啟「安裝未知應用程式」權限")
-                .setMessage("為了讓 BridgeMeet 自動完成 APK 更新，請在接下來的系統畫面開啟「允許來自此來源的應用程式」，開啟後再點一次檢查更新。")
+                .setMessage("為了讓 LingoSpan 自動完成 APK 更新，請在接下來的系統畫面開啟「允許來自此來源的應用程式」，開啟後再點一次檢查更新。")
                 .setPositiveButton("前往開啟") { _, _ ->
                     val intent = Intent(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -245,7 +245,7 @@ class OtaUpdateManager(
             addView(progressBar)
         }
         val dialog = AlertDialog.Builder(activity)
-            .setTitle("下載 BridgeMeet 更新")
+            .setTitle("下載 LingoSpan 更新")
             .setView(container)
             .setCancelable(false)
             .create()
@@ -320,7 +320,7 @@ class OtaUpdateManager(
                 readTimeout = 30000
                 instanceFollowRedirects = false
                 setRequestProperty("Cache-Control", "no-cache")
-                setRequestProperty("User-Agent", "BridgeMeet-Android/${BuildConfig.VERSION_NAME}")
+                setRequestProperty("User-Agent", "LingoSpan-Android/${BuildConfig.VERSION_NAME}")
             }
             val code = conn.responseCode
             if (code in 301..308) {

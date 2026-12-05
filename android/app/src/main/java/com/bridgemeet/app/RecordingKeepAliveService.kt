@@ -42,7 +42,7 @@ class RecordingKeepAliveService : Service() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
-                val meetingTitle = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "BridgeMeet" }
+                val meetingTitle = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "LingoSpan" }
                 val notification = buildNotification(meetingTitle)
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -74,7 +74,7 @@ class RecordingKeepAliveService : Service() {
         try {
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
             if (wakeLock == null) {
-                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BridgeMeet::RecordingWakeLock").apply {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LingoSpan::RecordingWakeLock").apply {
                     setReferenceCounted(false)
                 }
             }
@@ -94,7 +94,7 @@ class RecordingKeepAliveService : Service() {
                     @Suppress("DEPRECATION")
                     WifiManager.WIFI_MODE_FULL_HIGH_PERF
                 }
-                wifiLock = wm.createWifiLock(mode, "BridgeMeet::RecordingWifiLock").apply {
+                wifiLock = wm.createWifiLock(mode, "LingoSpan::RecordingWifiLock").apply {
                     setReferenceCounted(false)
                 }
             }
@@ -126,7 +126,7 @@ class RecordingKeepAliveService : Service() {
             if (existing == null) {
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "BridgeMeet 背景錄音與即時轉錄",
+                    "LingoSpan 背景錄音與即時轉錄",
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
                     description = "保持螢幕關閉或切換 App 時錄音與 AI 轉錄不中斷"

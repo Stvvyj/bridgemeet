@@ -40,7 +40,7 @@ const apkVersionCode = Number(getArg('--apk-code', String(existing.apkVersionCod
 const apkVersionName = getArg('--apk-version', existing.apkVersionName || webVersion);
 const apkUrl = getArg(
   '--apk-url',
-  existing.apkUrl || `https://github.com/Stvvyj/bridgemeet/releases/download/v${apkVersionName}/BridgeMeet-v${apkVersionName}.apk`
+  existing.apkUrl || `https://github.com/Stvvyj/bridgemeet/releases/download/v${apkVersionName}/LingoSpan-v${apkVersionName}.apk`
 );
 const apkFile = getArg('--apk-file', '');
 let apkSha256 = existing.apkSha256 || '';
