@@ -68,6 +68,126 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 @media (min-width:640px){.sm\:inline{display:inline}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:w-auto{width:auto}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:w-40{width:10rem}}
 @media (min-width:1024px){.lg\:flex{display:flex}.lg\:inline-flex{display:inline-flex}.lg\:grid{display:grid}.lg\:hidden{display:none}.lg\:grid-cols-\[minmax\(0\,1fr\)_390px\]{grid-template-columns:minmax(0,1fr) 390px}}
     </style>
+    <script id="bm-app-detect">
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search);
+          if (window.AndroidBridge || q.has('app')) document.documentElement.classList.add('bm-app');
+        } catch (e) {}
+      })();
+    </script>
+    <style id="bm-app-style">
+      /* ===== Android App-only UI (html.bm-app). Web layout is untouched. ===== */
+      html.bm-app #app > header,
+      html.bm-app #bm-subbar,
+      html.bm-app #empty-state,
+      html.bm-app #pane-sidebar > div:first-child { display: none !important; }
+      html.bm-app main { grid-template-columns: minmax(0, 1fr) !important; padding: 12px 12px calc(96px + env(safe-area-inset-bottom)) !important; gap: 12px !important; }
+      html.bm-app #pane-transcript.hidden, html.bm-app #pane-sidebar.hidden { display: none !important; }
+      html.bm-app.bm-tab-insights main { padding-bottom: calc(168px + env(safe-area-inset-bottom)) !important; }
+      html.bm-app body { -webkit-tap-highlight-color: transparent; }
+      html:not(.bm-app) .bm-only { display: none !important; }
+
+      /* Top bar */
+      #bm-topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 12px 8px 16px; background: var(--card); border-bottom: 1px solid var(--card-border); }
+      #bm-topbar .bm-brand { flex: 1; min-width: 0; }
+      #bm-topbar .bm-brand b { display: block; font-size: 20px; font-weight: 800; letter-spacing: .2px; }
+      #bm-topbar .bm-brand small { display: block; font-size: 13px; color: var(--muted-foreground); }
+      #bm-topbar .bm-rec-info { display: none; flex: 1; min-width: 0; align-items: center; gap: 10px; }
+      html.bm-rec #bm-topbar .bm-brand { display: none; }
+      html.bm-rec #bm-topbar .bm-rec-info { display: flex; }
+      html.bm-rec #bm-topbar .bm-iconbtn { display: none; }
+      .bm-rec-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--error); box-shadow: 0 0 0 4px color-mix(in srgb, var(--error) 25%, transparent); animation: bm-pulse 1.4s infinite; flex: none; }
+      html.bm-paused .bm-rec-dot { background: var(--warning); animation: none; }
+      @keyframes bm-pulse { 50% { opacity: .35; } }
+      .bm-rec-info .bm-rec-text { min-width: 0; }
+      .bm-rec-info .bm-rec-label { font-size: 13px; font-weight: 700; color: var(--error); }
+      html.bm-paused .bm-rec-info .bm-rec-label { color: var(--warning); }
+      .bm-rec-info .bm-rec-title { font-size: 14px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bm-rec-info .bm-timer { margin-left: auto; font: 700 22px/1 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+      #bm-topbar #meters-wrap { flex: none; }
+      .bm-iconbtn { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; border: 1px solid var(--border); background: var(--secondary); color: var(--foreground); cursor: pointer; }
+      .bm-iconbtn svg, .bm-nav-btn svg, .bm-dock-btn svg, .bm-sheet-item svg { width: 24px; height: 24px; }
+
+      /* Home card */
+      #bm-home { display: none; flex-direction: column; gap: 16px; }
+      html.bm-home #bm-home { display: flex; }
+      html.bm-home #pane-transcript > :not(#bm-home):not(#notice-banner) { display: none !important; }
+      .bm-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; }
+      .bm-engine { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; min-height: 56px; padding: 8px 16px !important; width: 100%; text-align: left; color: var(--foreground); cursor: pointer; }
+      .bm-engine .bm-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warning); flex: none; }
+      .bm-engine.ok .bm-dot { background: var(--success); }
+      .bm-engine span:last-child { margin-left: auto; color: var(--muted-foreground); font-size: 20px; }
+      .bm-label { font-size: 14px; font-weight: 600; color: var(--muted-foreground); margin: 0 0 8px; }
+      html.bm-app #meeting-title { width: 100% !important; min-height: 52px; font-size: 16px !important; padding: 0 14px !important; border-radius: 14px !important; }
+      .bm-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--background); border: 1px solid var(--border); }
+      .bm-seg button { flex: 1; min-height: 48px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--muted-foreground); background: transparent; border: 0; cursor: pointer; }
+      .bm-seg button.on { background: var(--primary); color: #fff; }
+      .bm-seg button:disabled { opacity: .5; }
+      .bm-row-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--secondary); color: var(--foreground); font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
+      .bm-row-btn svg { width: 22px; height: 22px; flex: none; color: var(--link); }
+      .bm-row-btn .bm-sub { margin-left: auto; color: var(--link); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+      .bm-record-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0 4px; }
+      #bm-record { width: 112px; height: 112px; border-radius: 50%; border: 0; background: var(--error); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px color-mix(in srgb, var(--error) 18%, transparent), 0 10px 30px rgba(0,0,0,.35); }
+      #bm-record svg { width: 44px; height: 44px; }
+      #bm-record:active { transform: scale(.96); }
+      .bm-record-wrap b { font-size: 18px; }
+      .bm-record-wrap small { font-size: 14px; color: var(--muted-foreground); text-align: center; }
+
+      /* Transcript (app sizes) */
+      html.bm-app #pane-transcript > div:first-child { border-radius: 16px; padding: 10px; }
+      html.bm-app .filter-btn, html.bm-app #speaker-filter-chips button { min-height: 40px; padding: 0 14px !important; font-size: 14px !important; }
+      html.bm-app #search-input { min-height: 44px; font-size: 16px !important; border-radius: 12px !important; width: 100% !important; }
+      html.bm-app #btn-quick-trans-mode, html.bm-app #btn-flip-order, html.bm-app #btn-sort-order, html.bm-app #btn-quick-download-transcript, html.bm-app #btn-retranscribe-final { min-height: 44px; padding: 0 14px !important; font-size: 14px !important; border-radius: 12px !important; }
+      html.bm-app #btn-presentation-mode, html.bm-app #btn-catchup, html.bm-app #btn-pip-captions { display: none !important; }
+      html.bm-rec #btn-flip-order, html.bm-rec #btn-sort-order, html.bm-rec #btn-quick-download-transcript, html.bm-rec #btn-retranscribe-final { display: none !important; }
+      html.bm-app #transcript-list article { border-radius: 16px; padding: 16px; }
+      html.bm-app #transcript-list article p { font-size: 15px !important; line-height: 1.55 !important; }
+      html.bm-app #transcript-list article p.font-medium { font-size: 19px !important; font-weight: 700 !important; line-height: 1.5 !important; }
+      html.bm-app #transcript-list [data-edit-speaker] { min-height: 32px; padding: 0 12px !important; font-size: 13px !important; }
+      html.bm-app #btn-composer-mode, html.bm-app #manual-role-btn, html.bm-app #btn-manual-submit, html.bm-app #btn-rescue-append { min-height: 48px; padding: 0 14px !important; font-size: 15px !important; border-radius: 12px !important; }
+      html.bm-app #manual-input { min-height: 48px; font-size: 16px !important; border-radius: 12px !important; }
+      .bm-dock-btn span { font-size: 12px; white-space: nowrap; }
+      html.bm-app #interim-text { font-size: 15px !important; }
+      html.bm-app #interim-trans { font-size: 19px !important; font-weight: 700; }
+
+      /* Side panes (app sizes) */
+      html.bm-app #pane-sidebar button:not(.bm-fab) { min-height: 44px; font-size: 14px !important; }
+      html.bm-app #pane-sidebar input, html.bm-app #pane-sidebar select, html.bm-app #pane-sidebar textarea { min-height: 44px; font-size: 16px !important; }
+      html.bm-app #pane-sidebar > div > div { border-radius: 16px; }
+
+      /* Bottom nav + recording dock */
+      #bm-nav, #bm-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--card); border-top: 1px solid var(--card-border); padding-bottom: env(safe-area-inset-bottom); }
+      #bm-nav { display: grid; grid-template-columns: repeat(4, 1fr); }
+      html.bm-rec #bm-nav { display: none; }
+      .bm-nav-btn { min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: var(--muted-foreground); font-size: 13px; font-weight: 600; cursor: pointer; }
+      .bm-nav-btn i { display: inline-flex; width: 64px; height: 32px; border-radius: 16px; align-items: center; justify-content: center; }
+      .bm-nav-btn.on { color: var(--link); }
+      .bm-nav-btn.on i { background: var(--secondary); }
+      #bm-dock { display: none; grid-template-columns: 1fr 1fr 92px 1fr 1fr; align-items: center; padding-top: 8px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+      html.bm-rec #bm-dock { display: grid; }
+      .bm-dock-btn { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: var(--foreground); font-size: 13px; font-weight: 600; cursor: pointer; }
+      .bm-dock-btn.bm-stop { justify-self: center; width: 76px; height: 76px; min-height: 0; border-radius: 50%; background: var(--error); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+      .bm-dock-btn.bm-stop svg { width: 30px; height: 30px; }
+
+      /* Minutes export bar + history FAB */
+      #bm-minutes-bar { display: none; position: fixed; left: 0; right: 0; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 35; gap: 10px; padding: 10px 12px; background: var(--card); border-top: 1px solid var(--card-border); }
+      html.bm-tab-insights:not(.bm-rec) #bm-minutes-bar { display: flex; }
+      #bm-minutes-bar button { flex: 1; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--secondary); color: var(--foreground); }
+      #bm-minutes-bar button.bm-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .bm-fab { display: none; position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 35; min-height: 56px; padding: 0 22px; border-radius: 18px; border: 0; background: var(--primary); color: #fff; font-size: 16px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
+      html.bm-tab-history:not(.bm-rec) .bm-fab { display: inline-flex; align-items: center; gap: 6px; }
+
+      /* "More" sheet */
+      #bm-sheet { position: fixed; inset: 0; z-index: 45; display: none; }
+      #bm-sheet.open { display: block; }
+      #bm-sheet .bm-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+      #bm-sheet .bm-panel { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 24px 24px 0 0; padding: 10px 12px calc(16px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; }
+      #bm-sheet .bm-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 4px auto 12px; }
+      .bm-sheet-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0 12px; border-radius: 14px; background: transparent; border: 0; color: var(--foreground); font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
+      .bm-sheet-item:active { background: var(--secondary); }
+      .bm-sheet-item .bm-sub { margin-left: auto; color: var(--muted-foreground); font-weight: 500; font-size: 14px; }
+    </style>
   </head>
   <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 overflow-x-hidden">
 <div id="app" class="min-h-full w-full max-w-full overflow-x-hidden flex flex-col">
@@ -164,7 +284,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       </header>
 
       <!-- Secondary Studio Sub-bar: Meeting Title + Scrollable Audio Capture Controls (Scrolls naturally to maximize mobile reading space) -->
-      <div class="bg-[var(--content)] border-b border-[var(--card-border)] px-3 sm:px-5 py-2">
+      <div id="bm-subbar" class="bg-[var(--content)] border-b border-[var(--card-border)] px-3 sm:px-5 py-2">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <input id="meeting-title" type="text" value="" data-i18n-placeholder="meetingTitlePlaceholder" placeholder="未命名會議（開會後自動命名，或點此輸入）" aria-label="會議名稱" class="w-full sm:w-auto flex-1 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
 
@@ -9649,7 +9769,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function setActiveTab(tab) {
-          const isDesktop = window.innerWidth >= 1024;
+          const isDesktop = window.innerWidth >= 1024 && !document.documentElement.classList.contains('bm-app');
           if (!isDesktop) {
             state.mobileTab = tab;
             $('pane-transcript').classList.toggle('hidden', tab !== 'transcript');
@@ -12964,7 +13084,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.1.3';
+        const APP_CLIENT_VERSION = '3.1.4';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -13124,6 +13244,229 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ev.preventDefault?.();
           } catch {}
         });
+
+        // ---------- Android App-only UI (html.bm-app; web layout untouched) ----------
+        (function initAppUi() {
+          const root = document.documentElement;
+          if (!root.classList.contains('bm-app')) return;
+          try {
+            const ICON = {
+              mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>',
+              doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+              clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+              more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+              gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+              theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+              upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
+              pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+              play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
+              stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+              screen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+              bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
+              book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+              share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>',
+              globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+              help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>',
+              plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+            };
+            const L = {
+              zh: {
+                tagline: 'AI 即時口譯與會議聽寫', recording: '錄音中', paused: '已暫停', untitled: '未命名會議',
+                theme: '主題', settings: '設定', titleLabel: '會議名稱', source: '收音方式', srcMic: '麥克風', srcDual: '麥克風＋系統',
+                enhance: '音訊增強', enhOff: '關閉', enhLaptop: '標準', enhFar: '遠距', lang: '口譯語言',
+                startTitle: '開始會議', startSub: '點一下開始即時聽寫與翻譯', upload: '上傳音檔轉譯',
+                navMeet: '會議', navMinutes: '紀錄', navHistory: '歷史', navMore: '更多',
+                langShort: '口譯語言', present: '投影大字', pause: '暫停', resume: '繼續', stop: '停止', catchup: '分神速覽',
+                exportWord: '匯出 Word', share: '分享', newMeeting: '新會議',
+                glossary: '術語表', exportAll: '匯出與錄音檔', uiLang: '介面語言', guide: '使用教學',
+              },
+              en: {
+                tagline: 'Live AI interpreting & meeting notes', recording: 'Recording', paused: 'Paused', untitled: 'Untitled meeting',
+                theme: 'Theme', settings: 'Settings', titleLabel: 'Meeting title', source: 'Audio source', srcMic: 'Mic', srcDual: 'Mic + System',
+                enhance: 'Voice enhance', enhOff: 'Off', enhLaptop: 'Standard', enhFar: 'Far-field', lang: 'Languages',
+                startTitle: 'Start meeting', startSub: 'Tap to start live transcription & translation', upload: 'Transcribe audio file',
+                navMeet: 'Meeting', navMinutes: 'Minutes', navHistory: 'History', navMore: 'More',
+                langShort: 'Languages', present: 'Big captions', pause: 'Pause', resume: 'Resume', stop: 'Stop', catchup: 'Catch up',
+                exportWord: 'Export Word', share: 'Share', newMeeting: 'New meeting',
+                glossary: 'Glossary', exportAll: 'Export & audio', uiLang: 'Language', guide: 'Guide',
+              },
+            };
+            const tr = (k) => (L[state.cfg.uiLang === 'en' ? 'en' : 'zh'][k] || k);
+            const clickEl = (id) => { const el = $(id); if (el && !el.disabled) el.click(); };
+            const el = (tag, attrs = {}, html = '') => {
+              const n = document.createElement(tag);
+              Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+              if (html) n.innerHTML = html;
+              return n;
+            };
+
+            // Top bar
+            const topbar = el('div', { id: 'bm-topbar' }, `
+              <div class="bm-brand"><b>BridgeMeet</b><small data-bm="tagline"></small></div>
+              <div class="bm-rec-info">
+                <span class="bm-rec-dot"></span>
+                <div class="bm-rec-text"><div class="bm-rec-label" id="bm-rec-label"></div><div class="bm-rec-title" id="bm-rec-title"></div></div>
+                <span class="bm-timer" id="bm-timer">00:00</span>
+              </div>
+              <button type="button" class="bm-iconbtn" id="bm-btn-theme" data-bm-aria="theme">${ICON.theme}</button>
+              <button type="button" class="bm-iconbtn" id="bm-btn-settings" data-bm-aria="settings">${ICON.gear}</button>`);
+            const appRoot = $('app');
+            appRoot.insertBefore(topbar, appRoot.firstChild);
+            const meters = $('meters-wrap');
+            if (meters) topbar.querySelector('.bm-rec-info').appendChild(meters);
+
+            // Home card
+            const home = el('div', { id: 'bm-home' }, `
+              <button type="button" class="bm-card bm-engine" id="bm-engine"><span class="bm-dot"></span><span id="bm-engine-text"></span><span>›</span></button>
+              <div class="bm-card" style="display:flex;flex-direction:column;gap:16px">
+                <div><p class="bm-label" data-bm="titleLabel"></p><div id="bm-title-slot"></div></div>
+                <div><p class="bm-label" data-bm="source"></p>
+                  <div class="bm-seg" id="bm-seg-source">
+                    <button type="button" data-v="mic" data-bm="srcMic"></button>
+                    <button type="button" data-v="dual" data-bm="srcDual"></button>
+                  </div></div>
+                <div><p class="bm-label" data-bm="enhance"></p>
+                  <div class="bm-seg" id="bm-seg-enhance">
+                    <button type="button" data-v="off" data-bm="enhOff"></button>
+                    <button type="button" data-v="laptop" data-bm="enhLaptop"></button>
+                    <button type="button" data-v="farfield" data-bm="enhFar"></button>
+                  </div></div>
+                <button type="button" class="bm-row-btn" id="bm-lang">${ICON.globe}<span data-bm="lang"></span><span class="bm-sub" id="bm-lang-sub"></span></button>
+              </div>
+              <div class="bm-record-wrap">
+                <button type="button" id="bm-record">${ICON.mic}</button>
+                <b data-bm="startTitle"></b><small data-bm="startSub"></small>
+              </div>
+              <button type="button" class="bm-row-btn" id="bm-upload" style="justify-content:center">${ICON.upload}<span data-bm="upload"></span></button>`);
+            const paneT = $('pane-transcript');
+            paneT.insertBefore(home, paneT.firstChild);
+            $('bm-title-slot').appendChild($('meeting-title'));
+
+            // Bottom nav
+            const navItems = [['transcript', 'navMeet', ICON.mic], ['insights', 'navMinutes', ICON.doc], ['history', 'navHistory', ICON.clock], ['more', 'navMore', ICON.more]];
+            const nav = el('nav', { id: 'bm-nav' }, navItems.map(([k, lbl, ic]) =>
+              `<button type="button" class="bm-nav-btn" data-bm-tab="${k}"><i>${ic}</i><span data-bm="${lbl}"></span></button>`).join(''));
+            document.body.appendChild(nav);
+
+            // Recording dock
+            const dock = el('div', { id: 'bm-dock' }, `
+              <button type="button" class="bm-dock-btn" id="bm-dock-present">${ICON.screen}<span data-bm="present"></span></button>
+              <button type="button" class="bm-dock-btn" id="bm-dock-pause"><span id="bm-pause-icon">${ICON.pause}</span><span id="bm-pause-label"></span></button>
+              <button type="button" class="bm-dock-btn bm-stop" id="bm-dock-stop" data-bm-aria="stop">${ICON.stop}</button>
+              <button type="button" class="bm-dock-btn" id="bm-dock-catchup">${ICON.bolt}<span data-bm="catchup"></span></button>
+              <button type="button" class="bm-dock-btn" id="bm-dock-lang">${ICON.globe}<span data-bm="langShort"></span></button>`);
+            document.body.appendChild(dock);
+
+            // Minutes export bar + history FAB
+            const minutesBar = el('div', { id: 'bm-minutes-bar' }, `
+              <button type="button" class="bm-primary" id="bm-export-word" data-bm="exportWord"></button>
+              <button type="button" id="bm-export-share" data-bm="share"></button>`);
+            document.body.appendChild(minutesBar);
+            const fab = el('button', { type: 'button', class: 'bm-fab', id: 'bm-fab-new' }, `${ICON.plus}<span data-bm="newMeeting"></span>`);
+            fab.querySelector('svg').style.cssText = 'width:22px;height:22px';
+            document.body.appendChild(fab);
+
+            // "More" sheet
+            const sheetItems = [
+              ['glossary', ICON.book, 'glossary'], ['export', ICON.share, 'exportAll'], ['settings', ICON.gear, 'settings'],
+              ['theme', ICON.theme, 'theme'], ['lang', ICON.globe, 'uiLang'], ['guide', ICON.help, 'guide'], ['new', ICON.plus, 'newMeeting'],
+            ];
+            const sheet = el('div', { id: 'bm-sheet' }, `<div class="bm-scrim"></div><div class="bm-panel"><div class="bm-grip"></div>${
+              sheetItems.map(([k, ic, lbl]) => `<button type="button" class="bm-sheet-item" data-bm-act="${k}">${ic}<span data-bm="${lbl}"></span>${k === 'lang' ? '<span class="bm-sub" id="bm-uilang-sub"></span>' : ''}</button>`).join('')
+            }</div>`);
+            document.body.appendChild(sheet);
+            const closeSheet = () => sheet.classList.remove('open');
+
+            // Wiring
+            $('bm-btn-theme').addEventListener('click', () => clickEl('btn-theme-toggle'));
+            $('bm-btn-settings').addEventListener('click', () => clickEl('btn-settings'));
+            $('bm-engine').addEventListener('click', () => clickEl('btn-settings'));
+            $('bm-lang').addEventListener('click', () => clickEl('btn-quick-trans-mode'));
+            $('bm-record').addEventListener('click', () => clickEl('btn-start'));
+            $('bm-upload').addEventListener('click', () => clickEl('btn-upload-audio'));
+            home.querySelectorAll('#bm-seg-source button').forEach((b) => b.addEventListener('click', () => {
+              document.querySelector(`[data-source="${b.dataset.v}"]`)?.click(); sync(true);
+            }));
+            home.querySelectorAll('#bm-seg-enhance button').forEach((b) => b.addEventListener('click', () => {
+              document.querySelector(`[data-enhance="${b.dataset.v}"]`)?.click(); sync(true);
+            }));
+            nav.querySelectorAll('[data-bm-tab]').forEach((b) => b.addEventListener('click', () => {
+              const k = b.dataset.bmTab;
+              if (k === 'more') { sheet.classList.add('open'); return; }
+              setActiveTab(k);
+              window.scrollTo(0, 0);
+              sync(true);
+            }));
+            $('bm-dock-present').addEventListener('click', () => clickEl('btn-presentation-mode'));
+            $('bm-dock-pause').addEventListener('click', () => { clickEl('btn-pause'); setTimeout(() => sync(true), 50); });
+            $('bm-dock-stop').addEventListener('click', () => clickEl('btn-stop'));
+            $('bm-dock-catchup').addEventListener('click', () => clickEl('btn-catchup'));
+            $('bm-dock-lang').addEventListener('click', () => clickEl('btn-quick-trans-mode'));
+            $('bm-export-word').addEventListener('click', () => clickEl('btn-export-docx'));
+            $('bm-export-share').addEventListener('click', () => clickEl('btn-export-share'));
+            fab.addEventListener('click', () => clickEl('btn-history-new-meeting'));
+            sheet.querySelector('.bm-scrim').addEventListener('click', closeSheet);
+            sheet.querySelectorAll('[data-bm-act]').forEach((b) => b.addEventListener('click', () => {
+              const act = b.dataset.bmAct;
+              closeSheet();
+              if (act === 'glossary' || act === 'export') { setActiveTab(act); window.scrollTo(0, 0); }
+              else if (act === 'settings') clickEl('btn-settings');
+              else if (act === 'theme') clickEl('btn-theme-toggle');
+              else if (act === 'lang') clickEl('btn-lang-toggle');
+              else if (act === 'guide') clickEl('btn-open-guide');
+              else if (act === 'new') clickEl('btn-header-new-meeting');
+              sync(true);
+            }));
+            window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+            // State sync
+            let lastSig = '';
+            function sync(force = false) {
+              const rec = Boolean(state.isRecording);
+              const paused = Boolean(state.isPaused);
+              const segs = state.meeting?.segments?.length || 0;
+              const tab = state.mobileTab || 'transcript';
+              const isHome = !rec && segs === 0 && tab === 'transcript';
+              root.classList.toggle('bm-rec', rec);
+              root.classList.toggle('bm-paused', rec && paused);
+              root.classList.toggle('bm-home', isHome);
+              ['transcript', 'insights', 'history', 'glossary', 'export'].forEach((k) => root.classList.toggle(`bm-tab-${k}`, tab === k));
+
+              $('bm-timer').textContent = ($('timer-text')?.textContent || '00:00').trim();
+              const title = String($('meeting-title')?.value || state.meeting?.title || '').trim();
+              const badge = ($('engine-badge')?.textContent || '').trim();
+              const langSub = ($('btn-quick-trans-mode')?.textContent || '').replace(/[🌍▾]/gu, '').trim();
+              const uiLang = state.cfg.uiLang === 'en' ? 'en' : 'zh';
+              const sig = [rec, paused, segs, tab, title, badge, langSub, uiLang, state.cfg.captureSource, state.cfg.voiceEnhance].join('|');
+              if (!force && sig === lastSig) return;
+              lastSig = sig;
+
+              document.querySelectorAll('[data-bm]').forEach((n) => { n.textContent = tr(n.dataset.bm); });
+              document.querySelectorAll('[data-bm-aria]').forEach((n) => { n.setAttribute('aria-label', tr(n.dataset.bmAria)); });
+              $('bm-rec-label').textContent = paused ? tr('paused') : tr('recording');
+              $('bm-rec-title').textContent = title || tr('untitled');
+              $('bm-pause-label').textContent = paused ? tr('resume') : tr('pause');
+              $('bm-pause-icon').innerHTML = paused ? ICON.play : ICON.pause;
+              $('bm-engine-text').textContent = badge;
+              const hasKey = ['geminiApiKey', 'sonioxApiKey', 'deepgramApiKey'].some((k) => String(state.cfg[k] || '').trim());
+              $('bm-engine').classList.toggle('ok', hasKey);
+              $('bm-lang-sub').textContent = langSub;
+              $('bm-uilang-sub').textContent = uiLang === 'en' ? 'English' : '繁體中文';
+              const src = state.cfg.captureSource || 'mic';
+              const enh = state.cfg.voiceEnhance || 'laptop';
+              home.querySelectorAll('#bm-seg-source button').forEach((b) => { b.classList.toggle('on', b.dataset.v === src); b.disabled = rec; });
+              home.querySelectorAll('#bm-seg-enhance button').forEach((b) => b.classList.toggle('on', b.dataset.v === enh));
+              const navTab = tab === 'glossary' || tab === 'export' ? 'more' : tab;
+              nav.querySelectorAll('[data-bm-tab]').forEach((b) => b.classList.toggle('on', b.dataset.bmTab === navTab));
+            }
+            setActiveTab(state.mobileTab || 'transcript');
+            sync(true);
+            setInterval(() => { try { sync(false); } catch {} }, 300);
+          } catch (err) {
+            console.error('[BridgeMeet App UI]', err);
+            root.classList.remove('bm-app');
+          }
+        })();
       })();
     
     </script>
