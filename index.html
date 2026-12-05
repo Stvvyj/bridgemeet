@@ -107,6 +107,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app, html.bm-app body { overscroll-behavior: none; overflow-x: clip; }
       html.bm-app #app { padding-top: var(--bm-topbar-h, 64px); }
       html.bm-app footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+      /* Pinned SOS composer (app): sits right above the bottom bar on the transcript screen */
+      #bm-composer { display: none; position: fixed; left: 0; right: 0; bottom: var(--bm-bottom-h, 84px); z-index: 38; padding: 8px 10px; background: var(--background); border-top: 1px solid var(--card-border); }
+      html.bm-app.bm-tab-transcript:not(.bm-home) #bm-composer { display: block; }
+      html.bm-app.bm-tab-transcript:not(.bm-home) footer { padding-bottom: calc(var(--bm-bottom-h, 84px) + var(--bm-composer-h, 64px) + 12px) !important; }
+      #bm-composer #manual-form { margin: 0; flex-wrap: nowrap; }
+      #bm-composer #manual-input { font-size: 16px; min-height: 44px; }
+      #bm-composer #btn-manual-submit { min-height: 44px; font-size: 15px; padding: 0 16px; }
+      #bm-composer #rescue-card { max-height: 42vh; overflow: auto; margin-bottom: 8px; }
+      html.bm-app #btn-composer-mode, html.bm-app #manual-role-btn, html.bm-app [data-filter] { display: none !important; }
       html.bm-app .bm-beta { white-space: nowrap; display: inline-block; font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 6px; margin-left: 4px; border-radius: 999px; vertical-align: 2px; background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); }
       .bm-credit { text-align: center; font-size: 12px; color: var(--muted-foreground); padding: 4px 0 8px; }
       .bm-credit b { color: var(--foreground); font-weight: 600; }
@@ -2133,7 +2142,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             composerModeTip: '切換「💬 筆記翻譯」或「🆘 救場大字發言」',
             composerModeNote: '💬 筆記',
             composerModeRescue: '🆘 救場',
-            rescueInputPh: '輸入想說的內容 → 秒出大字外語救場卡片＋一鍵朗讀...',
+            rescueInputPh: '🆘 輸入你想說的話，秒翻成外語…',
             btnRescueSubmit: '秒翻救場',
             btnRescueSpeak: '🔊 朗讀',
             btnRescueStopSpeak: '⏹ 停止朗讀',
@@ -13784,7 +13793,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.5.2';
+        const APP_CLIENT_VERSION = '3.5.3';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14089,6 +14098,28 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button type="button" class="bm-dock-btn" id="bm-dock-catchup">${ICON.bolt}<span data-bm="catchup"></span></button>
               <button type="button" class="bm-dock-btn" id="bm-dock-lang">${ICON.globe}<span data-bm="langShort"></span></button>`);
             document.body.appendChild(dock);
+
+            // Rescue composer pinned above the bottom bar (app keeps only the SOS speak-for-me tool)
+            const composer = el('div', { id: 'bm-composer' }, '');
+            const rescueCard = $('rescue-card');
+            const manualForm = $('manual-form');
+            if (rescueCard) composer.appendChild(rescueCard);
+            if (manualForm) composer.appendChild(manualForm);
+            document.body.appendChild(composer);
+            state.composerMode = 'rescue';
+            try { renderComposerModeUI(); } catch {}
+            document.querySelector('[data-filter="all"]')?.click();
+            const syncBottomH = () => {
+              const bar = root.classList.contains('bm-rec') ? dock : nav;
+              root.style.setProperty('--bm-bottom-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+              root.style.setProperty('--bm-composer-h', `${Math.ceil(composer.getBoundingClientRect().height)}px`);
+            };
+            syncBottomH();
+            if (typeof ResizeObserver !== 'undefined') {
+              const ro = new ResizeObserver(syncBottomH);
+              ro.observe(dock); ro.observe(nav); ro.observe(composer);
+            }
+            new MutationObserver(syncBottomH).observe(root, { attributes: true, attributeFilter: ['class'] });
 
             // Minutes export bar + history FAB
             const minutesBar = el('div', { id: 'bm-minutes-bar' }, `
