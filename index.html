@@ -4147,7 +4147,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           });
         }
 
+        // Is Chinese part of this conversation? Fixed source language decides; in auto mode look at what is
+        // actually being said (until a few lines exist, assume yes). Chinese glossary terms are only worth
+        // sending to speech recognition when someone speaks Chinese: otherwise the recognizer tends to force
+        // them into unrelated speech. English terms are always kept.
+        function conversationHasChinese() {
+          const isZh = (code) => /^(zh|yue|cmn)/i.test(String(code || ''));
+          const twoWay = (state.cfg.translationMode || 'one-way') === 'two-way';
+          if ((state.cfg.sourceLangMode || 'auto') === 'fixed') {
+            return isZh(state.cfg.sourceLang) || (twoWay && isZh(state.cfg.targetLang));
+          }
+          const recent = (state.meeting?.segments || []).slice(-30).map((sg) => String(sg.original || ''));
+          if (recent.join('').replace(/\s+/g, '').length < 40) return true;
+          return recent.some((t) => /[\u4E00-\u9FFF]/.test(t) && !/[\u3040-\u30FF\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/.test(t));
+        }
+
         function buildSttVocabList(maxCount = 200, asciiOnly = false) {
+          const latinOnly = asciiOnly || !conversationHasChinese();
           // Silently combine hidden internal people/vendors + enabled visible glossary; cap active STT terms at ~200 for optimal ASR accuracy
           const combined = [...INTERNAL_SILENT_GLOSSARY, ...getActiveVisibleGlossary()];
           const prioritized = combined.sort((a, b) => {
@@ -4164,7 +4180,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const result = [];
           for (const g of prioritized) {
             for (const tok of extractAtomicGlossaryTokens(g.term)) {
-              if (asciiOnly && !/^[A-Za-z0-9\s\-/.+&]+$/.test(tok)) continue;
+              if (latinOnly && !/^[A-Za-z0-9\s\-/.+&]+$/.test(tok)) continue;
               if (tok.length > 36) continue;
               const k = tok.toLowerCase();
               if (seen.has(k)) continue;
@@ -4208,8 +4224,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         }
 
         function glossaryPromptBlock() {
+          const keepZhTerms = conversationHasChinese();
           const valid = [...INTERNAL_SILENT_GLOSSARY, ...getActiveVisibleGlossary()].filter(
-            (g) => g.term && g.term.trim() && g.translation && g.translation.trim()
+            (g) => g.term && g.term.trim() && g.translation && g.translation.trim() && (keepZhTerms || /[A-Za-z]/.test(g.term))
           );
           if (!valid.length) return '';
           return (
@@ -5791,6 +5808,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let utteranceEndEpoch = 0;
           let noiseFloor = 0.004;
           let lastVoiceAt = 0;
+          let vocabHasZh = true;
+          let refreshPending = false;
+          // Reconnect (to send a new setup) at the next pause in speech, giving up waiting after maxWaitMs
+          const refreshWhenQuiet = (maxWaitMs = 45000) => {
+            if (refreshPending) return;
+            refreshPending = true;
+            const giveUpAt = Date.now() + maxWaitMs;
+            const tick = () => {
+              if (!running || !ws) { refreshPending = false; return; }
+              const busy = currentInterim.trim() || bufferedFinal.trim() || Date.now() - lastVoiceAt < 1200;
+              if (busy && Date.now() < giveUpAt) { refreshTimer = setTimeout(tick, 400); return; }
+              refreshPending = false;
+              ws.close(1000, 'refresh');
+            };
+            clearTimeout(refreshTimer);
+            tick();
+          };
 
           const clearTimers = () => {
             clearTimeout(reconnectTimer);
@@ -5969,6 +6003,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (queued) scheduleTranslationFlush();
             // Trigger live background AI voiceprint calibration as soon as 2+ utterances exist (12s cooldown)
             void runLiveAiSpeakerCalibration();
+            // The spoken language turned out different (e.g. no Chinese): resend the vocabulary without/with Chinese terms
+            if (setupDone && conversationHasChinese() !== vocabHasZh) refreshWhenQuiet(20000);
           };
 
           const scheduleUtteranceCommit = () => {
@@ -6035,10 +6071,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             clearTimeout(reconnectTimer);
             clearTimeout(refreshTimer);
             setupDone = false;
+            refreshPending = false;
             const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
             ws = new WebSocket(wsUrl);
 
             ws.onopen = () => {
+              vocabHasZh = conversationHasChinese();
               const vocab = buildSttVocabList(300, false);
               const transcriptionCfg = vocab.length ? { customVocabulary: vocab } : {};
               const pauseMs = Math.max(600, Math.min(3000, Number(state.cfg.pauseMs) || 1100));
@@ -6073,14 +6111,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   flushPreConnectBuffer();
                   showNotice(`Gemini 3.5 Transcribe Live 已連線（低延遲逐句即時翻譯＋即時聲紋校對＋${Math.min(300, state.glossary.length)} 筆藥廠術語）！`);
                   // Planned session refresh: wait for a pause in speech so no word is cut off mid-utterance
-                  const refreshAt = Date.now() + 9 * 60 * 1000;
-                  const tryRefresh = () => {
-                    if (!running || !ws) return;
-                    const busy = currentInterim.trim() || bufferedFinal.trim() || Date.now() - lastVoiceAt < 1200;
-                    if (busy && Date.now() - refreshAt < 45000) { refreshTimer = setTimeout(tryRefresh, 400); return; }
-                    ws.close(1000, 'refresh');
-                  };
-                  refreshTimer = setTimeout(tryRefresh, 9 * 60 * 1000);
+                  refreshTimer = setTimeout(() => refreshWhenQuiet(45000), 9 * 60 * 1000);
                   return;
                 }
                 if (msg.goAway && running) {
@@ -13491,7 +13522,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.2.5';
+        const APP_CLIENT_VERSION = '3.2.6';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
