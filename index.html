@@ -294,6 +294,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       @keyframes bmAppear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
       html.bm-app :is(#rescue-card, #bm-resume-row, #long-audio-progress, #bm-composer, .bm-toolbar) { animation: bmAppear .38s cubic-bezier(.2,.8,.25,1); }
       @media (prefers-reduced-motion: reduce) { html.bm-app * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+      html.bm-app .bm-toolbar { align-items: center; }
+      html.bm-app .bm-toolbar > #processing-indicator { grid-column: 1 / -1; min-height: 32px; padding: 0 4px; white-space: nowrap; overflow: hidden; }
+      html.bm-app:not(.bm-rec) .bm-toolbar > #processing-indicator.hidden { display: none !important; }
+      html.bm-app.bm-rec .bm-toolbar > #processing-indicator { flex: 1 1 auto; min-width: 0; margin-left: 6px; }
       /* 錄音中不需要搜尋列 */
       html.bm-app.bm-rec #transcript-search-row { display: none !important; }
       html.bm-app.bm-rec #transcript-search-row + div { border-top: 0 !important; padding-top: 0 !important; }
@@ -14253,7 +14257,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.8.0';
+        const APP_CLIENT_VERSION = '3.8.1';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14591,6 +14595,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const resumeBtn = el('button', { type: 'button', id: 'bm-resume' }, `${ICON.mic}<span data-bm="resume"></span><small data-bm="resumeSub"></small>`);
             // Transcript toolbar: one row of equal buttons
             $('btn-quick-trans-mode')?.parentElement?.classList.add('bm-toolbar');
+            // 「AI 正在處理…」移到語言按鈕同一列，不再另佔一行
+            if ($('processing-indicator') && $('btn-quick-trans-mode')?.parentElement) $('btn-quick-trans-mode').parentElement.appendChild($('processing-indicator'));
             try { renderQuickTransModeButton(); } catch {}
             // After a meeting: re-transcribe (left) and resume recording (right) side by side
             const resumeRow = el('div', { id: 'bm-resume-row' }, '');
