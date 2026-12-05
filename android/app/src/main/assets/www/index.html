@@ -402,6 +402,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app #notice-banner.bm-toast-err { border-color: color-mix(in srgb, var(--error) 70%, var(--border)) !important; background: color-mix(in srgb, color-mix(in srgb, var(--error) 45%, var(--card)) 20%, transparent) !important; }
       html.bm-app #notice-banner.bm-toast-out { transform: translateY(-14px); opacity: 0; }
       html.bm-app #notice-banner > div { max-width: none !important; }
+      /* 網頁版：通知改成浮動卡片，不推動版面 */
+      html:not(.bm-app) #notice-banner { position: fixed !important; left: 50%; top: var(--bm-web-toast-top, 72px); z-index: 45; width: min(640px, calc(100vw - 24px));
+        translate: -50% 0; margin: 0 !important; padding: 10px 14px !important; border-radius: 14px; border: 1px solid var(--border) !important;
+        font-size: 13px !important; line-height: 1.5; color: var(--foreground) !important;
+        background: color-mix(in srgb, var(--card) 82%, transparent) !important; -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+        box-shadow: 0 14px 36px rgba(0,0,0,.32), 0 2px 6px rgba(0,0,0,.14); max-height: 40vh; overflow: auto;
+        animation: bmToastIn .38s cubic-bezier(.2,.9,.3,1.15); transition: transform .3s ease, opacity .3s ease; }
+      html:not(.bm-app) #notice-banner.bm-toast-err { border-color: color-mix(in srgb, var(--error) 70%, var(--border)) !important; background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--card)) 88%, transparent) !important; }
+      html:not(.bm-app) #notice-banner.bm-toast-out { transform: translateY(-14px); opacity: 0; }
+      html:not(.bm-app) #notice-banner > div { max-width: none !important; align-items: center; }
       @keyframes bmToastIn { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
       .bm-fs-row { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 12px; color: var(--foreground); font-size: 16px; font-weight: 600; }
       .bm-fs-row svg { width: 24px; height: 24px; flex: none; }
@@ -4956,8 +4966,15 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const banner = $('notice-banner');
           $('notice-text').textContent = text;
           banner.classList.remove('hidden');
-          if (document.documentElement.classList.contains('bm-app')) {
-            // App：iPhone 式浮動通知，約 7 秒後自動收起
+          const isApp = document.documentElement.classList.contains('bm-app');
+          if (!isApp) {
+            // 網頁版：浮在標題列下方，不推動版面
+            const hdr = document.querySelector('#app > header');
+            const top = hdr ? Math.max(8, Math.round(hdr.getBoundingClientRect().bottom) + 10) : 72;
+            document.documentElement.style.setProperty('--bm-web-toast-top', `${top}px`);
+          }
+          {
+            // iPhone 式浮動通知：App 約 7 秒、網頁 8 秒（錯誤 12 秒）後自動收起
             banner.style.background = '';
             banner.classList.toggle('bm-toast-err', Boolean(isError));
             banner.classList.remove('bm-toast-out');
@@ -4965,10 +4982,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             void banner.offsetWidth;
             banner.style.animation = '';
             clearTimeout(noticeToastTimer);
-            noticeToastTimer = setTimeout(hideNoticeToast, 7000);
-            return;
+            noticeToastTimer = setTimeout(hideNoticeToast, isApp ? 7000 : (isError ? 12000 : 8000));
           }
-          banner.style.background = isError ? 'color-mix(in srgb, var(--error) 18%, var(--card))' : '';
         }
 
         // Repair the usual ways an LLM breaks JSON: a bare " inside a string (e.g. quotes in a
@@ -11418,14 +11433,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         });
         $('notice-close').addEventListener('click', (e) => {
           e.stopPropagation();
-          if (document.documentElement.classList.contains('bm-app')) hideNoticeToast();
-          else $('notice-banner').classList.add('hidden');
+          hideNoticeToast();
         });
         (() => {
           // App 浮動通知：點一下或往上滑即收起
           const banner = $('notice-banner');
           let y0 = null;
-          banner.addEventListener('click', () => { if (document.documentElement.classList.contains('bm-app')) hideNoticeToast(); });
+          banner.addEventListener('click', () => hideNoticeToast());
           banner.addEventListener('touchstart', (e) => { y0 = e.touches[0]?.clientY ?? null; }, { passive: true });
           banner.addEventListener('touchmove', (e) => {
             if (y0 === null || !document.documentElement.classList.contains('bm-app')) return;
@@ -14341,7 +14355,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.8.3';
+        const APP_CLIENT_VERSION = '3.8.4';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');

@@ -1,11 +1,11 @@
 {
-  "webVersion": "3.8.3",
+  "webVersion": "3.8.4",
   "webUrl": "https://stvvyj.github.io/lingospan/index.html",
-  "webSha256": "dd4e2d4d599368904f82049226a84d03b29a6641296fc3634d6f96d7aca85b68",
+  "webSha256": "f74b27c606267265a78a390c60792b2cc232ffc4a4db0c1d186bcf3e560daabb",
   "apkVersionCode": 2994116,
   "apkVersionName": "3.8.3",
   "apkUrl": "https://github.com/Stvvyj/lingospan/releases/download/v3.8.3/LingoSpan-v3.8.3.apk",
   "apkSha256": "603021ff7dba46270f382ae2dcf8e5eca4580cb52cb27785ab5884c92bb35752",
   "releaseNotes": "• 企業會議紀錄範本（含部門歸類待辦＋純前端 Word .docx 匯出＋本機同步資料夾／原生分享）\n• 深淺／跟隨系統主題、對話排序與防捲動干擾、會議室投影大字模式、桌面浮動字幕 (PiP)\n• Android 防睡眠＋關閉螢幕背景持續錄音轉錄＋雙層 OTA 自動更新",
-  "updatedAt": "2026-12-05T11:23:28.037Z"
+  "updatedAt": "2026-12-05T11:24:44.431Z"
 }
