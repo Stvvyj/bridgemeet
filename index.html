@@ -103,7 +103,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html:not(.bm-app) .bm-only { display: none !important; }
 
       /* Top bar */
-      #bm-topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 12px 8px 16px; background: var(--card); border-bottom: 1px solid var(--card-border); }
+      /* Top bar is pinned (fixed, not sticky) and the page never stretches/bounces, so the bar cannot move */
+      html.bm-app, html.bm-app body { overscroll-behavior: none; overflow-x: clip; }
+      html.bm-app #app { padding-top: var(--bm-topbar-h, 64px); }
+      html.bm-app footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+      .bm-credit { text-align: center; font-size: 12px; color: var(--muted-foreground); padding: 4px 0 8px; }
+      .bm-credit b { color: var(--foreground); font-weight: 600; }
+      #bm-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; touch-action: pan-y; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 12px 8px 16px; background: var(--card); border-bottom: 1px solid var(--card-border); }
       #bm-topbar .bm-brand { flex: 1; min-width: 0; }
       #bm-topbar .bm-brand b { display: block; font-size: 20px; font-weight: 800; letter-spacing: .2px; }
       #bm-topbar .bm-brand small { display: block; font-size: 13px; color: var(--muted-foreground); }
@@ -13522,7 +13528,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.2.6';
+        const APP_CLIENT_VERSION = '3.2.7';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -13770,6 +13776,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             appRoot.insertBefore(topbar, appRoot.firstChild);
             const meters = $('meters-wrap');
             if (meters) topbar.querySelector('.bm-rec-info').appendChild(meters);
+            // Content starts below the pinned bar, whatever its height
+            const syncTopbarH = () => root.style.setProperty('--bm-topbar-h', `${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+            syncTopbarH();
+            if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncTopbarH).observe(topbar);
 
             // Home card
             const home = el('div', { id: 'bm-home' }, `
@@ -13793,7 +13803,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 <button type="button" id="bm-record">${ICON.mic}</button>
                 <b data-bm="startTitle"></b><small data-bm="startSub"></small>
               </div>
-              <button type="button" class="bm-row-btn" id="bm-upload" style="justify-content:center">${ICON.upload}<span data-bm="upload"></span></button>`);
+              <button type="button" class="bm-row-btn" id="bm-upload" style="justify-content:center">${ICON.upload}<span data-bm="upload"></span></button>
+              <div class="bm-credit">LingoSpan · Created by <b>FC Kuo</b></div>`);
             const paneT = $('pane-transcript');
             paneT.insertBefore(home, paneT.firstChild);
             // First run: the web onboarding (how to get a Gemini API key) lives in the hidden empty state; show it on the app home.
@@ -13831,7 +13842,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ];
             const sheet = el('div', { id: 'bm-sheet' }, `<div class="bm-scrim"></div><div class="bm-panel"><div class="bm-grip"></div>${
               sheetItems.map(([k, ic, lbl]) => `<button type="button" class="bm-sheet-item" data-bm-act="${k}">${ic}<span data-bm="${lbl}"></span>${k === 'lang' ? '<span class="bm-sub" id="bm-uilang-sub"></span>' : ''}</button>`).join('')
-            }</div>`);
+            }<div class="bm-credit" style="padding-top:12px">LingoSpan v${APP_CLIENT_VERSION} · Created by <b>FC Kuo</b></div></div>`);
             document.body.appendChild(sheet);
             const closeSheet = () => sheet.classList.remove('open');
 
