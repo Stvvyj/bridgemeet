@@ -209,6 +209,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-tab-insights:not(.bm-rec) #bm-minutes-bar { display: flex; }
       #bm-minutes-bar button { flex: 1; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--secondary); color: var(--foreground); }
       #bm-minutes-bar button.bm-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+      #bm-resume { display: none; width: 100%; justify-content: center; align-items: center; gap: 10px; min-height: 56px; padding: 0 22px; border-radius: 16px; border: 0; background: var(--error); color: #fff; font-size: 16px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; white-space: nowrap; }
+      #bm-resume svg { width: 22px; height: 22px; }
+      #bm-resume small { font-weight: 500; opacity: .85; font-size: 13px; }
+      html.bm-has-meeting.bm-tab-transcript:not(.bm-rec) #bm-resume { display: inline-flex; }
       .bm-fab { display: none; position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 35; min-height: 56px; padding: 0 22px; border-radius: 18px; border: 0; background: var(--primary); color: #fff; font-size: 16px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
       html.bm-tab-history:not(.bm-rec) .bm-fab { display: inline-flex; align-items: center; gap: 6px; }
 
@@ -3174,6 +3178,195 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const ty = String(blob?.type || '');
           return ty.includes('mp4') || ty.includes('m4a') ? 'm4a' : ty.includes('ogg') ? 'ogg' : ty.includes('wav') ? 'wav' : ty.includes('mpeg') ? 'mp3' : 'webm';
         }
+        // ---------- Joining recordings: "stop" then "continue" keeps ONE recording for the meeting ----------
+        // MediaRecorder WebM (Chrome / Android WebView): append the second file's clusters to the first with their
+        // timecodes shifted, so the result is one continuous WebM (no re-encoding). Anything else (Safari's MP4, or
+        // a codec change between parts) is decoded and rewritten as 16 kHz mono WAV.
+        const EBML_ID = { EBML: 0x1A45DFA3, SEGMENT: 0x18538067, CLUSTER: 0x1F43B675, TRACKS: 0x1654AE6B, INFO: 0x1549A966, TIMECODE: 0xE7, SIMPLEBLOCK: 0xA3, BLOCKGROUP: 0xA0, BLOCK: 0xA1 };
+        function ebmlReadId(b, p) {
+          const first = b[p];
+          let len = 1;
+          while (len <= 4 && !(first & (0x80 >> (len - 1)))) len++;
+          if (len > 4) throw new Error('bad id');
+          let v = 0;
+          for (let i = 0; i < len; i++) v = v * 256 + b[p + i];
+          return { id: v, len };
+        }
+        function ebmlReadSize(b, p) {
+          const first = b[p];
+          let len = 1;
+          while (len <= 8 && !(first & (0x80 >> (len - 1)))) len++;
+          if (len > 8) throw new Error('bad size');
+          let v = first & (0xFF >> len);
+          let allOnes = v === (0xFF >> len);
+          for (let i = 1; i < len; i++) { v = v * 256 + b[p + i]; if (b[p + i] !== 0xFF) allOnes = false; }
+          return { size: allOnes ? -1 : v, len };
+        }
+        function ebmlEncodeSize8(n) {
+          const out = new Uint8Array(8);
+          out[0] = 0x01;
+          let v = n;
+          for (let i = 7; i >= 1; i--) { out[i] = v % 256; v = Math.floor(v / 256); }
+          return out;
+        }
+        function ebmlUintElement(id, value) {
+          const bytes = [];
+          let v = Math.max(0, Math.round(value));
+          do { bytes.unshift(v % 256); v = Math.floor(v / 256); } while (v > 0);
+          return new Uint8Array([id, 0x80 | bytes.length, ...bytes]);
+        }
+        // -> { headEnd, tracks: Uint8Array|null, clusters: [{ tc, children: Uint8Array[], start, end }], endMs }
+        function parseMediaRecorderWebm(b) {
+          let p = 0;
+          const h = ebmlReadId(b, p);
+          if (h.id !== EBML_ID.EBML) throw new Error('not webm');
+          const hs = ebmlReadSize(b, p + h.len);
+          p += h.len + hs.len + hs.size;
+          const seg = ebmlReadId(b, p);
+          if (seg.id !== EBML_ID.SEGMENT) throw new Error('no segment');
+          const segSize = ebmlReadSize(b, p + seg.len);
+          const segSizePos = p + seg.len;
+          p += seg.len + segSize.len;
+          const segEnd = segSize.size < 0 ? b.length : Math.min(b.length, p + segSize.size);
+          let tracks = null;
+          let firstClusterAt = -1;
+          const clusters = [];
+          let endMs = 0;
+          while (p < segEnd) {
+            const el = ebmlReadId(b, p);
+            const sz = ebmlReadSize(b, p + el.len);
+            const dataStart = p + el.len + sz.len;
+            if (el.id === EBML_ID.CLUSTER) {
+              if (firstClusterAt < 0) firstClusterAt = p;
+              const cEnd = sz.size < 0 ? segEnd : Math.min(segEnd, dataStart + sz.size);
+              let q = dataStart;
+              let tc = 0;
+              const children = [];
+              while (q < cEnd) {
+                const ch = ebmlReadId(b, q);
+                if (sz.size < 0 && ![EBML_ID.TIMECODE, EBML_ID.SIMPLEBLOCK, EBML_ID.BLOCKGROUP, 0xAB, 0xA7, 0xEC].includes(ch.id)) break;
+                const cs = ebmlReadSize(b, q + ch.len);
+                if (cs.size < 0) throw new Error('unknown child size');
+                const cData = q + ch.len + cs.len;
+                const cEndEl = cData + cs.size;
+                if (cEndEl > b.length) break; // truncated tail (crash): keep what is complete
+                if (ch.id === EBML_ID.TIMECODE) {
+                  tc = 0;
+                  for (let i = cData; i < cEndEl; i++) tc = tc * 256 + b[i];
+                } else {
+                  children.push(b.subarray(q, cEndEl));
+                  if (ch.id === EBML_ID.SIMPLEBLOCK || ch.id === EBML_ID.BLOCKGROUP) {
+                    let r = cData;
+                    if (ch.id === EBML_ID.BLOCKGROUP) {
+                      const inner = ebmlReadId(b, r);
+                      const isz = ebmlReadSize(b, r + inner.len);
+                      r += inner.len + isz.len;
+                    }
+                    const tn = ebmlReadSize(b, r);
+                    const rel = ((b[r + tn.len] << 8) | b[r + tn.len + 1]) << 16 >> 16;
+                    endMs = Math.max(endMs, tc + rel + 20);
+                  }
+                }
+                q = cEndEl;
+              }
+              clusters.push({ tc, children });
+              p = q;
+              if (q < cEnd && sz.size >= 0) p = cEnd;
+              continue;
+            }
+            if (sz.size < 0) throw new Error('unknown size element');
+            if (el.id === EBML_ID.TRACKS) tracks = b.subarray(p, dataStart + sz.size);
+            p = dataStart + sz.size;
+          }
+          return { segSizePos, segSizeLen: segSize.len, segSizeKnown: segSize.size >= 0, tracks, firstClusterAt, clusters, endMs };
+        }
+        // Track settings without the per-recording random TrackUID (and other IDs), for comparing two recordings
+        function webmTrackSignature(tracksEl) {
+          if (!tracksEl) return '';
+          const out = [];
+          const walk = (b, start, end, depth) => {
+            let p = start;
+            while (p < end) {
+              const el = ebmlReadId(b, p);
+              const sz = ebmlReadSize(b, p + el.len);
+              const ds = p + el.len + sz.len;
+              const de = ds + Math.max(0, sz.size);
+              if (el.id === 0x1654AE6B || el.id === 0xAE || el.id === 0xE1) { out.push(`<${el.id.toString(16)}>`); walk(b, ds, de, depth + 1); }
+              else if (el.id !== 0x73C5 && el.id !== 0xD7 && el.id !== 0x73A4 && el.id !== 0xEC) out.push(`${el.id.toString(16)}=${Array.from(b.subarray(ds, de)).join(',')}`);
+              p = de;
+            }
+          };
+          walk(tracksEl, 0, tracksEl.length, 0);
+          return out.join('|');
+        }
+        function sameBytes(a, b) {
+          if (!a || !b || a.length !== b.length) return false;
+          for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+          return true;
+        }
+        async function joinWebmRecordings(first, second) {
+          const a = new Uint8Array(await first.arrayBuffer());
+          const b = new Uint8Array(await second.arrayBuffer());
+          const pa = parseMediaRecorderWebm(a);
+          const pb = parseMediaRecorderWebm(b);
+          if (!pa.tracks || webmTrackSignature(pa.tracks) !== webmTrackSignature(pb.tracks)) throw new Error('incompatible tracks');
+          if (pa.segSizeKnown || pa.firstClusterAt < 0) throw new Error('incompatible segment');
+          // Append the second file's clusters after the first file's audio, with their timecodes shifted
+          const offset = Math.ceil(pa.endMs);
+          const parts = [a];
+          for (const c of pb.clusters) {
+            if (!c.children.length) continue;
+            const tcEl = ebmlUintElement(EBML_ID.TIMECODE, c.tc + offset);
+            const bodyLen = tcEl.length + c.children.reduce((n, x) => n + x.length, 0);
+            parts.push(new Uint8Array([0x1F, 0x43, 0xB6, 0x75]), ebmlEncodeSize8(bodyLen), tcEl, ...c.children);
+          }
+          return new Blob(parts, { type: first.type || second.type || 'audio/webm' });
+        }
+        function encodeWavMono16(samples, rate) {
+          const buf = new ArrayBuffer(44 + samples.length * 2);
+          const v = new DataView(buf);
+          const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+          w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+          v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data');
+          v.setUint32(40, samples.length * 2, true);
+          for (let i = 0; i < samples.length; i++) {
+            const x = Math.max(-1, Math.min(1, samples[i]));
+            v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true);
+          }
+          return new Blob([buf], { type: 'audio/wav' });
+        }
+        async function joinRecordingsAsWav(blobs) {
+          const rate = 16000;
+          const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          const decoded = [];
+          for (const bl of blobs) {
+            const ctx = new Ctx(1, rate, rate);
+            const ab = await ctx.decodeAudioData(await bl.arrayBuffer());
+            const ch0 = ab.getChannelData(0);
+            if (ab.numberOfChannels > 1) {
+              const ch1 = ab.getChannelData(1);
+              const mono = new Float32Array(ch0.length);
+              for (let i = 0; i < mono.length; i++) mono[i] = (ch0[i] + ch1[i]) / 2;
+              decoded.push(mono);
+            } else decoded.push(ch0);
+          }
+          const total = decoded.reduce((n, x) => n + x.length, 0);
+          const all = new Float32Array(total);
+          let off = 0;
+          for (const d of decoded) { all.set(d, off); off += d.length; }
+          return encodeWavMono16(all, rate);
+        }
+        async function joinRecordings(first, second) {
+          if (!first || !first.size) return second;
+          if (!second || !second.size) return first;
+          const isWebm = (x) => !x.type || /webm/i.test(x.type);
+          if (isWebm(first) && isWebm(second)) {
+            try { return await joinWebmRecordings(first, second); } catch (err) { console.warn('[BridgeMeet] WebM join fell back to WAV', err); }
+          }
+          return joinRecordingsAsWav([first, second]);
+        }
+
         function setCurrentAudioBlob(blob) {
           state.audioBlob = blob || null;
           if (state.audioUrl) { try { URL.revokeObjectURL(state.audioUrl); } catch {} }
@@ -7543,6 +7736,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             state.meeting.titlePrompted = true;
           }
 
+          // Continuing a stopped meeting: its earlier recording is joined with this part when recording stops
+          resumeBaseRecording = null;
+          if (state.meeting.segments.length > 0) {
+            resumeBaseRecording = { meetingId: state.meeting.id, blob: state.audioBlob || (await archiveGetRecording(state.meeting.id)) || null };
+          }
+
           if (state.meeting.segments.length === 0) {
             accumulatedMs = 0;
             state.elapsedMs = 0;
@@ -8014,6 +8213,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           updateHeaderState();
         }
 
+        let resumeBaseRecording = null;
+
         async function stopSession() {
           clearInterval(timerInterval);
           accumulatedMs = getCurrentElapsed();
@@ -8025,11 +8226,26 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           state.isRecording = false;
           state.isPaused = false;
 
-          if (blob) {
-            state.audioBlob = blob;
+          let fullBlob = blob;
+          const base = resumeBaseRecording;
+          resumeBaseRecording = null;
+          if (blob && base?.blob && base.meetingId === state.meeting.id) {
+            try {
+              fullBlob = await joinRecordings(base.blob, blob);
+            } catch (err) {
+              console.warn('[BridgeMeet] could not join recordings', err);
+              fullBlob = base.blob.size >= blob.size ? base.blob : blob;
+              showNotice(isEn() ? 'Could not join this part to the earlier recording; the longer part was kept.' : '這段錄音無法與先前的錄音合併，已保留較長的一段。', true);
+            }
+          } else if (!blob && base?.blob && base.meetingId === state.meeting.id) {
+            fullBlob = base.blob;
+          }
+          if (fullBlob) {
+            state.audioBlob = fullBlob;
             if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-            state.audioUrl = URL.createObjectURL(blob);
-            void archiveSaveRecording(state.meeting.id, blob);
+            state.audioUrl = URL.createObjectURL(fullBlob);
+            // Once the whole recording is safely archived, the live backup (this part only) is no longer needed
+            void archiveSaveRecording(state.meeting.id, fullBlob).then((ok) => { if (ok && !state.isRecording) void clearAudioBackupDb(); });
           }
 
           state.meeting.durationMs = state.elapsedMs;
@@ -8768,7 +8984,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           $('btn-pause').classList.toggle('hidden', !state.isRecording);
           $('btn-stop').classList.toggle('hidden', !state.isRecording);
           $('btn-pause').textContent = state.isPaused ? t('btnResume') : t('btnPause');
-          $('btn-start-label').textContent = t('btnStart');
+          $('btn-start-label').textContent = state.meeting.segments.length > 0 ? (isEn() ? 'Continue recording' : '繼續錄音') : t('btnStart');
 
           const dot = $('rec-dot');
           if (state.isRecording && !state.isPaused) {
@@ -13553,7 +13769,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.2.7';
+        const APP_CLIENT_VERSION = '3.2.8';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -13693,7 +13909,13 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               // Live backup belongs to another (earlier) meeting: file it under that meeting instead
               if (await archiveSaveRecording(backup.meetingId, backup.blob)) void clearAudioBackupDb();
             } else if (backup?.blob && backup.blob.size >= 2048) {
-              setCurrentAudioBlob(backup.blob);
+              const earlier = await archiveGetRecording(state.meeting.id);
+              let restored = backup.blob;
+              if (earlier && earlier.size) {
+                try { restored = await joinRecordings(earlier, backup.blob); } catch { restored = earlier.size >= backup.blob.size ? earlier : backup.blob; }
+                if (await archiveSaveRecording(state.meeting.id, restored)) void clearAudioBackupDb();
+              }
+              setCurrentAudioBlob(restored);
               renderExportPanel();
               updateRediarizeButtonState();
               showNotice(t('audioBackupRestored', { mb: (backup.blob.size / 1024 / 1024).toFixed(2) }));
@@ -13760,6 +13982,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 langShort: '口譯語言', present: '投影大字', pause: '暫停', resume: '繼續', stop: '停止', catchup: '分神速覽',
                 exportWord: '匯出 Word', share: '分享', newMeeting: '新會議',
                 glossary: '術語表', exportAll: '匯出與錄音檔', uiLang: '介面語言', guide: '使用教學',
+                resume: '繼續錄音', resumeSub: '同一場會議',
                 titleSmall: '本場會議 · 點標題可修改 ✎', titlePending: 'AI 命名中…', renameTitle: '修改會議名稱',
                 renameHint: '留空則由 AI 依會議內容自動命名', cancel: '取消', save: '儲存',
               },
@@ -13772,6 +13995,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 langShort: 'Languages', present: 'Big captions', pause: 'Pause', resume: 'Resume', stop: 'Stop', catchup: 'Catch up',
                 exportWord: 'Export Word', share: 'Share', newMeeting: 'New meeting',
                 glossary: 'Glossary', exportAll: 'Export & audio', uiLang: 'Language', guide: 'Guide',
+                resume: 'Continue recording', resumeSub: 'same meeting',
                 titleSmall: 'This meeting · tap title to rename ✎', titlePending: 'AI is naming…', renameTitle: 'Rename meeting',
                 renameHint: 'Leave empty to let AI name it from the conversation', cancel: 'Cancel', save: 'Save',
               },
@@ -13856,6 +14080,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button type="button" class="bm-primary" id="bm-export-word" data-bm="exportWord"></button>
               <button type="button" id="bm-export-share" data-bm="share"></button>`);
             document.body.appendChild(minutesBar);
+            const resumeBtn = el('button', { type: 'button', id: 'bm-resume' }, `${ICON.mic}<span data-bm="resume"></span><small data-bm="resumeSub"></small>`);
+            paneT.insertBefore(resumeBtn, home.nextSibling);
+            resumeBtn.addEventListener('click', () => clickEl('btn-start'));
             const fab = el('button', { type: 'button', class: 'bm-fab', id: 'bm-fab-new' }, `${ICON.plus}<span data-bm="newMeeting"></span>`);
             fab.querySelector('svg').style.cssText = 'width:22px;height:22px';
             document.body.appendChild(fab);
