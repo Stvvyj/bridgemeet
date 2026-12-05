@@ -13345,7 +13345,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.2.1';
+        const APP_CLIENT_VERSION = '3.2.2';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -13614,6 +13614,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               <button type="button" class="bm-row-btn" id="bm-upload" style="justify-content:center">${ICON.upload}<span data-bm="upload"></span></button>`);
             const paneT = $('pane-transcript');
             paneT.insertBefore(home, paneT.firstChild);
+            // First run: the web onboarding (how to get a Gemini API key) lives in the hidden empty state; show it on the app home.
+            ['gemini-setup-guide', 'gemini-unlock-card'].reverse().forEach((id) => { const n = $(id); if (n) home.insertBefore(n, home.firstChild); });
             $('bm-title-slot').appendChild($('meeting-title'));
 
             // Bottom nav
