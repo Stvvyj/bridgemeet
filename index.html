@@ -338,7 +338,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
               <button id="btn-header-history" type="button" data-i18n-title="headerHistoryTooltip" title="開啟本機歷史會議清單（隨時檢視、改名、匯出或刪除過往會議）" class="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
                 <span aria-hidden="true">🕒</span>
-                <span data-i18n="btnHeaderHistory">歷史會議</span>
+                <span data-i18n="btnHeaderHistory">歷史</span>
                 <span id="header-history-count" class="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs leading-none">0</span>
               </button>
             </div>
@@ -349,11 +349,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           <!-- Row 3 (Mobile Only < lg): Docked 5-Tab Bar directly inside sticky header — zero gap & zero overlap! -->
           <nav class="lg:hidden pt-1.5 border-t border-[var(--card-border)]" aria-label="行動版分頁">
             <div class="grid grid-cols-5 gap-1">
-              <button type="button" data-mobile-tab="transcript" data-i18n="mTabTranscript" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">字幕</button>
+              <button type="button" data-mobile-tab="transcript" data-i18n="mTabTranscript" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">會議</button>
               <button type="button" data-mobile-tab="history" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]"><span data-i18n="mTabHistory">歷史</span> <span id="mobile-history-count" class="font-mono opacity-70">(0)</span></button>
-              <button type="button" data-mobile-tab="insights" data-i18n="mTabInsights" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">摘要</button>
-              <button type="button" data-mobile-tab="glossary" data-i18n="mTabGlossary" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">術語</button>
-              <button type="button" data-mobile-tab="export" data-i18n="mTabExport" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">匯出</button>
+              <button type="button" data-mobile-tab="insights" data-i18n="mTabInsights" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">AI摘要</button>
+              <button type="button" data-mobile-tab="glossary" data-i18n="mTabGlossary" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">術語表</button>
+              <button type="button" data-mobile-tab="export" data-i18n="mTabExport" style="font-size:11px;letter-spacing:-0.4px;white-space:nowrap" class="mobile-tab-btn py-1.5 rounded-md text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">匯出與錄音檔</button>
             </div>
           </nav>
         </div>
@@ -507,10 +507,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <button id="btn-empty-start" type="button" data-i18n="btnEmptyStart" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer hover:opacity-90" style="border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 2px rgba(92,179,255,0.4), 0 4px 12px rgba(43,139,230,0.35);">
-                  🎙 立即開始錄音
+                  🎙 開始錄音
                 </button>
                 <button id="btn-empty-upload" type="button" data-i18n="btnEmptyUpload" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
-                  📂 上傳錄音檔轉譯
+                  📂 上傳音檔轉譯
                 </button>
                 <button id="btn-empty-settings" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
                   開啟完整設定
@@ -659,10 +659,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         <aside id="pane-sidebar" class="lg:flex flex-col gap-3 min-w-0 flex">
           <!-- Desktop Sidebar Tabs -->
           <div class="hidden lg:grid grid-cols-4 gap-1 p-1 bg-[var(--card)] border border-[var(--card-border)] rounded-xl">
-            <button type="button" data-side-tab="history" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]"><span data-i18n="sideTabHistory">歷史會議</span> (<span id="side-history-count">0</span>)</button>
-            <button type="button" data-side-tab="insights" data-i18n="sideTabInsights" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">AI 摘要</button>
+            <button type="button" data-side-tab="history" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]"><span data-i18n="sideTabHistory">歷史</span> (<span id="side-history-count">0</span>)</button>
+            <button type="button" data-side-tab="insights" data-i18n="sideTabInsights" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">AI摘要</button>
             <button type="button" data-side-tab="glossary" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]"><span data-i18n="sideTabGlossary">術語表</span> (<span id="glossary-count">0</span>)</button>
-            <button type="button" data-side-tab="export" data-i18n="sideTabExport" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">錄音匯出</button>
+            <button type="button" data-side-tab="export" data-i18n="sideTabExport" class="side-tab-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer text-[var(--muted-foreground)]">匯出與錄音檔</button>
           </div>
 
           <!-- Tab 0: Prominent Saved Meeting History -->
@@ -674,7 +674,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   <span data-i18n="historyHeading" class="text-sm font-bold text-[var(--foreground)]">歷史會議清單</span>
                   <span id="history-count" class="px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono text-xs">0</span>
                 </div>
-                <button id="btn-history-new-meeting" type="button" data-i18n="btnNewMeetingSmall" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">＋ 開新會議</button>
+                <button id="btn-history-new-meeting" type="button" data-i18n="btnNewMeetingSmall" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">＋ 新會議</button>
               </div>
               <input id="history-search" type="text" data-i18n-placeholder="historySearchPlaceholder" placeholder="搜尋歷史會議名稱或對話內容..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]">
               <div id="history-list" class="space-y-2 text-xs text-[var(--muted-foreground)]">尚無歷史紀錄</div>
@@ -723,7 +723,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
               <div class="grid grid-cols-2 gap-2">
                 <button id="btn-generate-summary" type="button" data-i18n="btnGenerateSummary" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
-                  生成會議紀錄
+                  生成AI摘要
                 </button>
                 <button id="btn-copy-summary" type="button" data-i18n="btnCopySummary" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
                   複製會議紀錄
@@ -1239,7 +1239,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             <div id="delete-history-target-meta" class="font-mono text-xs text-[var(--muted-foreground)]"></div>
           </div>
           <p data-i18n="delHistWarning" class="text-[var(--muted-foreground)] leading-relaxed m-0">
-            此動作無法復原，這場會議的完整逐字稿、AI 摘要與錄音檔將從本機永久刪除。請確認是否真的要刪除？
+            此動作無法復原，這場會議的完整逐字稿、AI摘要與錄音檔將從本機永久刪除。請確認是否真的要刪除？
           </p>
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
             <button id="btn-cancel-delete-history" type="button" data-i18n="btnCancel" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer hover:opacity-90">取消</button>
@@ -1865,7 +1865,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btnStop: '結束',
             btnHeaderNewMeeting: '＋ 新會議',
             newMeetingTooltip: '儲存目前紀錄並重置為一場全新會議（保留 API Key 與術語表）',
-            btnHeaderHistory: '歷史會議',
+            btnHeaderHistory: '歷史',
             headerHistoryTooltip: '開啟本機歷史會議清單（隨時檢視、改名、匯出或刪除過往會議）',
             langToggleTooltip: '切換介面語言（繁體中文 / English）',
             btnSettings: '設定',
@@ -1886,11 +1886,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btnClose: '關閉',
             progressPrep: '準備上傳長音檔...',
             btnCancelUpload: '停止',
-            mTabTranscript: '字幕',
+            mTabTranscript: '會議',
             mTabHistory: '歷史',
-            mTabInsights: '摘要',
-            mTabGlossary: '術語',
-            mTabExport: '匯出',
+            mTabInsights: 'AI摘要',
+            mTabGlossary: '術語表',
+            mTabExport: '匯出與錄音檔',
             filterAll: '全部',
             filterRemote: '僅客戶',
             filterMe: '僅我方',
@@ -1906,8 +1906,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             engineReadyPill: 'AI 引擎已就緒',
             heroHeading: '打開瀏覽器就能用，即時掌握每一場跨國會議',
             heroDesc: '免安裝軟體、免伺服器，支援現場麥克風與線上會議雙軌收音、即時繁中口譯、自動區分發言者，會後一鍵匯出時間正序原語言逐字稿。',
-            btnEmptyStart: '🎙 立即開始錄音',
-            btnEmptyUpload: '📂 上傳錄音檔轉譯',
+            btnEmptyStart: '🎙 開始錄音',
+            btnEmptyUpload: '📂 上傳音檔轉譯',
             btnEmptySettingsReady: '調整語音與加密設定',
             btnEmptySettingsSetup: '開啟完整設定',
             unlockTitle: '🔒 你的 API Key 已加密鎖定',
@@ -1945,14 +1945,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             manualRoleTip: '點擊切換客戶/我方',
             manualInputPlaceholder: '輸入英文或中文句子按翻譯，立即測試口譯與術語表...',
             btnManualSubmit: '翻譯',
-            sideTabHistory: '歷史會議',
-            sideTabInsights: 'AI 摘要',
+            sideTabHistory: '歷史',
+            sideTabInsights: 'AI摘要',
             sideTabGlossary: '術語表',
-            sideTabExport: '錄音匯出',
+            sideTabExport: '匯出與錄音檔',
             historyHeading: '歷史會議清單',
-            btnNewMeetingSmall: '＋ 開新會議',
+            btnNewMeetingSmall: '＋ 新會議',
             historySearchPlaceholder: '搜尋歷史會議名稱或對話內容...',
-            historyEmpty: '尚無歷史會議（結束會議或點「＋ 開新會議」後會自動保存於此，方便隨時回看與匯出）。',
+            historyEmpty: '尚無歷史會議（結束會議或點「＋ 新會議」後會自動保存於此，方便隨時回看與匯出）。',
             historyNoMatch: '找不到符合搜尋條件的歷史會議。',
             historyViewing: '檢視中',
             historySummaryBadge: '含摘要',
@@ -1967,10 +1967,10 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             historyDeletedNotice: '已永久刪除歷史會議：「{title}」',
             historyRenamedNotice: '已將歷史會議改名為「{title}」！',
             historyExportedNotice: '已匯出「{title}」原語言逐字稿 (.txt)！',
-            btnGenerateSummary: '生成重點摘要',
-            btnUpdateSummary: '更新摘要',
-            btnCopySummary: '複製重點摘要',
-            summaryEmpty: '產生逐字稿後，點擊「生成重點摘要」，系統會自動提煉核心重點、已達成決議、負責人待辦事項與潛在風險。',
+            btnGenerateSummary: '生成AI摘要',
+            btnUpdateSummary: '更新AI摘要',
+            btnCopySummary: '複製AI摘要',
+            summaryEmpty: '產生逐字稿後，點擊「生成AI摘要」，系統會自動提煉核心重點、已達成決議、負責人待辦事項與潛在風險。',
             summaryExec: '核心重點摘要',
             summaryDecisions: '已達成決議',
             summaryActions: '待辦事項',
@@ -2082,7 +2082,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             newMeetingConfirmStart: '確定並開始錄音',
             newMeetingConfirmNew: '建立會議',
             delHistTitle: '⚠️ 確認刪除歷史會議？',
-            delHistWarning: '此動作無法復原，這場會議的完整逐字稿、AI 摘要與錄音檔將從本機永久刪除。請確認是否真的要刪除？',
+            delHistWarning: '此動作無法復原，這場會議的完整逐字稿、AI摘要與錄音檔將從本機永久刪除。請確認是否真的要刪除？',
             btnConfirmDelete: '確認永久刪除',
             badgeNoKey: '尚未填入 API Key',
             badgeLocked: '🔒 金鑰已鎖定（請輸入密碼）',
@@ -2115,7 +2115,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             catchupCopied: '已複製分神速覽重點到剪貼簿！',
             btnRetranscribeFinal: '✨會後精轉對話紀錄✨ (AI精緻轉錄，建議會後執行)',
             btnRetranscribeFinalTip: '使用本機完整錄音檔透過 Soniox Async ($0.10/hr) 或 Gemini 整場零漏句重轉（語者分離更準、轉完立刻刪除雲端檔）',
-            btnAudioRetranscribe: '✨ 散會整場精轉正式版（Soniox Async / Gemini・轉完即刪檔）',
+            btnAudioRetranscribe: '✨會後精轉對話紀錄✨（Soniox Async / Gemini・轉完即刪檔）',
             retranscribeBusy: '整場精轉中...',
             audioBackupRestored: '💾 已從本機 IndexedDB 自動還原完整錄音檔（{mb} MB），可直接回放或點「✨會後精轉對話紀錄✨」零漏句重轉！',
             optSonioxRegionJp: '🇯🇵 日本東京節點（台灣推薦・最低延遲）',
@@ -2266,7 +2266,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btnPause: 'Pause',
             btnResume: 'Resume',
             btnStop: 'Stop',
-            btnHeaderNewMeeting: '+ New',
+            btnHeaderNewMeeting: '+ New Meeting',
             newMeetingTooltip: 'Save current meeting and start a fresh one (keeps API keys & glossary)',
             btnHeaderHistory: 'History',
             headerHistoryTooltip: 'Open saved meeting history (view, rename, export, or delete past meetings)',
@@ -2289,11 +2289,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             btnClose: 'Close',
             progressPrep: 'Preparing audio upload...',
             btnCancelUpload: 'Stop',
-            mTabTranscript: 'Live',
+            mTabTranscript: 'Meeting',
             mTabHistory: 'History',
-            mTabInsights: 'Summary',
-            mTabGlossary: 'Terms',
-            mTabExport: 'Export',
+            mTabInsights: 'AI Summary',
+            mTabGlossary: 'Glossary',
+            mTabExport: 'Export & Audio',
             filterAll: 'All',
             filterRemote: 'Remote',
             filterMe: 'Me',
@@ -2349,9 +2349,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             manualInputPlaceholder: 'Type a sentence to test instant translation & glossary...',
             btnManualSubmit: 'Translate',
             sideTabHistory: 'History',
-            sideTabInsights: 'Summary',
+            sideTabInsights: 'AI Summary',
             sideTabGlossary: 'Glossary',
-            sideTabExport: 'Export',
+            sideTabExport: 'Export & Audio',
             historyHeading: 'Saved Meetings',
             btnNewMeetingSmall: '+ New Meeting',
             historySearchPlaceholder: 'Search saved meetings by title or transcript...',
@@ -2370,9 +2370,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             historyDeletedNotice: 'Permanently deleted meeting: "{title}"',
             historyRenamedNotice: 'Renamed meeting to "{title}"!',
             historyExportedNotice: 'Exported chronological transcript (.txt) for "{title}"!',
-            btnGenerateSummary: 'Generate Summary',
-            btnUpdateSummary: 'Update Summary',
-            btnCopySummary: 'Copy Summary',
+            btnGenerateSummary: 'Generate AI Summary',
+            btnUpdateSummary: 'Update AI Summary',
+            btnCopySummary: 'Copy AI Summary',
             summaryEmpty: 'Once you have transcript lines, click "Generate Summary" to extract key takeaways, decisions, action items, and open risks.',
             summaryExec: 'Executive Summary',
             summaryDecisions: 'Key Decisions',
@@ -2516,9 +2516,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             catchupOfflineNote: '(No Gemini API Key set — showing quick local recap of recent lines)',
             catchupError: 'Failed to generate catch-up brief: {err}',
             catchupCopied: 'Copied Catch Me Up brief to clipboard!',
-            btnRetranscribeFinal: '✨ Full Re-Transcribe',
+            btnRetranscribeFinal: '✨Post-Meeting Re-Transcribe✨ (AI refined, run after the meeting)',
             btnRetranscribeFinalTip: 'Re-transcribe full local recording with Soniox Async ($0.10/hr) or Gemini for zero missed words & global speaker diarization (auto-deletes cloud file)',
-            btnAudioRetranscribe: '✨ Full Lossless Re-Transcribe (Soniox Async / Gemini · Auto-Delete Cloud)',
+            btnAudioRetranscribe: '✨Post-Meeting Re-Transcribe✨ (Soniox Async / Gemini · Auto-Delete Cloud)',
             retranscribeBusy: 'Re-transcribing...',
             audioBackupRestored: '💾 Restored full local recording ({mb} MB) from IndexedDB — ready to play or click "✨ Full Re-Transcribe"!',
             optSonioxRegionJp: '🇯🇵 Japan (Tokyo · Lowest Latency in Asia)',
@@ -7891,7 +7891,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           // Real Microphone / Dual-Track Capture with 4-Stage Voice Enhancement + Anti-Clipping Limiter
           try {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-              throw new Error('目前預覽視窗未開放麥克風權限，請先到「錄音匯出」複製正式版 index.html 部署至 HTTPS 網址。');
+              throw new Error('目前預覽視窗未開放麥克風權限，請先到「匯出與錄音檔」複製正式版 index.html 部署至 HTTPS 網址。');
             }
             const isEnhanceOn = (state.cfg.voiceEnhance || 'laptop') !== 'off';
             const audioConstraints = {
@@ -8061,7 +8061,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const raw = String(err?.message || err || '');
             if (err?.name === 'NotAllowedError' || raw.toLowerCase().includes('permission')) {
               showNotice(
-                '聊天室預覽框受限於瀏覽器安全沙盒，無法直接開啟麥克風。請到「錄音匯出」點「下載獨立版 index.html」，用筆電 Chrome 直接打開（或拖曳至 Netlify Drop 取得 HTTPS 網址），即可完整啟用筆電人聲增強與 Gemini Live 毫秒級同步口譯！',
+                '聊天室預覽框受限於瀏覽器安全沙盒，無法直接開啟麥克風。請到「匯出與錄音檔」點「下載獨立版 index.html」，用筆電 Chrome 直接打開（或拖曳至 Netlify Drop 取得 HTTPS 網址），即可完整啟用筆電人聲增強與 Gemini Live 毫秒級同步口譯！',
                 true
               );
             } else {
@@ -8413,7 +8413,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             showNotice(
               isEn()
                 ? 'Meeting ended! On iPhone/iPad Safari, please open the Export tab and tap "Share / Save to Cloud" so Safari 7-day cleanup never removes your record.'
-                : '會議已結束！iPhone / iPad Safari 超過 7 天未開啟可能會清除本機暫存，建議立即切到「匯出」分頁點「📤 分享／存至個人雲端」存入 iCloud 或 Google Drive。'
+                : '會議已結束！iPhone / iPad Safari 超過 7 天未開啟可能會清除本機暫存，建議立即切到「匯出與錄音檔」分頁點「📤 分享／存至個人雲端」存入 iCloud 或 Google Drive。'
             );
           } else {
             showNotice(
@@ -8889,7 +8889,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           showNotice(
             m.summary
               ? (isEn() ? `Exported formal Word minutes: ${filename}` : `📄 已匯出正式 Word 會議紀錄「${filename}」！`)
-              : (isEn() ? `Exported Word file with transcript (${filename}). Tip: generate AI minutes first for executive summary & action tables.` : `📄 已匯出 Word 檔「${filename}」（提示：先點「生成會議紀錄」即可一併帶入分議題重點與部門待辦表格）！`)
+              : (isEn() ? `Exported Word file with transcript (${filename}). Tip: tap "Generate AI Summary" first for executive summary & action tables.` : `📄 已匯出 Word 檔「${filename}」（提示：先點「生成AI摘要」即可一併帶入分議題重點與部門待辦表格）！`)
           );
         }
 
@@ -9791,7 +9791,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
         async function retranscribeFullMeetingFromLocalAudio() {
           if (state.isRecording) {
-            showNotice(isEn() ? 'Please stop recording first before running full re-transcription.' : '請先按下「結束」停止錄音，再執行散會整場精轉。', true);
+            showNotice(isEn() ? 'Please stop recording first before running full re-transcription.' : '請先按下「結束」停止錄音，再執行「會後精轉對話紀錄」。', true);
             return;
           }
           let audioBlob = state.audioBlob || (await archiveGetRecording(state.meeting.id));
@@ -12132,7 +12132,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         $('btn-generate-summary').addEventListener('click', generateSummary);
         $('btn-copy-summary').addEventListener('click', () => {
           if (!state.meeting.summary) {
-            showNotice(isEn() ? 'Please generate meeting minutes first.' : '請先點擊「生成會議紀錄」。');
+            showNotice(isEn() ? 'Please generate meeting minutes first.' : '請先點擊「生成AI摘要」。');
             return;
           }
           copyText(buildSummaryTxt(), isEn() ? 'Copied meeting minutes to clipboard!' : '已複製完整會議紀錄到剪貼簿！');
@@ -12827,7 +12827,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               renderExportPanel();
             }
             showNotice(
-              `長會議「${file.name}」全數轉譯完成（共 ${totalAdded} 段發言）！現在可至「AI 摘要」一鍵生成完整會議決議與 Action Items。`
+              `長會議「${file.name}」全數轉譯完成（共 ${totalAdded} 段發言）！現在可至「AI摘要」一鍵生成完整會議決議與 Action Items。`
             );
             setTimeout(() => setLongProgress(false), 3000);
           } catch (err) {
@@ -13279,7 +13279,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   {
                     step: 3,
                     title: '散會下載逐字稿與錄音檔備份',
-                    desc: '結束錄音後，點「⬇ 下載逐字稿」或切至「匯出」分頁下載完整錄音檔，即可從手機檔案管理存入 Google Drive、OneDrive 或轉傳 LINE。',
+                    desc: '結束錄音後，點「⬇ 下載逐字稿」或切至「匯出與錄音檔」分頁下載完整錄音檔，即可從手機檔案管理存入 Google Drive、OneDrive 或轉傳 LINE。',
                     visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--success)] text-xs text-[var(--success)]">💾 錄音每 15 秒自動寫入本機 IndexedDB，長會議不怕當機或記憶體不足！</div>`,
                   },
                 ];
@@ -13334,7 +13334,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 {
                   step: 3,
                   title: 'iOS 7 天清理提醒：散會請立刻下載存檔！',
-                  desc: 'Safari 若 7 天未開啟可能清空本機暫存；散會後請立刻點「⬇ 下載逐字稿」與至「匯出」分頁下載錄音，存在 iPhone「檔案 / iCloud」或上傳雲端。',
+                  desc: 'Safari 若 7 天未開啟可能清空本機暫存；散會後請立刻點「⬇ 下載逐字稿」與至「匯出與錄音檔」分頁下載錄音，存在 iPhone「檔案 / iCloud」或上傳雲端。',
                   visual: `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--error)] text-xs text-[var(--foreground)] leading-relaxed">
                     💾 <strong>防呆習慣：</strong>散會立即下載檔案至 iPhone「檔案 / iCloud」，不怕 7 天自動清理！
                   </div>`,
@@ -13460,7 +13460,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             ? '🎙 The recording is kept with this meeting in History: download it or run "Full Re-Transcribe" any time. It is only deleted when you delete the meeting.'
             : '🎙 錄音檔會跟著這場會議保存在「歷史」裡，隨時可以下載或打開後做「會後精轉對話紀錄」；只有在你刪除這場會議時才會一起刪除。';
           $('btn-cancel-confirm-new-meeting').textContent = isEn() ? 'Cancel' : '取消';
-          $('btn-ok-confirm-new-meeting').textContent = isEn() ? 'New meeting' : '開新會議';
+          $('btn-ok-confirm-new-meeting').textContent = isEn() ? 'New Meeting' : '新會議';
           $('confirm-new-meeting-modal').classList.remove('hidden');
           setTimeout(() => $('btn-cancel-confirm-new-meeting')?.focus(), 30);
         }
@@ -13962,7 +13962,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.3';
+        const APP_CLIENT_VERSION = '3.7.4';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14168,11 +14168,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const L = {
               zh: {
                 tagline: 'AI 即時口譯與會議聽寫', recording: '錄音中', paused: '已暫停', untitled: '未命名會議',
-                theme: '主題', settings: '設定', titleLabel: '會議名稱', source: '收音方式', srcMic: '麥克風', srcDual: '麥克風＋系統',
-                enhance: '音訊增強', enhOff: '關閉', enhLaptop: '標準', enhFar: '遠距', lang: '口譯語言',
-                startTitle: '開始會議', startSub: '點一下開始即時聽寫與翻譯', upload: '上傳音檔轉譯',
+                theme: '主題', settings: '設定', titleLabel: '會議名稱', source: '收音方式', srcMic: '麥克風', srcDual: '雙軌會議',
+                enhance: '人聲加強', enhOff: '原音', enhLaptop: '筆電增強', enhFar: '遠距強效', lang: '口譯語言',
+                startTitle: '開始錄音', startSub: '點一下開始即時聽寫與翻譯', upload: '上傳音檔轉譯',
                 navMeet: '會議', navMinutes: 'AI摘要', navHistory: '歷史', navMore: '更多',
-                langShort: '口譯語言', present: '投影大字', pause: '暫停', resume: '繼續', stop: '停止', catchup: '分神速覽',
+                langShort: '口譯語言', present: '投影大字', pause: '暫停', resume: '繼續', stop: '結束', catchup: '分神速覽',
                 exportWord: '匯出 Word', share: '分享', newMeeting: '新會議',
                 glossary: '術語表', exportAll: '匯出與錄音檔', uiLang: '介面語言', guide: '使用教學',
                 resume: '繼續錄音', resumeSub: '(同一場會議)',
@@ -14182,14 +14182,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               },
               en: {
                 tagline: 'Live AI interpreting & meeting notes', recording: 'Recording', paused: 'Paused', untitled: 'Untitled meeting',
-                theme: 'Theme', settings: 'Settings', titleLabel: 'Meeting title', source: 'Audio source', srcMic: 'Mic', srcDual: 'Mic + System',
-                enhance: 'Voice enhance', enhOff: 'Off', enhLaptop: 'Standard', enhFar: 'Far-field', lang: 'Languages',
-                startTitle: 'Start meeting', startSub: 'Tap to start live transcription & translation', upload: 'Transcribe audio file',
-                navMeet: 'Meeting', navMinutes: 'Minutes', navHistory: 'History', navMore: 'More',
+                theme: 'Theme', settings: 'Settings', titleLabel: 'Meeting title', source: 'Audio source', srcMic: 'Mic', srcDual: 'Dual-Track',
+                enhance: 'Voice Enhancement', enhOff: 'Raw', enhLaptop: 'Laptop Boost', enhFar: 'Far-field', lang: 'Languages',
+                startTitle: 'Start Recording', startSub: 'Tap to start live transcription & translation', upload: 'Upload Audio File',
+                navMeet: 'Meeting', navMinutes: 'AI Summary', navHistory: 'History', navMore: 'More',
                 langShort: 'Languages', present: 'Big captions', pause: 'Pause', resume: 'Resume', stop: 'Stop', catchup: 'Catch up',
-                exportWord: 'Export Word', share: 'Share', newMeeting: 'New meeting',
-                glossary: 'Glossary', exportAll: 'Export & audio', uiLang: 'Language', guide: 'Guide',
-                resume: 'Continue recording', resumeSub: '(same meeting)',
+                exportWord: 'Export Word', share: 'Share', newMeeting: 'New Meeting',
+                glossary: 'Glossary', exportAll: 'Export & Audio', uiLang: 'Language', guide: 'Guide',
+                resume: 'Continue Recording', resumeSub: '(same meeting)',
                 trSize: 'Text size', fsXL: 'XL', fsL: 'L', fsM: 'M', fsS: 'S',
                 titleSmall: 'This meeting · tap title to rename ✎', titlePending: 'AI is naming…', renameTitle: 'Rename meeting',
                 renameHint: 'Leave empty to let AI name it from the conversation', cancel: 'Cancel', save: 'Save',
