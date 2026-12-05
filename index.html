@@ -315,6 +315,23 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       html.bm-app :is(button, [role="button"], .bm-nav-btn, .bm-sheet-item):not(:disabled):active { scale: .95; filter: brightness(.88); transition: scale .06s ease-out, filter .06s ease-out; }
       html.bm-app .bm-sheet-item:active { scale: .98; }
       html.bm-app :is(#bm-record, .bm-pause-main, #bm-dock-stop):not(:disabled):active { scale: .9; }
+      /* ---- iOS 風格：子頁返回列、明顯的關閉鈕、輸入框不放大 ---- */
+      #bm-subnav { display: none; }
+      html.bm-app:is(.bm-tab-glossary, .bm-tab-export) #bm-subnav {
+        display: flex; align-items: center; gap: 4px; position: fixed; left: 0; right: 0; top: var(--bm-topbar-h, 64px); z-index: 25;
+        padding: 2px 12px 2px calc(4px + env(safe-area-inset-left)); height: 50px; box-sizing: border-box;
+        background: color-mix(in srgb, var(--background) 82%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+        border-bottom: 1px solid var(--card-border); animation: bmAppear .3s ease; }
+      html.bm-app:is(.bm-tab-glossary, .bm-tab-export) #pane-sidebar { padding-top: 50px; }
+      #bm-subnav .bm-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 8px 0 2px; border: 0; background: none; color: var(--link); font-size: 17px; font-weight: 500; cursor: pointer; }
+      #bm-subnav .bm-back svg { width: 26px; height: 26px; }
+      #bm-subnav .bm-subtitle { font-size: 17px; font-weight: 700; color: var(--foreground); margin-left: 4px; }
+      html.bm-app :is(#btn-close-settings, #btn-close-speaker-modal, #btn-close-new-meeting-modal, #btn-close-delete-history-modal, #btn-close-catchup-modal, #btn-close-guide, #btn-close-lang-picker) {
+        color: var(--link) !important; opacity: 1 !important; font-size: 16px !important; font-weight: 600 !important; min-height: 44px; min-width: 44px; padding: 0 6px !important; }
+      @supports (-webkit-touch-callout: none) {
+        /* iPhone：16px 以下的輸入框一點就會整頁放大，且不會自動縮回 */
+        :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, select) { font-size: 16px !important; }
+      }
       /* ---- 下拉式選單：統一精緻外觀 ---- */
       body { --sel-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%239ca7b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --sel-chev-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%235cb3ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
       html[data-theme="light"] body { --sel-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --sel-chev-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%231d6fd1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -14358,7 +14375,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.8.5';
+        const APP_CLIENT_VERSION = '3.8.6';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14570,7 +14587,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 navMeet: '會議', navMinutes: 'AI摘要', navHistory: '歷史', navMore: '更多',
                 langShort: '口譯語言', present: '投影大字', pause: '暫停', resume: '繼續', stop: '結束', catchup: '分神速覽',
                 exportWord: '匯出 Word', share: '分享', newMeeting: '新會議',
-                glossary: '術語表', exportAll: '匯出與錄音檔', uiLang: '介面語言', guide: '使用教學',
+                glossary: '術語表', exportAll: '匯出與錄音檔', back: '返回', uiLang: '介面語言', guide: '使用教學',
                 resume: '繼續錄音', resumeSub: '(同一場會議)',
                 trSize: '翻譯字級', fsXL: '特大', fsL: '大', fsM: '中', fsS: '小',
                 titleSmall: '本場會議 · 點標題可修改 ✎', titlePending: 'AI 命名中…', renameTitle: '修改會議名稱',
@@ -14584,7 +14601,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 navMeet: 'Meeting', navMinutes: 'AI Summary', navHistory: 'History', navMore: 'More',
                 langShort: 'Languages', present: 'Big captions', pause: 'Pause', resume: 'Resume', stop: 'Stop', catchup: 'Catch up',
                 exportWord: 'Export Word', share: 'Share', newMeeting: 'New Meeting',
-                glossary: 'Glossary', exportAll: 'Export & Audio', uiLang: 'Language', guide: 'Guide',
+                glossary: 'Glossary', exportAll: 'Export & Audio', back: 'Back', uiLang: 'Language', guide: 'Guide',
                 resume: 'Continue Recording', resumeSub: '(same meeting)',
                 trSize: 'Text size', fsXL: 'XL', fsL: 'L', fsM: 'M', fsS: 'S',
                 titleSmall: 'This meeting · tap title to rename ✎', titlePending: 'AI is naming…', renameTitle: 'Rename meeting',
@@ -14739,6 +14756,35 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }</div></div><div class="bm-credit" style="padding-top:12px">LingoSpan - 內測版 v${APP_CLIENT_VERSION} · Created by <b>FC Kuo</b></div></div>`);
             document.body.appendChild(sheet);
             const closeSheet = () => sheet.classList.remove('open');
+
+            // 子頁（術語表、匯出）：iOS 式返回列。iPhone 沒有系統返回鍵，Android 返回鍵也走同一套邏輯。
+            let bmPrevTab = 'transcript';
+            const subnav = el('div', { id: 'bm-subnav' }, `<button type="button" class="bm-back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-bm="back"></span></button><span class="bm-subtitle" id="bm-subtitle"></span>`);
+            { const ps = $('pane-sidebar'); if (ps) ps.insertBefore(subnav, ps.firstElementChild ? ps.firstElementChild.nextSibling : null); }
+            const leaveSubpage = () => { setActiveTab(bmPrevTab || 'transcript'); window.scrollTo(0, 0); };
+            subnav.querySelector('.bm-back').addEventListener('click', leaveSubpage);
+            const MODAL_IDS = ['lang-picker-modal', 'speaker-modal', 'confirm-new-meeting-modal', 'new-meeting-modal', 'delete-history-modal', 'catchup-modal', 'guide-modal', 'settings-modal'];
+            // Closes the top-most layer; returns true when something was closed.
+            window.lingoSpanBack = () => {
+              try {
+                const po = $('presentation-overlay');
+                if (po && !po.classList.contains('hidden')) { clickEl('btn-present-exit'); return true; }
+                if ($('bm-rename')?.classList.contains('open')) { $('bm-rename').classList.remove('open'); return true; }
+                for (const id of MODAL_IDS) {
+                  const m = $(id);
+                  if (m && !m.classList.contains('hidden')) {
+                    const btn = m.querySelector('[id^="btn-cancel"], [id^="btn-close"]');
+                    if (btn) btn.click(); else m.classList.add('hidden');
+                    return true;
+                  }
+                }
+                if (sheet.classList.contains('open')) { closeSheet(); return true; }
+                const tab = state.mobileTab || 'transcript';
+                if (tab === 'glossary' || tab === 'export') { leaveSubpage(); return true; }
+                if (tab !== 'transcript') { setActiveTab('transcript'); window.scrollTo(0, 0); return true; }
+              } catch (_) {}
+              return false;
+            };
             if ($('interim-card')) $('interim-card').dataset.idle = state.cfg.uiLang === 'en' ? '🎙 Listening… live text appears here' : '🎙 聆聽中，開口說話後即時顯示…';
             // 翻譯字級：特大／大／中／小（立即生效、記在本機）
             const FS_KEY = 'lingospan.trFontSize.v1';
@@ -14824,7 +14870,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             sheet.querySelectorAll('[data-bm-act]').forEach((b) => b.addEventListener('click', () => {
               const act = b.dataset.bmAct;
               closeSheet();
-              if (act === 'glossary' || act === 'export') { setActiveTab(act); window.scrollTo(0, 0); }
+              if (act === 'glossary' || act === 'export') {
+                const cur = state.mobileTab || 'transcript';
+                if (cur !== 'glossary' && cur !== 'export') bmPrevTab = cur;
+                setActiveTab(act); window.scrollTo(0, 0);
+              }
               else if (act === 'settings') clickEl('btn-settings');
               else if (act === 'theme') clickEl('btn-theme-toggle');
               else if (act === 'lang') clickEl('btn-lang-toggle');
@@ -14876,6 +14926,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const enh = state.cfg.voiceEnhance || 'laptop';
               home.querySelectorAll('#bm-seg-source button').forEach((b) => { b.classList.toggle('on', b.dataset.v === src); b.disabled = rec; });
               home.querySelectorAll('#bm-seg-enhance button').forEach((b) => b.classList.toggle('on', b.dataset.v === enh));
+              if ($('bm-subtitle')) $('bm-subtitle').textContent = tab === 'glossary' ? tr('glossary') : tab === 'export' ? tr('exportAll') : '';
               const navTab = tab === 'glossary' || tab === 'export' ? 'more' : tab;
               nav.querySelectorAll('[data-bm-tab]').forEach((b) => b.classList.toggle('on', b.dataset.bmTab === navTab));
             }

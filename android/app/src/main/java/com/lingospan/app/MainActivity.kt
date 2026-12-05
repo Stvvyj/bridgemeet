@@ -351,6 +351,19 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // First let the page close its top-most layer (dialog, menu, sub-page).
+                if (webViewDestroyed) {
+                    moveTaskToBack(true)
+                    return
+                }
+                webView.evaluateJavascript(
+                    "(function(){try{return !!(window.lingoSpanBack&&window.lingoSpanBack());}catch(e){return false;}})()"
+                ) { result ->
+                    if (result != "true") leaveApp()
+                }
+            }
+
+            private fun leaveApp() {
                 if (isRecordingActive) {
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle("正在錄音與轉錄中")
