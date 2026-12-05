@@ -4420,7 +4420,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             directionRule(),
             glossaryPromptBlock(),
             ctxLines ? `Recent context (DO NOT transcribe or repeat):\n${ctxLines}` : '',
-            `Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"verbatim spoken text","translation":"${transDesc}","speakerHint":"發言者 1 / 發言者 2"}]}`,
+            opts.withTimestamps
+              ? '7. TIMESTAMPS: For every segment give "time" = the moment that segment STARTS, measured from the very beginning of this audio file, formatted MM:SS (or HH:MM:SS past one hour). Times must increase through the file.'
+              : '',
+            opts.withTimestamps
+              ? `Strictly return valid JSON only: {"isSpeech":true,"segments":[{"time":"MM:SS","original":"verbatim spoken text","translation":"${transDesc}","speakerHint":"發言者 1 / 發言者 2"}]}`
+              : `Strictly return valid JSON only: {"isSpeech":true,"segments":[{"original":"verbatim spoken text","translation":"${transDesc}","speakerHint":"發言者 1 / 發言者 2"}]}`,
           ].filter(Boolean).join('\n\n');
 
           const raw = await callGeminiApi({
@@ -5489,29 +5494,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               state.pendingJobs += 1;
               updateProcessingUI();
               try {
-                if (targets.length === 1) {
-                  const t = await translateLine(targets[0].original);
-                  targets[0].translation = t;
-                } else {
-                  const joined = targets.map((s, idx) => `${idx + 1}. ${s.original}`).join('\n');
-                  const raw = await callGeminiApi({
-                    systemPrompt: [
-                      '你是跨國商務與製藥工廠會議專業口譯員。請逐條將以下編號發言直接翻譯為「台灣繁體中文」（嚴禁簡體字），嚴格回傳純 JSON：{"translations":["第1條繁中譯文","第2條繁中譯文",...]}，陣列長度必須與輸入條數完全一致。',
-                      directionRule(),
-                      glossaryPromptBlock(),
-                    ].filter(Boolean).join('\n\n'),
-                    userParts: [{ text: joined }],
-                    jsonMode: true,
-                    fastThinking: true,
-                  });
-                  const parsed = parseJsonSafe(raw);
-                  const arr = Array.isArray(parsed?.translations) ? parsed.translations : [];
-                  targets.forEach((seg, idx) => {
-                    const out = String(arr[idx] || '').trim();
-                    seg.translation = out || (seg.translation === '翻譯中...' ? '' : seg.translation);
-                  });
-                }
-                batchIds.forEach((id) => transRetryCounts.delete(id));
+                const retryIds = await translateSegmentBatch(targets);
+                batchIds.forEach((id) => { if (!retryIds.includes(id)) transRetryCounts.delete(id); });
+                const again = retryIds.filter((id) => {
+                  const n = (transRetryCounts.get(id) || 0) + 1;
+                  transRetryCounts.set(id, n);
+                  if (n <= 3) return true;
+                  const seg = state.meeting.segments.find((x) => x.id === id);
+                  if (seg && seg.translation === '翻譯中...') seg.translation = '';
+                  return false;
+                });
+                if (again.length) pendingSegIds = [...pendingSegIds, ...again.filter((id) => !pendingSegIds.includes(id))];
                 renderTranscript();
               } catch (err) {
                 const msg = String(err?.message || err || '');
@@ -6185,6 +6178,47 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           };
         }
 
+        // Translate a batch of live segments. Returns ids that must be retried: a line whose batch
+        // answer was missing/empty, or a line that grew (merged speech) while it was being translated.
+        async function translateSegmentBatch(targets) {
+          const snap = targets.map((seg) => seg.original);
+          let outs = null;
+          if (targets.length > 1) {
+            const joined = snap.map((txt, idx) => `${idx + 1}. ${txt}`).join('\n');
+            const raw = await callGeminiApi({
+              systemPrompt: [
+                '你是跨國商務與製藥工廠會議專業口譯員。請逐條將以下編號發言直接翻譯為「台灣繁體中文」（嚴禁簡體字），嚴格回傳純 JSON：{"translations":["第1條繁中譯文","第2條繁中譯文",...]}，陣列長度必須與輸入條數完全一致，每一條都要翻譯、不可合併或省略。',
+                directionRule(),
+                glossaryPromptBlock(),
+              ].filter(Boolean).join('\n\n'),
+              userParts: [{ text: joined }],
+              jsonMode: true,
+              fastThinking: true,
+            });
+            const arr = parseJsonSafe(raw)?.translations;
+            if (Array.isArray(arr) && arr.length === targets.length) outs = arr.map((x) => String(x || '').trim());
+          }
+          if (!outs) {
+            // Single line, or the batch answer did not line up 1:1 -> translate each line on its own
+            outs = [];
+            for (const txt of snap) {
+              try { outs.push(String((await translateLine(txt)) || '').trim()); } catch (err) {
+                if (outs.length === 0) throw err; // nothing done yet: let the caller's transient retry handle it
+                outs.push('');
+              }
+            }
+          }
+          const retry = [];
+          targets.forEach((seg, idx) => {
+            if (seg.original !== snap[idx]) { retry.push(seg.id); return; }
+            const out = outs[idx];
+            if (out) seg.translation = out;
+            else if (shouldSkipTranslation(seg.original)) { if (seg.translation === '翻譯中...') seg.translation = ''; }
+            else retry.push(seg.id);
+          });
+          return retry;
+        }
+
         // ---------- Shared Optional Gemini Batched Translator (Used by Soniox / Deepgram when Gemini Key is Present) ----------
         function createOptionalGeminiBatchTranslator() {
           let pendingSegIds = [];
@@ -6215,29 +6249,17 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               state.pendingJobs += 1;
               updateProcessingUI();
               try {
-                if (targets.length === 1) {
-                  const t = await translateLine(targets[0].original);
-                  targets[0].translation = t;
-                } else {
-                  const joined = targets.map((s, idx) => `${idx + 1}. ${s.original}`).join('\n');
-                  const raw = await callGeminiApi({
-                    systemPrompt: [
-                      '你是跨國商務與製藥工廠會議專業口譯員。請逐條將以下編號發言直接翻譯為「台灣繁體中文」（嚴禁簡體字），嚴格回傳純 JSON：{"translations":["第1條繁中譯文","第2條繁中譯文",...]}，陣列長度必須與輸入條數完全一致。',
-                      directionRule(),
-                      glossaryPromptBlock(),
-                    ].filter(Boolean).join('\n\n'),
-                    userParts: [{ text: joined }],
-                    jsonMode: true,
-                    fastThinking: true,
-                  });
-                  const parsed = parseJsonSafe(raw);
-                  const arr = Array.isArray(parsed?.translations) ? parsed.translations : [];
-                  targets.forEach((seg, idx) => {
-                    const out = String(arr[idx] || '').trim();
-                    seg.translation = out || (seg.translation === '翻譯中...' ? '' : seg.translation);
-                  });
-                }
-                batchIds.forEach((id) => transRetryCounts.delete(id));
+                const retryIds = await translateSegmentBatch(targets);
+                batchIds.forEach((id) => { if (!retryIds.includes(id)) transRetryCounts.delete(id); });
+                const again = retryIds.filter((id) => {
+                  const n = (transRetryCounts.get(id) || 0) + 1;
+                  transRetryCounts.set(id, n);
+                  if (n <= 3) return true;
+                  const seg = state.meeting.segments.find((x) => x.id === id);
+                  if (seg && seg.translation === '翻譯中...') seg.translation = '';
+                  return false;
+                });
+                if (again.length) pendingSegIds = [...pendingSegIds, ...again.filter((id) => !pendingSegIds.includes(id))];
                 renderTranscript();
               } catch (err) {
                 const msg = String(err?.message || err || '');
@@ -8810,6 +8832,37 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
+        // Make full re-transcription timestamps usable: fill missing/bogus times (e.g. every line at
+        // 00:00) by interpolation, or by each line's position in the text when the model gave none.
+        function normalizeRetranscribedTimes(segs, durationSec) {
+          if (!Array.isArray(segs) || !segs.length) return segs;
+          const durMs = durationSec > 0 ? durationSec * 1000 : 0;
+          const ok = (v) => Number.isFinite(v) && v >= 0 && (!durMs || v <= durMs + 5000);
+          const valid = segs.filter((sg) => ok(sg.timestampMs));
+          const distinct = new Set(valid.map((sg) => sg.timestampMs)).size;
+          const usable = valid.length >= Math.ceil(segs.length * 0.5) && (segs.length < 3 || distinct >= Math.min(3, Math.ceil(segs.length * 0.3)));
+          if (!usable) {
+            const lens = segs.map((sg) => Math.max(1, String(sg.original || '').length));
+            const total = lens.reduce((a, b) => a + b, 0);
+            const span = durMs || total * 120; // ~8 chars/s when the length is unknown
+            let acc = 0;
+            segs.forEach((sg, i) => { sg.timestampMs = Math.round((span * acc) / total); acc += lens[i]; });
+          } else {
+            for (let i = 0; i < segs.length; i++) {
+              if (ok(segs[i].timestampMs)) continue;
+              let p = i - 1; while (p >= 0 && !ok(segs[p].timestampMs)) p--;
+              let n = i + 1; while (n < segs.length && !ok(segs[n].timestampMs)) n++;
+              const a = p >= 0 ? segs[p].timestampMs : 0;
+              const b = n < segs.length ? segs[n].timestampMs : (durMs || a);
+              segs[i].timestampMs = Math.round(a + ((b - a) * (i - p)) / (n - p));
+            }
+          }
+          for (let i = 1; i < segs.length; i++) {
+            if (segs[i].timestampMs < segs[i - 1].timestampMs) segs[i].timestampMs = segs[i - 1].timestampMs;
+          }
+          return segs;
+        }
+
         async function retranscribeFullAudioWithGeminiFallback(audioBlob, geminiKey) {
           const mimeType = inferAudioMime(audioBlob);
           const durationSec = await getAudioDurationSec(audioBlob);
@@ -8824,7 +8877,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 : `正在透過 Gemini 整場零漏句重轉錄音檔（${(audioBlob.size / 1024 / 1024).toFixed(1)} MB）...`,
               45
             );
-            const res = await interpretAudioWithGemini(audioBlob, 'client');
+            const res = await interpretAudioWithGemini(audioBlob, 'client', { withTimestamps: true });
             if (res && res.isSpeech && Array.isArray(res.segments)) {
               for (const seg of res.segments) {
                 if (!seg.original || seg.original.trim().length < 2) continue;
@@ -8840,10 +8893,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   label: norm.label,
                   original: seg.original.trim(),
                   translation: (seg.translation || '').trim(),
-                  timestampMs: parseTimestampToMs(seg.time, 0),
+                  timestampMs: parseTimestampToMs(seg.time, NaN),
                 });
               }
             }
+            normalizeRetranscribedTimes(collected, durationSec);
             return { segments: collected, engineLabel: `Gemini (${state.cfg.geminiModel || 'gemini-3.5-flash-lite'})`, cloudDeleted: true };
           }
 
@@ -8895,11 +8949,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                     label: norm.label,
                     original: seg.original.trim(),
                     translation: (seg.translation || '').trim(),
-                    timestampMs: parseTimestampToMs(seg.time, startSec * 1000),
+                    timestampMs: parseTimestampToMs(seg.time, NaN),
                   });
                 },
               });
             }
+            normalizeRetranscribedTimes(collected, durationSec);
             return { segments: collected, engineLabel: `Gemini Files API (${state.cfg.geminiModel || 'gemini-3.5-flash-lite'})`, cloudDeleted: true };
           } finally {
             if (uploadedMeta?.name) {
@@ -12960,7 +13015,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.1.5';
+        const APP_CLIENT_VERSION = '3.1.6';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
