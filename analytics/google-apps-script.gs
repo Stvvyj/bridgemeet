@@ -67,7 +67,11 @@ function doPost(e) {
     const twTime = Utilities.formatDate(now, TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
     const isoTime = now.toISOString();
 
-    const safeStr = (v, maxLen) => String(v || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLen);
+    // The endpoint is public: neutralise spreadsheet formula injection (=, +, -, @ prefixes)
+    const safeStr = (v, maxLen) => {
+      const s = String(v || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLen);
+      return /^[=+\-@]/.test(s) ? "'" + s : s;
+    };
 
     const ip = safeStr(data.ip || '未知(可能被攔截器阻擋)', 64);
     const geo = safeStr(data.geo || '', 80);

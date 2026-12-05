@@ -318,7 +318,11 @@
         function exportCsv() {
           if (!currentLogs.length) return setStatus('目前沒有可匯出的紀錄。', false);
           const header = ['台灣時間', 'IP位址', '地區', 'ISP', '事件', '裝置平台', '模式', '版本', '螢幕解析度', 'UserAgent'];
-          const csvEsc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+          const csvEsc = (v) => {
+            let s = String(v ?? '');
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // prevent CSV formula injection in Excel / Sheets
+            return '"' + s.replace(/"/g, '""') + '"';
+          };
           const rows = [header.join(','), ...currentLogs.map((r) => [r.time, r.ip, r.geo, r.isp, r.event, r.platform, r.clientMode, r.version, r.screen, r.ua].map(csvEsc).join(','))];
           const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
           const a = document.createElement('a');

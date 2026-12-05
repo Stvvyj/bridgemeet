@@ -41,6 +41,12 @@ class OtaUpdateManager(
 
     fun openActiveWebHtmlStream(): InputStream {
         val otaFile = activeOtaHtmlFile
+        // Discard web OTA files fetched under a different APK build: after an APK upgrade the
+        // bundled index.html is newer and must win until the next manifest check.
+        if (otaFile.exists() && prefs.getInt(KEY_WEB_APK_CODE, -1) != BuildConfig.VERSION_CODE) {
+            otaFile.delete()
+            prefs.edit().remove(KEY_WEB_SHA256).remove(KEY_WEB_VERSION).remove(KEY_WEB_APK_CODE).apply()
+        }
         if (otaFile.exists() && otaFile.length() > 16384L) {
             return BufferedInputStream(FileInputStream(otaFile))
         }
@@ -179,6 +185,7 @@ class OtaUpdateManager(
         prefs.edit()
             .putString(KEY_WEB_SHA256, actualSha)
             .putString(KEY_WEB_VERSION, version.ifBlank { BuildConfig.VERSION_NAME })
+            .putInt(KEY_WEB_APK_CODE, BuildConfig.VERSION_CODE)
             .apply()
         return true
     }
@@ -352,5 +359,6 @@ class OtaUpdateManager(
         private const val PREFS_NAME = "bridgemeet_ota_prefs"
         private const val KEY_WEB_SHA256 = "ota_web_sha256"
         private const val KEY_WEB_VERSION = "ota_web_version"
+        private const val KEY_WEB_APK_CODE = "ota_web_apk_code"
     }
 }
