@@ -257,6 +257,19 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
       #bm-sheet .bm-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 4px auto 12px; }
       .bm-sheet-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0 12px; border-radius: 14px; background: transparent; border: 0; color: var(--foreground); font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
       .bm-sheet-item:active { background: var(--secondary); }
+      /* 錄音中不需要搜尋列 */
+      html.bm-app.bm-rec #transcript-search-row { display: none !important; }
+      html.bm-app.bm-rec #transcript-search-row + div { border-top: 0 !important; padding-top: 0 !important; }
+      /* iPhone 式浮動通知：上方滑入、約 7 秒後自動收起，點一下或往上滑可關閉 */
+      html.bm-app #notice-banner { position: fixed !important; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 80; margin: 0 !important;
+        padding: 12px 14px !important; border-radius: 18px; border: 1px solid var(--border) !important; font-size: 14px !important; line-height: 1.45;
+        background: color-mix(in srgb, var(--card) 86%, transparent) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+        box-shadow: 0 12px 32px rgba(0,0,0,.35); max-height: 40vh; overflow: auto; animation: bmToastIn .38s cubic-bezier(.2,.9,.3,1.15);
+        transition: transform .3s ease, opacity .3s ease; touch-action: pan-x; cursor: pointer; }
+      html.bm-app #notice-banner.bm-toast-err { border-color: color-mix(in srgb, var(--error) 70%, var(--border)) !important; background: color-mix(in srgb, var(--error) 16%, color-mix(in srgb, var(--card) 90%, transparent)) !important; }
+      html.bm-app #notice-banner.bm-toast-out { transform: translateY(calc(-100% - 24px)); opacity: 0; }
+      html.bm-app #notice-banner > div { max-width: none !important; }
+      @keyframes bmToastIn { from { transform: translateY(calc(-100% - 24px)); opacity: 0; } to { transform: none; opacity: 1; } }
       .bm-fs-row { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 12px; color: var(--foreground); font-size: 16px; font-weight: 600; }
       .bm-fs-row svg { width: 24px; height: 24px; flex: none; }
       .bm-fs-seg { margin-left: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: var(--secondary); }
@@ -429,7 +442,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         <section id="pane-transcript" class="flex flex-col gap-3 min-w-0 hidden">
           <!-- Filter, Transcript Search & Action Bar (Clean 2-row responsive layout; zero mobile clipping) -->
           <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="transcript-search-row" class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
                 <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent"><span data-i18n="filterAll">全部</span> (<span id="count-all">0</span>)</button>
                 <button type="button" data-filter="client" data-i18n="filterRemote" class="filter-btn px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer whitespace-nowrap bg-transparent text-[var(--muted-foreground)] border-[var(--border)]">僅客戶</button>
@@ -4800,10 +4813,30 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           return rawHints.split(',').map((s) => s.trim()).filter(Boolean);
         }
 
+        let noticeToastTimer = null;
+        function hideNoticeToast() {
+          const banner = $('notice-banner');
+          clearTimeout(noticeToastTimer);
+          if (!banner || banner.classList.contains('hidden')) return;
+          banner.classList.add('bm-toast-out');
+          noticeToastTimer = setTimeout(() => { banner.classList.add('hidden'); banner.classList.remove('bm-toast-out'); }, 320);
+        }
         function showNotice(text, isError = false) {
           const banner = $('notice-banner');
           $('notice-text').textContent = text;
           banner.classList.remove('hidden');
+          if (document.documentElement.classList.contains('bm-app')) {
+            // App：iPhone 式浮動通知，約 7 秒後自動收起
+            banner.style.background = '';
+            banner.classList.toggle('bm-toast-err', Boolean(isError));
+            banner.classList.remove('bm-toast-out');
+            banner.style.animation = 'none';
+            void banner.offsetWidth;
+            banner.style.animation = '';
+            clearTimeout(noticeToastTimer);
+            noticeToastTimer = setTimeout(hideNoticeToast, 7000);
+            return;
+          }
           banner.style.background = isError ? 'color-mix(in srgb, var(--error) 18%, var(--card))' : '';
         }
 
@@ -6080,8 +6113,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
             // Fast natural pause flush (~0.6-1.1s) + soft breath cap (~7s) so user never waits 15-20s for translation
             const requiredSilence = activeVoiceMs < 1100 ? Math.max(900, Math.min(1600, pauseFlushMs)) : Math.max(550, Math.min(1100, Math.round(pauseFlushMs * 0.65)));
-            const naturalPause = activeVoiceMs >= 650 && silenceMs >= requiredSilence;
-            const softCap = speechMs >= Math.min(effectiveMaxMs, 7500) && silenceMs >= 280;
+            // 累積約 2–3 句（≥5 秒）才在句間停頓送出；停頓超過 2 秒（一段話講完）則立刻送，避免講很快時每句都打一次 API
+            const naturalPause = activeVoiceMs >= 650 && ((speechMs >= 5000 && silenceMs >= requiredSilence) || silenceMs >= 2000);
+            const softCap = speechMs >= Math.min(effectiveMaxMs, 9000) && silenceMs >= 280;
             const hardCap = speechMs >= Math.min(effectiveMaxMs + 2000, 12000);
             if (naturalPause) {
               flushSpeech(false);
@@ -6128,6 +6162,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           let pendingSegIds = [];
           const transRetryCounts = new Map();
           let lastTransAt = 0;
+          let transInFlight = false;
+          let pendingSince = 0;
+          let transTimerDue = 0;
 
           // Client-side low-latency utterance stitcher + live mid-sentence draft translator
           let bufferedFinal = '';
@@ -6173,9 +6210,9 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             const clean = String(combined || '').trim();
             if (!clean || clean.length < 22) return;
             if (shouldSkipTranslation(clean)) return;
-            if (Date.now() < geminiCooldownUntil || previewInFlight) return;
+            if (Date.now() < geminiCooldownUntil || previewInFlight || transInFlight) return;
             if (clean === lastPreviewSrc) return;
-            const wait = Math.max(900, lastPreviewAt + 2200 - Date.now());
+            const wait = Math.max(1200, lastPreviewAt + 3500 - Date.now());
             previewTimer = setTimeout(async () => {
               const latest = joinStreamText(bufferedFinal, currentInterim).trim();
               if (!latest || latest.length < 22 || latest === lastPreviewSrc || previewInFlight) return;
@@ -6225,15 +6262,21 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
 
           // Fast 900ms batch pacing (with automatic 429 cooldown backoff) for near-instant simultaneous translation
           const scheduleTranslationFlush = () => {
-            if (!pendingSegIds.length || transBatchTimer) return;
+            if (!pendingSegIds.length || transInFlight) return;
             const now = Date.now();
-            const cooldownWait = Math.max(0, geminiCooldownUntil - now);
-            const paceWait = Math.max(0, lastTransAt + 900 - now);
-            const delay = Math.max(150, cooldownWait, paceWait);
+            if (!pendingSince) pendingSince = now;
+            const delay = translationFlushDelay(pendingSegIds.length, pendingSince, lastTransAt, !running || paused);
+            if (transBatchTimer) {
+              if (now + delay >= transTimerDue - 50) return;
+              clearTimeout(transBatchTimer);
+            }
+            transTimerDue = now + delay;
             transBatchTimer = setTimeout(async () => {
               transBatchTimer = null;
-              if (!pendingSegIds.length) return;
+              if (!pendingSegIds.length || transInFlight) return;
               const batchIds = pendingSegIds.splice(0, 6);
+              pendingSince = pendingSegIds.length ? 1 : 0;
+              transInFlight = true;
               const targets = batchIds
                 .map((id) => state.meeting.segments.find((s) => s.id === id))
                 .filter(Boolean);
@@ -6276,6 +6319,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   true
                 );
               } finally {
+                transInFlight = false;
+                if (pendingSegIds.length && !pendingSince) pendingSince = 1;
                 state.pendingJobs = Math.max(0, state.pendingJobs - 1);
                 updateProcessingUI();
                 if (pendingSegIds.length) scheduleTranslationFlush();
@@ -6595,6 +6640,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               setupDone = false;
               commitUtterance(true);
               clearTimers();
+              scheduleTranslationFlush(); // 結束時把還沒送的句子立刻送出翻譯
               $('interim-card').classList.add('hidden');
               if (ws) { try { ws.close(1000, 'stop'); } catch {} ws = null; }
             },
@@ -6958,6 +7004,18 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           };
         }
 
+        // 翻譯送出節奏：累積 2–3 句再一起送（同時最多一個請求），避免講很快時每句都打一次 API 導致塞車
+        const TRANS_GROUP_LINES = 3;
+        const TRANS_GROUP_MAX_WAIT_MS = 4000;
+        const TRANS_MIN_GAP_MS = 2500;
+        function translationFlushDelay(pendingCount, pendingSince, lastTransAt, urgent = false) {
+          const now = Date.now();
+          const cooldownWait = Math.max(0, geminiCooldownUntil - now);
+          const paceWait = Math.max(0, lastTransAt + TRANS_MIN_GAP_MS - now);
+          const groupWait = (urgent || pendingCount >= TRANS_GROUP_LINES) ? 0 : Math.max(0, (pendingSince || now) + TRANS_GROUP_MAX_WAIT_MS - now);
+          return Math.max(150, cooldownWait, paceWait, groupWait);
+        }
+
         // Translate a batch of live segments. Returns ids that must be retried: a line whose batch
         // answer was missing/empty, or a line that grew (merged speech) while it was being translated.
         async function translateSegmentBatch(targets) {
@@ -7007,22 +7065,32 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           const transRetryCounts = new Map();
           let transBatchTimer = null;
           let lastTransAt = 0;
+          let transInFlight = false;
+          let pendingSince = 0;
+          let transTimerDue = 0;
+          let forceNext = false;
 
           const schedule = () => {
-            if (!pendingSegIds.length || transBatchTimer) return;
+            if (!pendingSegIds.length || transInFlight) return;
             if (!String(state.cfg.geminiApiKey || '').trim()) {
               pendingSegIds = [];
               transRetryCounts.clear();
               return;
             }
             const now = Date.now();
-            const cooldownWait = Math.max(0, geminiCooldownUntil - now);
-            const paceWait = Math.max(0, lastTransAt + 900 - now);
-            const delay = Math.max(150, cooldownWait, paceWait);
+            if (!pendingSince) pendingSince = now;
+            const delay = translationFlushDelay(pendingSegIds.length, pendingSince, lastTransAt, forceNext || !state.isRecording || state.isPaused);
+            if (transBatchTimer) {
+              if (now + delay >= transTimerDue - 50) return;
+              clearTimeout(transBatchTimer);
+            }
+            transTimerDue = now + delay;
             transBatchTimer = setTimeout(async () => {
               transBatchTimer = null;
-              if (!pendingSegIds.length || !String(state.cfg.geminiApiKey || '').trim()) return;
+              if (!pendingSegIds.length || transInFlight || !String(state.cfg.geminiApiKey || '').trim()) return;
               const batchIds = pendingSegIds.splice(0, 6);
+              pendingSince = pendingSegIds.length ? 1 : 0;
+              transInFlight = true;
               const targets = batchIds
                 .map((id) => state.meeting.segments.find((s) => s.id === id))
                 .filter(Boolean);
@@ -7064,6 +7132,8 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   true
                 );
               } finally {
+                transInFlight = false;
+                if (pendingSegIds.length && !pendingSince) pendingSince = 1;
                 state.pendingJobs = Math.max(0, state.pendingJobs - 1);
                 updateProcessingUI();
                 if (pendingSegIds.length) schedule();
@@ -7082,6 +7152,14 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               transBatchTimer = null;
               pendingSegIds = [];
               transRetryCounts.clear();
+            },
+            // 結束錄音：把還沒送出的句子立刻送去翻譯（不丟句）
+            flush() {
+              if (!pendingSegIds.length) return;
+              clearTimeout(transBatchTimer);
+              transBatchTimer = null;
+              forceNext = true;
+              schedule();
             },
           };
         }
@@ -7445,7 +7523,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               setupDone = false;
               commitUtterance(true);
               clearTimers();
-              translator.clear();
+              translator.flush();
               $('interim-card').classList.add('hidden');
               if (ws) {
                 const sock = ws;
@@ -7810,7 +7888,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               setupDone = false;
               commitUtterance(true);
               clearTimers();
-              translator.clear();
+              translator.flush();
               $('interim-card').classList.add('hidden');
               if (ws) {
                 const sock = ws;
@@ -11094,7 +11172,22 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             if (editingHistoryId !== histRec.id) renderExportPanel();
           }
         });
-        $('notice-close').addEventListener('click', () => $('notice-banner').classList.add('hidden'));
+        $('notice-close').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (document.documentElement.classList.contains('bm-app')) hideNoticeToast();
+          else $('notice-banner').classList.add('hidden');
+        });
+        (() => {
+          // App 浮動通知：點一下或往上滑即收起
+          const banner = $('notice-banner');
+          let y0 = null;
+          banner.addEventListener('click', () => { if (document.documentElement.classList.contains('bm-app')) hideNoticeToast(); });
+          banner.addEventListener('touchstart', (e) => { y0 = e.touches[0]?.clientY ?? null; }, { passive: true });
+          banner.addEventListener('touchmove', (e) => {
+            if (y0 === null || !document.documentElement.classList.contains('bm-app')) return;
+            if ((e.touches[0]?.clientY ?? y0) - y0 < -18) { y0 = null; hideNoticeToast(); }
+          }, { passive: true });
+        })();
 
         document.querySelectorAll('.source-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -13962,7 +14055,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.4';
+        const APP_CLIENT_VERSION = '3.7.5';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
