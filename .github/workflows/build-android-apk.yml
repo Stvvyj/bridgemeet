@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - 'v*.*.*'
+    # Build-only check (no Release, no manifest update) for test branches
+    branches:
+      - 'ci/android-**'
   workflow_dispatch:
     inputs:
       version_name:
@@ -47,7 +50,11 @@ jobs:
       - name: Resolve version metadata
         id: ver
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.ref_type }}" = "branch" ] && [ "${{ github.event_name }}" = "push" ]; then
+            echo "name=0.0.0-ci" >> "$GITHUB_OUTPUT"
+            echo "code=1" >> "$GITHUB_OUTPUT"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "name=${{ inputs.version_name }}" >> "$GITHUB_OUTPUT"
             echo "code=${{ inputs.version_code }}" >> "$GITHUB_OUTPUT"
             echo "tag=v${{ inputs.version_name }}" >> "$GITHUB_OUTPUT"
@@ -93,6 +100,7 @@ jobs:
           path: BridgeMeet-v${{ steps.ver.outputs.name }}.apk
 
       - name: Attach APK to GitHub Release
+        if: steps.ver.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
@@ -102,7 +110,7 @@ jobs:
       # Publish the new APK to installed apps via the OTA manifest served from GitHub Pages.
       # Only for properly signed builds: a debug-signed APK cannot upgrade an installed app.
       - name: Update OTA manifest on main with the released APK
-        if: env.HAS_KEYSTORE == 'true'
+        if: env.HAS_KEYSTORE == 'true' && steps.ver.outputs.tag != ''
         run: |
           APK="$PWD/BridgeMeet-v${{ steps.ver.outputs.name }}.apk"
           git reset --hard -q   # drop the asset/manifest copies made by the earlier sync step
