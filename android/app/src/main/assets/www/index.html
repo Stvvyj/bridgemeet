@@ -437,7 +437,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 ⚡ 分神速覽
               </button>
               <button id="btn-retranscribe-final" type="button" data-i18n="btnRetranscribeFinal" data-i18n-title="btnRetranscribeFinalTip" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:border-[var(--primary)]" title="使用本機完整錄音檔透過 Soniox Async ($0.10/hr) 或 Gemini 整場零漏句重轉（語者分離更準、轉完立刻刪除雲端檔）">
-                ✨ 散會精轉正式版
+                ✨ 散會後AI精轉對話紀錄
               </button>
               <button id="btn-quick-download-transcript" type="button" data-i18n="btnQuickDownload" data-i18n-title="btnQuickDownloadTip" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer hover:opacity-90" title="一鍵下載完整原語言逐字稿（依時間順序 .txt）">
                 ⬇ 下載逐字稿
@@ -2091,11 +2091,11 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             catchupOfflineNote: '（未填入 Gemini API Key，以下為本機最近發言快覽）',
             catchupError: '速覽生成失敗：{err}',
             catchupCopied: '已複製分神速覽重點到剪貼簿！',
-            btnRetranscribeFinal: '✨ 散會精轉正式版',
+            btnRetranscribeFinal: '✨ 散會後AI精轉對話紀錄',
             btnRetranscribeFinalTip: '使用本機完整錄音檔透過 Soniox Async ($0.10/hr) 或 Gemini 整場零漏句重轉（語者分離更準、轉完立刻刪除雲端檔）',
             btnAudioRetranscribe: '✨ 散會整場精轉正式版（Soniox Async / Gemini・轉完即刪檔）',
             retranscribeBusy: '整場精轉中...',
-            audioBackupRestored: '💾 已從本機 IndexedDB 自動還原完整錄音檔（{mb} MB），可直接回放或點「✨ 散會精轉正式版」零漏句重轉！',
+            audioBackupRestored: '💾 已從本機 IndexedDB 自動還原完整錄音檔（{mb} MB），可直接回放或點「✨ 散會後AI精轉對話紀錄」零漏句重轉！',
             optSonioxRegionJp: '🇯🇵 日本東京節點（台灣推薦・最低延遲）',
             optSonioxRegionUs: '🇺🇸 美國節點（Global Default）',
             optSonioxRegionEu: '🇪🇺 歐洲節點（EU Data Residency）',
@@ -8398,7 +8398,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               blob
                 ? (isEn()
                     ? 'Meeting ended & full recording saved locally! Click "✨ Full Re-Transcribe" for 100% lossless global-diarized transcript, or download .txt / .docx directly.'
-                    : '會議已結束並安全保存完整錄音檔！可點上方「✨ 散會精轉正式版」用 Soniox Async／Gemini 零漏句重轉（語者分離更準），或直接匯出 Word / 逐字稿。')
+                    : '會議已結束並安全保存完整錄音檔！可點上方「✨ 散會後AI精轉對話紀錄」用 Soniox Async／Gemini 零漏句重轉（語者分離更準），或直接匯出 Word / 逐字稿。')
                 : (isEn() ? 'Meeting ended & transcript saved.' : '會議已結束並保存逐字稿紀錄。')
             );
           }
@@ -13151,7 +13151,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   {
                     step: 3,
                     title: '外接 USB 麥克風建議＆散會一鍵存檔',
-                    desc: '使用外接專業麥克風時建議將人聲加強切為「原音」；散會後可點「⬇ 下載逐字稿」或「✨ 散會精轉正式版」用本機完整錄音產出零漏句版本。',
+                    desc: '使用外接專業麥克風時建議將人聲加強切為「原音」；散會後可點「⬇ 下載逐字稿」或「✨ 散會後AI精轉對話紀錄」用本機完整錄音產出零漏句版本。',
                     visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 支援熱插拔不斷錄：若外接藍牙／USB 麥克風沒電斷線，系統會自動無縫切回筆電內建麥克風繼續錄！</div>`,
                   },
                 ];
@@ -13206,7 +13206,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                   {
                     step: 3,
                     title: '外接耳麥與散會存檔',
-                    desc: '支援 AirPods、USB-C 外接麥克風熱插拔不斷錄；散會後直接下載逐字稿 `.txt` 或點「✨ 散會精轉正式版」取得高精度會議紀錄。',
+                    desc: '支援 AirPods、USB-C 外接麥克風熱插拔不斷錄；散會後直接下載逐字稿 `.txt` 或點「✨ 散會後AI精轉對話紀錄」取得高精度會議紀錄。',
                     visual: `<div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">💡 開會前建議直接點下方「🎙 麥克風即時測音條」確認 Mac 麥克風音量正常！</div>`,
                   },
                 ];
@@ -13434,7 +13434,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           audioNote.className = audioNote.className.replace('border-[var(--warning)] text-[var(--warning)]', 'border-[var(--success)] text-[var(--success)]');
           audioNote.textContent = isEn()
             ? '🎙 The recording is kept with this meeting in History: download it or run "Full Re-Transcribe" any time. It is only deleted when you delete the meeting.'
-            : '🎙 錄音檔會跟著這場會議保存在「歷史」裡，隨時可以下載或打開後做「散會精轉」；只有在你刪除這場會議時才會一起刪除。';
+            : '🎙 錄音檔會跟著這場會議保存在「歷史」裡，隨時可以下載或打開後做「散會後AI精轉對話紀錄」；只有在你刪除這場會議時才會一起刪除。';
           $('btn-cancel-confirm-new-meeting').textContent = isEn() ? 'Cancel' : '取消';
           $('btn-ok-confirm-new-meeting').textContent = isEn() ? 'New meeting' : '開新會議';
           $('confirm-new-meeting-modal').classList.remove('hidden');
@@ -13900,7 +13900,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.6.0';
+        const APP_CLIENT_VERSION = '3.6.1';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
@@ -14109,7 +14109,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
                 theme: '主題', settings: '設定', titleLabel: '會議名稱', source: '收音方式', srcMic: '麥克風', srcDual: '麥克風＋系統',
                 enhance: '音訊增強', enhOff: '關閉', enhLaptop: '標準', enhFar: '遠距', lang: '口譯語言',
                 startTitle: '開始會議', startSub: '點一下開始即時聽寫與翻譯', upload: '上傳音檔轉譯',
-                navMeet: '會議', navMinutes: '紀錄', navHistory: '歷史', navMore: '更多',
+                navMeet: '會議', navMinutes: '會議摘要', navHistory: '歷史', navMore: '更多',
                 langShort: '口譯語言', present: '投影大字', pause: '暫停', resume: '繼續', stop: '停止', catchup: '分神速覽',
                 exportWord: '匯出 Word', share: '分享', newMeeting: '新會議',
                 glossary: '術語表', exportAll: '匯出與錄音檔', uiLang: '介面語言', guide: '使用教學',
