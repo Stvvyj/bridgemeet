@@ -10,7 +10,10 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.graphics.Color
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -25,10 +28,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private lateinit var rootContainer: FrameLayout
     private lateinit var otaManager: OtaUpdateManager
     @Volatile
     private var isRecordingActive: Boolean = false
@@ -76,7 +83,25 @@ class MainActivity : AppCompatActivity() {
         )
 
         webView = WebView(this)
-        setContentView(webView)
+        // Android 15 (targetSdk 35) forces edge-to-edge: keep the page clear of the
+        // status bar, navigation bar, display cutout and on-screen keyboard.
+        rootContainer = FrameLayout(this).apply {
+            addView(
+                webView,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+        }
+        setContentView(rootContainer)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            WindowInsetsCompat.CONSUMED
+        }
+        applySystemBarTheme(light = false)
 
         configureWebView()
         requestStartupPermissions()
@@ -193,6 +218,19 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Colour the area behind the status / navigation bars to match the page theme. */
+    fun applySystemBarTheme(light: Boolean) {
+        val bg = if (light) Color.parseColor("#F3F6FA") else Color.parseColor("#101318")
+        rootContainer.setBackgroundColor(bg)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = bg
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = bg
+        val controller = WindowCompat.getInsetsController(window, rootContainer)
+        controller.isAppearanceLightStatusBars = light
+        controller.isAppearanceLightNavigationBars = light
     }
 
     private fun isAppMainDocument(uri: Uri): Boolean {

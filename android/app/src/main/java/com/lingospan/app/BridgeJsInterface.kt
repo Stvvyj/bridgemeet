@@ -27,6 +27,13 @@ class BridgeJsInterface(
     }
 
     @JavascriptInterface
+    fun setSystemBarTheme(light: Boolean) {
+        activity.runOnUiThread {
+            activity.applySystemBarTheme(light)
+        }
+    }
+
+    @JavascriptInterface
     fun checkForUpdates(userInitiated: Boolean) {
         otaManager.checkForUpdates(userInitiated)
     }
