@@ -10014,6 +10014,20 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
           }
         }
 
+        // 估計譯文的寬度（以 em 計）：中日韓字約 1em、拉丁字母約 0.55em
+        function estimateTranslationEm(original) {
+          const txt = String(original || '');
+          const cjk = (txt.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/g) || []).length;
+          const other = txt.replace(/\s+/g, ' ').length - cjk;
+          const srcCjk = cjk > other * 0.5;
+          const tgtCjk = !srcCjk && /^(zh|ja|ko|yue)/i.test(String(state.cfg.targetLang || 'zh-TW'));
+          let em;
+          if (srcCjk) em = cjk * 1.15 + other * 0.55;      // 中文 → 英文等：字數變多、字較窄
+          else if (tgtCjk) em = other * 0.36;               // 英文等 → 中文：約原文字元數的三分之一個中文字
+          else em = other * 0.6;                            // 拉丁語系互譯
+          return Math.max(4, Math.round(em));
+        }
+
         function renderTranscript() {
           $('count-all').textContent = state.meeting.segments.length;
           renderSpeakerFilterChips();
@@ -10079,9 +10093,12 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
               const origBlock = `<p class="${hasTrans || seg.translating ? 'text-xs sm:text-sm text-[var(--muted-foreground)]' : 'text-sm sm:text-base font-medium text-[var(--foreground)]'} m-0 leading-relaxed">${highlightGlossaryHtml(seg.original)}</p>`;
               const transBlock = seg.translating
                 ? `<p class="text-xs text-[var(--muted-foreground)] m-0">${escHtml(t('translatingNow'))}</p>`
-                : hasTrans
-                  ? `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation)}</p>`
-                  : '';
+                : seg.translation === '翻譯中...'
+                  // 還在翻譯：先依原文長度預留譯文的高度，譯文出現時卡片不會突然變高
+                  ? `<p class="bm-tr-pending text-sm sm:text-base font-medium text-[var(--muted-foreground)] m-0 leading-relaxed" data-est-em="${estimateTranslationEm(seg.original)}">${escHtml(seg.translation)}</p>`
+                  : hasTrans
+                    ? `<p class="text-sm sm:text-base font-medium text-[var(--foreground)] m-0 leading-relaxed">${highlightGlossaryHtml(seg.translation)}</p>`
+                    : '';
 
               return `
                 <article data-seg-id="${escHtml(seg.id)}" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 relative overflow-hidden">
@@ -10118,6 +10135,16 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
             }
           }
           list.innerHTML = isOldestFirst ? loadMoreHtml + cardsHtml : cardsHtml + loadMoreHtml;
+          // 預留譯文空間：依估計字寬換算成行數，設定最小高度
+          list.querySelectorAll('.bm-tr-pending[data-est-em]').forEach((el) => {
+            const w = el.clientWidth;
+            if (!w) return;
+            const cs = getComputedStyle(el);
+            const fs = parseFloat(cs.fontSize) || 17;
+            const lh = parseFloat(cs.lineHeight) || fs * 1.55;
+            const lines = Math.max(1, Math.ceil((Number(el.dataset.estEm) * fs * 1.05) / w));
+            el.style.minHeight = `${Math.round(lines * lh)}px`;
+          });
           if (scrollAnchor) {
             const el = list.querySelector(`article[data-seg-id="${CSS.escape(scrollAnchor.id)}"]`);
             if (el) {
@@ -14151,7 +14178,7 @@ code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
         // Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) below to enable IP/timestamp logging.
         // STRICT PRIVACY: Only logs timestamp, IP/geo, OS/client mode, and event name — NEVER API keys, transcripts, titles, or audio.
         const ACCESS_LOG_ENDPOINT = '';
-        const APP_CLIENT_VERSION = '3.7.9';
+        const APP_CLIENT_VERSION = '3.7.10';
         const ACCESS_SESSION_ID = (() => {
           try {
             let sid = sessionStorage.getItem('bm_access_sid_v1');
